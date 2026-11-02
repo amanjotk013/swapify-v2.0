@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Dashboard specific layout conforming to Apple Frosted Glass */
+    .dash-hero-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 2.25rem 2rem;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+
+    /* KPI Stats Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+    .kpi-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      transition: all 0.3s var(--apple-ease);
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+    .kpi-icon-wrap {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-number {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .kpi-badge {
+      display: inline-flex;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-pill);
+      margin-top: 0.35rem;
+    }
+
+    /* Dashboard Layout 2 Columns */
+    .dash-layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    @media (min-width: 960px) {
+      .dash-layout-grid {
+        grid-template-columns: 1.35fr 0.65fr;
+      }
+    }
+
+    /* Profile Strength Card */
+    .profile-card-modern {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      text-align: left;
+    }
+
+    /* Quick Action Grid */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    .action-tile {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.6rem 1.5rem;
+      text-align: left;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: all 0.3s var(--apple-ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .action-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      border-color: rgba(10, 132, 255, 0.3);
+    }
+    .action-tile-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.15rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Pastel Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container">
+    <!-- Loading State Skeleton -->
+    <div id="loading-spinner" style="padding:2rem 0;">
+      <div class="card mb-3">
+        <div style="display:flex;gap:1.5rem;align-items:center;">
+          <div class="skeleton skeleton-avatar" style="width:64px;height:64px;"></div>
+          <div style="flex:1;">
+            <div class="skeleton skeleton-title"></div>
+            <div class="skeleton skeleton-text" style="width:40%;"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:1rem;">
+        <div class="skeleton" style="height:90px;width:100%;border-radius:var(--radius-xl);"></div>
+        <div class="skeleton" style="height:90px;width:100%;border-radius:var(--radius-xl);"></div>
+        <div class="skeleton" style="height:90px;width:100%;border-radius:var(--radius-xl);"></div>
+        <div class="skeleton" style="height:90px;width:100%;border-radius:var(--radius-xl);"></div>
+      </div>
+    </div>
+
+    <!-- Main Content (Hidden until authenticated) -->
+    <div id="dashboard-content" style="display:none;flex-direction:column;">
+      
+      <!-- 1. Hero Welcome Banner (Frosted Glass Card) -->
+      <section class="dash-hero-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;position:relative;z-index:2;">
+          <div style="display:flex;align-items:center;gap:1.5rem;">
+            <div id="user-avatar-wrap"></div>
+            <div>
+              <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;border-radius:var(--radius-pill);background:var(--primary-soft);color:#00468D;font-size:0.78rem;font-weight:700;margin-bottom:0.4rem;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Verified Student
+              </div>
+              <h1 id="welcome-name" style="font-size:1.85rem;font-weight:800;color:var(--text-main);margin-bottom:0.25rem;letter-spacing:-0.025em;">
+                Welcome back!
+              </h1>
+              <p id="welcome-college" style="color:var(--text-muted);font-size:0.95rem;margin:0;">
+                College Student &bull; India
+              </p>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <a id="view-public-profile-btn" href="/profile" class="btn btn-secondary btn-sm">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              View Public Profile
+            </a>
+            <a href="/matches" class="btn btn-primary btn-sm">
+              Find Matches
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. KPI Statistic Cards Grid -->
+      <section class="kpi-grid">
+        <!-- Teaching Skills Card -->
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:var(--cat-tech-bg);color:var(--cat-tech-text);">
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div>
+            <div class="kpi-number" id="dash-teach-count">0</div>
+            <div class="kpi-label">Skills You Teach</div>
+            <span class="kpi-badge category-pill category-tech">Active Sharing</span>
+          </div>
+        </div>
+
+        <!-- Learning Goals Card -->
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:var(--cat-languages-bg);color:var(--cat-languages-text);">
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <div class="kpi-number" id="dash-learn-count">0</div>
+            <div class="kpi-label">Learning Goals</div>
+            <span class="kpi-badge category-pill category-languages">In Progress</span>
+          </div>
+        </div>
+
+        <!-- Completed Swaps Card -->
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:var(--cat-fitness-bg);color:var(--cat-fitness-text);">
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <div class="kpi-number" id="dash-swaps-count">0</div>
+            <div class="kpi-label">Completed Swaps</div>
+            <span class="kpi-badge category-pill category-fitness">Peer Verified</span>
+          </div>
+        </div>
+
+        <!-- Star Rating Reputation Card -->
+        <div class="kpi-card">
+          <div class="kpi-icon-wrap" style="background:var(--cat-cooking-bg);color:var(--cat-cooking-text);">
+            <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <div>
+            <div class="kpi-number" id="dash-rating-count" style="display:inline-flex;align-items:center;gap:0.35rem;">
+              <span>5.0</span>
+              <svg style="width:18px;height:18px;fill:#FF9500;" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <div class="kpi-label">Student Reputation</div>
+            <span class="kpi-badge category-pill category-cooking">Top Rated</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Main Dashboard Grid (Upcoming Sessions + Profile Completeness) -->
+      <div class="dash-layout-grid">
+        <!-- Upcoming Learning Sessions Widget -->
+        <section class="card card-glass">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+            <div>
+              <div style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.25rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Live Coordination
+              </div>
+              <h2 style="font-size:1.35rem;font-weight:800;color:var(--text-main);margin:0;">
+                Upcoming Learning Sessions
+              </h2>
+            </div>
+            <a href="/sessions" class="btn btn-secondary btn-sm">
+              All Sessions
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+          </div>
+
+          <div id="dashboard-sessions-container">
+            <div style="text-align:center;padding:2rem 1rem;">
+              <div class="skeleton skeleton-title" style="margin:0 auto 0.75rem auto;"></div>
+              <p class="text-muted text-small">Checking upcoming sessions...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile Completeness Card -->
+        <section class="profile-card-modern completeness-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-main);margin:0;">Profile Strength</h3>
+              <p class="text-xs text-muted" style="margin:0;">Higher completion boosts your smart match score.</p>
+            </div>
+            <span id="completeness-percentage" class="completeness-badge">
+              0%
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-track" style="height:10px;">
+            <div id="completeness-bar" class="progress-fill" style="width:0%;"></div>
+          </div>
+
+          <p id="completeness-hint" class="completeness-hint text-small" style="color:var(--text-muted);line-height:1.5;">
+            Loading progress details...
+          </p>
+
+          <a href="/edit-profile" class="btn btn-outline btn-block btn-sm" style="margin-top:auto;">
+            Complete Profile
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </section>
+      </div>
+
+      <!-- 4. Quick Action SaaS Tiles -->
+      <section>
+        <div style="margin-bottom:1rem;text-align:left;">
+          <h2 style="font-size:1.35rem;font-weight:800;color:var(--text-main);margin:0;">
+            Quick Actions
+          </h2>
+          <p class="text-small text-muted" style="margin:0;">Manage your swaps, chat with partners, and explore campus skills.</p>
+        </div>
+
+        <div class="quick-actions-grid">
+          <!-- Matches Tile -->
+          <div class="action-tile">
+            <div>
+              <div class="action-tile-icon" style="background:var(--cat-tech-bg);color:var(--cat-tech-text);">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <h3 class="card-title">Smart Matches</h3>
+              <p class="card-subtitle">Reciprocal peer matches scored on your skills, city &amp; college.</p>
+            </div>
+            <a href="/matches" class="btn btn-primary btn-block btn-sm">Explore Matches</a>
+          </div>
+
+          <!-- Chats Tile -->
+          <div class="action-tile">
+            <div>
+              <div class="action-tile-icon" style="background:var(--cat-languages-bg);color:var(--cat-languages-text);">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              </div>
+              <h3 class="card-title">Direct Chats</h3>
+              <p class="card-subtitle">Encrypted messaging for your accepted swap partners.</p>
+            </div>
+            <a href="/chats" class="btn btn-secondary btn-block btn-sm">Open Messages</a>
+          </div>
+
+          <!-- Swap Requests Tile -->
+          <div class="action-tile">
+            <div>
+              <div class="action-tile-icon" style="background:var(--cat-fitness-bg);color:var(--cat-fitness-text);">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"/></svg>
+              </div>
+              <h3 class="card-title">Swap Requests</h3>
+              <p class="card-subtitle">Review incoming proposals or track requests you've submitted.</p>
+            </div>
+            <a href="/requests" class="btn btn-secondary btn-block btn-sm">View Proposals</a>
+          </div>
+
+          <!-- My Skills Tile -->
+          <div class="action-tile">
+            <div>
+              <div class="action-tile-icon" style="background:var(--cat-design-bg);color:var(--cat-design-text);">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              </div>
+              <h3 class="card-title">Manage Skills</h3>
+              <p class="card-subtitle">Update what you teach, request new skills, and set goals.</p>
+            </div>
+            <a href="/skills" class="btn btn-secondary btn-block btn-sm">Manage Skills</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/ui.js"></script>
+  <script>
+    (async () => {
+      const auth = await requireAuth();
+      if (!auth) return;
+
+      const { user, completeness } = auth;
+
+      // Hide loading spinner, show dashboard
+      document.getElementById('loading-spinner').style.display = 'none';
+      const content = document.getElementById('dashboard-content');
+      content.style.display = 'flex';
+
+      document.getElementById('welcome-name').textContent = `Welcome back, ${user.name}!`;
+      document.getElementById('welcome-college').textContent = `${user.college || 'College Student'} • ${user.city || 'India'}`;
+
+      // Render avatar with gradient ring
+      const avatarWrap = document.getElementById('user-avatar-wrap');
+      if (user.photo_url) {
+        avatarWrap.innerHTML = `<img src="${user.photo_url}" alt="${user.name}" class="avatar avatar-lg avatar-ring">`;
+      } else {
+        avatarWrap.innerHTML = `<div class="avatar avatar-lg avatar-ring">${user.name.charAt(0)}</div>`;
+      }
+
+      // Render completeness
+      const pct = completeness ? completeness.percentage : 0;
+      document.getElementById('completeness-percentage').textContent = `${pct}%`;
+      document.getElementById('completeness-bar').style.width = `${pct}%`;
+      document.getElementById('completeness-hint').textContent = completeness ? completeness.hint : '';
+
+      // Public profile link
+      document.getElementById('view-public-profile-btn').href = `/profile/${user.id}`;
+
+      // Fetch dynamic KPI metrics
+      loadDashboardKPIs(user.id);
+
+      // Load Upcoming Sessions widget
+      await loadDashboardUpcomingSessions();
+    })();
+
+    // Fetches live counts for KPI cards
+    async function loadDashboardKPIs(userId) {
+      try {
+        // Fetch user skills count
+        const skillRes = await fetch('/api/skills/my');
+        if (skillRes.ok) {
+          const sData = await skillRes.json();
+          if (sData.success) {
+            document.getElementById('dash-teach-count').textContent = sData.teachSkills ? sData.teachSkills.length : 0;
+            document.getElementById('dash-learn-count').textContent = sData.learnSkills ? sData.learnSkills.length : 0;
+          }
+        }
+
+        // Fetch completed swaps & ratings from public profile
+        const profRes = await fetch(`/api/profile/${userId}`);
+        if (profRes.ok) {
+          const pData = await profRes.json();
+          const pUser = pData.user;
+          if (pData.success && pUser) {
+            document.getElementById('dash-swaps-count').textContent = pUser.completedSwaps || 0;
+            const avgRating = pUser.rating && pUser.rating.average ? Number(pUser.rating.average).toFixed(1) : '5.0';
+            document.getElementById('dash-rating-count').innerHTML = `<span>${avgRating}</span> <svg style="width:18px;height:18px;fill:#FF9500;" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+          }
+        }
+      } catch (e) {
+        // Fallback default numbers already populated
+      }
+    }
+
+    // Fetches and renders upcoming sessions on Dashboard
+    async function loadDashboardUpcomingSessions() {
+      const container = document.getElementById('dashboard-sessions-container');
+      try {
+        const res = await fetch('/api/sessions/dashboard');
+        const data = await res.json();
+
+        if (!data.success || data.sessions.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state" style="padding:2.25rem 1.5rem;border:1.5px dashed var(--border-color);background:var(--surface-alt);">
+              <div class="empty-state-icon" style="width:52px;height:52px;margin-bottom:0.4rem;">
+                <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="empty-state-title" style="font-size:1.1rem;">No Upcoming Sessions</div>
+              <div class="empty-state-message" style="font-size:0.88rem;margin-bottom:0.85rem;">
+                You don't have any sessions scheduled right now. Accept a swap request or propose a session time!
+              </div>
+              <a href="/sessions" class="btn btn-primary btn-sm">
+                + Schedule a Session
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:1rem;">
+            ${data.sessions.map((s) => {
+              const dt = new Date(s.scheduledAt).toLocaleString('en-IN', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+              });
+              const isOnline = s.mode === 'online';
+              const isLink = s.locationOrLink && s.locationOrLink.startsWith('http');
+
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:1.15rem;background:rgba(255,255,255,0.7);border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-xl);box-shadow:var(--shadow-xs);flex-wrap:wrap;gap:1rem;">
+                  <div style="display:flex;align-items:center;gap:1rem;">
+                    <img src="${s.partnerPhoto || '/uploads/default-avatar.png'}" alt="${s.partnerName}" class="avatar avatar-md avatar-ring">
+                    <div>
+                      <div style="font-weight:700;font-size:1rem;color:var(--text-main);">
+                        ${s.partnerName} &bull; <span style="color:var(--primary);">${s.skillWanted}</span>
+                      </div>
+                      <div class="text-small text-muted" style="display:flex;align-items:center;gap:0.4rem;margin-top:0.25rem;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>${dt}</span>
+                        <span>&bull;</span>
+                        <span class="badge ${isOnline ? 'category-pill category-tech' : 'category-pill category-design'}" style="font-size:0.75rem;padding:0.2rem 0.6rem;">
+                          ${isOnline ? 'Online Video' : 'Campus Meetup'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                    ${isOnline ? (() => {
+                      const callState = getCallWindowState(s.scheduledAt);
+                      if (callState.status === 'open') {
+                        return `
+                          <button onclick="launchVideoCall(${s.id})" class="btn btn-primary btn-sm">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                            Join Call
+                          </button>
+                          <button onclick="copyVideoCallLink(${s.id}, this)" class="btn btn-secondary btn-sm" title="Copy video call link">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                          </button>
+                        `;
+                      } else if (callState.status === 'early') {
+                        return `
+                          <span class="badge badge-primary" style="padding:0.4rem 0.75rem;">
+                            Opens 10m before
+                          </span>
+                        `;
+                      }
+                      return '';
+                    })() : ''}
+                    ${isLink && !isOnline ? `<a href="${s.locationOrLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Link</a>` : ''}
+                    <a href="/chat/${s.requestId}" class="btn btn-secondary btn-sm">
+                      <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                      Chat
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="text-small text-muted">Unable to load upcoming sessions at this time.</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

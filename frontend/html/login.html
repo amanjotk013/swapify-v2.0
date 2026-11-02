@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+    }
+    .auth-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 2.5rem 2.25rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+      position: relative;
+      text-align: left;
+    }
+    .demo-credentials-box {
+      background: var(--primary-soft);
+      border: 1px dashed rgba(10, 132, 255, 0.28);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+      margin-top: 1.5rem;
+    }
+    .demo-code {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #00468D;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(10, 132, 255, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Pastel Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:1.75rem;">
+        <div style="width:48px;height:48px;border-radius:var(--radius-md);background-color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem auto;box-shadow:0 4px 14px rgba(10,132,255,0.3);color:#FFFFFF;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        </div>
+        <h1 style="font-size:1.65rem;font-weight:800;color:var(--text-main);margin:0 0 0.35rem 0;letter-spacing:-0.025em;text-align:center;">Welcome Back</h1>
+        <p class="text-muted" style="font-size:0.92rem;margin:0;text-align:center;">Log in to access your campus skills, matches, and chats</p>
+      </div>
+
+      <div id="alert-banner" class="alert" style="margin-bottom:1.25rem;"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">College Email</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="e.g. riya@example.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="submit-btn" class="btn btn-primary btn-block" style="margin-top:0.75rem;">
+          Log In
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <!-- Demo Credentials Sunken Box -->
+      <div class="demo-credentials-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+          <span style="font-size:0.78rem;font-weight:700;color:#00468D;text-transform:uppercase;letter-spacing:0.04em;display:flex;align-items:center;gap:0.35rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            Demo Credentials
+          </span>
+          <button type="button" onclick="fillDemoCredentials()" style="background:none;border:none;color:var(--primary);font-size:0.8rem;font-weight:700;cursor:pointer;text-decoration:underline;">Auto Fill</button>
+        </div>
+        <p class="text-small text-muted" style="margin:0;font-size:0.82rem;line-height:1.6;">
+          Email: <span class="demo-code">riya@example.com</span><br>
+          Password: <span class="demo-code">Password123!</span>
+        </p>
+      </div>
+
+      <p class="text-center text-small text-muted" style="margin:1.75rem 0 0 0;">
+        Don't have an account yet? <a href="/signup" style="color:var(--primary);font-weight:700;text-decoration:none;">Sign up for free</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    // Redirect if already logged in
+    redirectIfLoggedIn();
+
+    function fillDemoCredentials() {
+      document.getElementById('email').value = 'riya@example.com';
+      document.getElementById('password').value = 'Password123!';
+    }
+
+    const form = document.getElementById('login-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert('alert-banner');
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        return showAlert('alert-banner', 'Please enter both your email and password.');
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner"></span> Logging In...';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          if (response.status === 429) {
+            showAlert('alert-banner', data.message || 'Too many failed login attempts. Please wait 10 minutes before trying again.');
+          } else {
+            showAlert('alert-banner', data.message || 'Email or password is wrong');
+          }
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Log In';
+          return;
+        }
+
+        showAlert('alert-banner', 'Login successful! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = '/dashboard';
+        }, 600);
+      } catch (err) {
+        showAlert('alert-banner', 'Network error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Log In';
+      }
+    });
+  </script>
+</body>
+</html>

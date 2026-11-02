@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .profile-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      overflow: hidden;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      position: relative;
+    }
+    .profile-banner {
+      height: 120px;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.12) 0%, rgba(94, 92, 230, 0.15) 50%, rgba(254, 215, 226, 0.2) 100%);
+      position: relative;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .profile-content {
+      padding: 0 2rem 2rem 2rem;
+      margin-top: -50px;
+      position: relative;
+      text-align: center;
+    }
+    .profile-avatar-large {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      padding: 3px;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+      margin: 0 auto 0.85rem auto;
+      display: block;
+    }
+    .profile-avatar-placeholder {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 2.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      border: 4px solid #FFFFFF;
+      margin: 0 auto 0.85rem auto;
+    }
+    .info-card {
+      text-align: left;
+      background: var(--surface-tray);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1rem;
+    }
+    .review-card {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      text-align: left;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-xs);
+    }
+    .review-card:hover {
+      background: #FFFFFF;
+      border-color: rgba(10, 132, 255, 0.25);
+      box-shadow: var(--shadow-sm);
+    }
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .review-author-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      background-color: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .star-rating {
+      color: #FF9500;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .star-rating svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+    .star-empty svg {
+      fill: #D1D5DB;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Pastel Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="narrow-container" style="max-width:920px;padding-top:1.5rem;padding-bottom:2.5rem;margin:0 auto;">
+    <div id="loading" class="text-center" style="padding:4rem 1rem;">
+      <div class="spinner" style="width:36px;height:36px;border-color:var(--primary);border-top-color:transparent;margin:0 auto;"></div>
+      <p class="text-muted mt-2" style="font-size:0.92rem;">Loading student profile...</p>
+    </div>
+
+    <div id="error-card" class="card text-center" style="display:none;padding:3.5rem 1.5rem;">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem auto;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h2 style="color:var(--danger);font-size:1.4rem;font-weight:700;">Student Not Found</h2>
+      <p class="text-muted" style="max-width:400px;margin:0 auto 1.5rem auto;">This student profile does not exist or has been deactivated.</p>
+      <a href="/dashboard" class="btn btn-primary">Return to Dashboard</a>
+    </div>
+
+    <!-- Public Profile Display -->
+    <div id="profile-container" style="display:none;">
+      <div class="profile-card">
+        <!-- Banner Header -->
+        <div class="profile-banner"></div>
+
+        <div class="profile-content">
+          <!-- Avatar -->
+          <div id="profile-avatar-wrap"></div>
+
+          <!-- Student Name & College -->
+          <h1 id="profile-name" style="font-size:1.55rem;font-weight:800;color:var(--text-main);margin:0 0 0.25rem 0;letter-spacing:-0.025em;">Student Name</h1>
+          <p id="profile-college-city" class="text-muted text-small" style="margin:0 0 0.85rem 0;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>College • City</span>
+          </p>
+
+          <!-- Meeting Mode Badge & Community Trust -->
+          <div id="profile-badges" style="display:flex;justify-content:center;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <span id="meeting-mode-badge" class="badge category-pill category-tech">Online &amp; In-Person</span>
+            <span id="completed-swaps-badge" class="badge status-badge status-accepted">0 Swaps Completed</span>
+          </div>
+
+          <!-- Rating Overview Bar -->
+          <div id="profile-rating-summary" style="display:flex;justify-content:center;align-items:center;gap:0.5rem;margin-bottom:1.5rem;">
+            <span id="star-rating-icons" class="star-rating"></span>
+            <span id="rating-text" class="text-small font-bold font-mono" style="color:var(--text-main);">5.0 (0 reviews)</span>
+          </div>
+
+          <!-- Bio Card Section -->
+          <div class="info-card">
+            <h4 style="font-size:0.78rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 0.45rem 0;">About Me</h4>
+            <p id="profile-bio" style="font-size:0.92rem;color:var(--text-main);line-height:1.55;white-space:pre-wrap;margin:0;">No bio provided yet.</p>
+          </div>
+
+          <!-- Availability Details -->
+          <div class="info-card">
+            <h4 style="font-size:0.78rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin:0 0 0.45rem 0;">Availability</h4>
+            <p id="profile-availability" style="font-size:0.92rem;color:var(--text-main);margin:0;">Flexible</p>
+          </div>
+
+          <!-- Skills Section -->
+          <div style="text-align:left;margin-top:1.5rem;">
+            <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:0.65rem;color:var(--text-main);display:flex;align-items:center;gap:0.4rem;">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/></svg>
+              Skills I Can Teach
+            </h4>
+            <div id="teaching-skills-list" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+              <p class="text-muted text-small">No teaching skills listed yet.</p>
+            </div>
+
+            <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:0.65rem;color:var(--text-main);display:flex;align-items:center;gap:0.4rem;">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Skills I Want to Learn
+            </h4>
+            <div id="learning-skills-list" style="margin-bottom:1.5rem;display:flex;flex-wrap:wrap;gap:0.5rem;">
+              <p class="text-muted text-small">No learning skills listed yet.</p>
+            </div>
+
+            <!-- Student Reviews Section -->
+            <div id="reviews-section" style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid rgba(0,0,0,0.06);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                <h4 style="font-size:1.05rem;font-weight:700;color:var(--text-main);margin:0;display:flex;align-items:center;gap:0.45rem;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF9500"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  Student Reviews
+                  <span class="badge category-pill category-tech" style="font-size:0.75rem;" id="reviews-count-header">0</span>
+                </h4>
+              </div>
+              <div id="reviews-list" style="display:flex;flex-direction:column;gap:0.85rem;">
+                <p class="text-muted text-small">No reviews yet for this student.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action / Swap button -->
+          <div style="margin-top:2rem;">
+            <div id="profile-action-group">
+              <button id="send-request-btn" class="btn btn-primary btn-block" style="margin-bottom:0.75rem;padding:0.75rem;">
+                Send Swap Request
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <div id="safety-action-row" style="display:flex;gap:0.6rem;margin-bottom:0.75rem;">
+                <button onclick="openReportModal()" class="btn btn-secondary" style="flex:1;min-height:38px;padding:0.35rem;font-size:0.82rem;color:var(--danger);border-color:rgba(255,59,48,0.25);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Report Student
+                </button>
+                <button onclick="handleBlockUser()" class="btn btn-secondary" style="flex:1;min-height:38px;padding:0.35rem;font-size:0.82rem;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                  Block Student
+                </button>
+              </div>
+              <a id="profile-action-btn" href="/browse" class="btn btn-secondary btn-block">Back to Browse</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Swap Request Modal (24px Radii) -->
+  <div id="swap-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width:500px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 id="modal-title" style="font-size:1.25rem;font-weight:700;color:var(--text-main);margin:0;">Send Swap Proposal</h2>
+        <button onclick="document.getElementById('swap-modal').classList.add('hidden');document.getElementById('swap-modal').style.display='none';" class="modal-close-btn" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="modal-alert" class="alert hidden" style="margin-bottom:1.25rem;"></div>
+
+      <form id="profile-swap-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="modal-skill-wanted">Skill You Want to Learn *</label>
+          <select id="modal-skill-wanted" class="form-select" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modal-skill-offered">Skill You Offer in Return (Optional)</label>
+          <select id="modal-skill-offered" class="form-select">
+            <option value="">-- None (One-way mentorship) --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modal-meeting-mode">Meeting Mode</label>
+          <select id="modal-meeting-mode" class="form-select">
+            <option value="online">Online Video</option>
+            <option value="in_person">Campus In-Person</option>
+            <option value="both">Open to Both (Online &amp; Campus)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modal-message">Introduction Message (Max 300 chars) *</label>
+          <textarea id="modal-message" class="form-control form-textarea" rows="3" maxlength="300" required placeholder="Introduce yourself and explain why you would like to swap skills..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+          <button type="button" onclick="document.getElementById('swap-modal').classList.add('hidden');document.getElementById('swap-modal').style.display='none';" class="btn btn-secondary" style="flex:1;">Cancel</button>
+          <button type="submit" id="send-submit-btn" class="btn btn-primary" style="flex:1;">
+            Send Request
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Safety Report Modal (24px Radii) -->
+  <div id="report-modal" class="modal-overlay hidden">
+    <div class="modal-content" style="max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 style="font-size:1.2rem;font-weight:700;color:var(--text-main);margin:0;display:flex;align-items:center;gap:0.4rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Report Student
+        </h2>
+        <button onclick="closeReportModal()" class="modal-close-btn" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="report-modal-alert" class="alert alert-error hidden" style="margin-bottom:1.25rem;"></div>
+
+      <form id="report-form">
+        <div class="form-group">
+          <label class="form-label" for="report-reason">Reason for Report *</label>
+          <select id="report-reason" class="form-select" required>
+            <option value="">Select a reason...</option>
+            <option value="fake_profile">Fake Profile or Impersonation</option>
+            <option value="abusive">Abusive or Harassing Behavior</option>
+            <option value="spam">Commercial Spam or Advertising</option>
+            <option value="unsafe_behaviour">Unsafe or Inappropriate Behavior</option>
+            <option value="other">Other Violation</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="report-details">Details (Optional)</label>
+          <textarea id="report-details" class="form-control form-textarea" rows="3" maxlength="1000" placeholder="Please describe what happened..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem;">
+          <button type="button" onclick="closeReportModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="report-submit-btn" class="btn btn-danger">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    (async () => {
+      // Determine target user ID from URL path (/profile/:id) or query parameter (?id=X)
+      const pathParts = window.location.pathname.split('/');
+      let targetId = null;
+      if (pathParts.length >= 3 && pathParts[2]) {
+        targetId = pathParts[2];
+      } else {
+        const urlParams = new URLSearchParams(window.location.search);
+        targetId = urlParams.get('id');
+      }
+
+      // If no ID in URL, default to current logged-in user
+      if (!targetId) {
+        const auth = await checkAuth();
+        if (auth.isAuthenticated && auth.user) {
+          targetId = auth.user.id;
+        } else {
+          window.location.href = '/login';
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch(`/api/profile/${targetId}`);
+        const data = await res.json();
+
+        document.getElementById('loading').style.display = 'none';
+
+        if (!res.ok || !data.success) {
+          document.getElementById('error-card').style.display = 'block';
+          return;
+        }
+
+        const user = data.user;
+
+        // Render avatar
+        const avatarWrap = document.getElementById('profile-avatar-wrap');
+        if (user.photo_url) {
+          avatarWrap.innerHTML = `<img src="${user.photo_url}" alt="${user.name}" class="profile-avatar-large">`;
+        } else {
+          avatarWrap.innerHTML = `<div class="profile-avatar-placeholder">${user.name.charAt(0)}</div>`;
+        }
+
+        document.getElementById('profile-name').textContent = user.name;
+        document.getElementById('profile-college-city').querySelector('span').textContent =
+          `${user.college || 'College Student'} • ${user.city || 'India'}`;
+
+        const modeMap = {
+          'online': 'Online Only',
+          'in_person': 'Campus In-Person',
+          'both': 'Online & In-Person'
+        };
+        document.getElementById('meeting-mode-badge').textContent = modeMap[user.meeting_mode] || 'Flexible';
+        
+        const swapsCount = user.completedSwaps !== undefined ? user.completedSwaps : (data.stats && data.stats.completed_swaps ? data.stats.completed_swaps : 0);
+        document.getElementById('completed-swaps-badge').textContent = `${swapsCount} Swaps Completed`;
+
+        // Ratings & Star icons SVG rendering
+        const avg = user.rating && user.rating.average !== undefined ? Number(user.rating.average).toFixed(1) : (data.stats && data.stats.average_rating ? Number(data.stats.average_rating).toFixed(1) : '5.0');
+        const count = user.rating && user.rating.count !== undefined ? user.rating.count : (data.stats && data.stats.review_count ? data.stats.review_count : 0);
+        document.getElementById('rating-text').textContent = `${avg} (${count} review${count === 1 ? '' : 's'})`;
+
+        const roundedRating = Math.round(Number(avg));
+        let starsSvg = '';
+        for (let i = 1; i <= 5; i++) {
+          if (i <= roundedRating) {
+            starsSvg += `<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+          } else {
+            starsSvg += `<svg viewBox="0 0 24 24" style="fill:#D1D5DB;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+          }
+        }
+        document.getElementById('star-rating-icons').innerHTML = starsSvg;
+
+        // Bio & Availability
+        document.getElementById('profile-bio').textContent = user.bio || 'No bio provided yet.';
+        document.getElementById('profile-availability').textContent = user.availability || 'Flexible';
+
+        // Teaching skills
+        const teachSkills = user.teachingSkills || data.teachingSkills || [];
+        const teachList = document.getElementById('teaching-skills-list');
+        if (teachSkills.length > 0) {
+          teachList.innerHTML = teachSkills.map(s => `
+            <span class="skill-tag">
+              <span class="skill-level-dot ${(s.level || 'beginner').toLowerCase()}"></span>
+              ${s.skill_name || s.name} <span style="font-size:0.75rem;color:var(--text-muted);">&bull; ${s.level}</span>
+            </span>
+          `).join('');
+        }
+
+        // Learning skills
+        const learnSkills = user.learningSkills || data.learningSkills || [];
+        const learnList = document.getElementById('learning-skills-list');
+        if (learnSkills.length > 0) {
+          learnList.innerHTML = learnSkills.map(s => `
+            <span class="skill-tag">
+              <span class="skill-level-dot beginner"></span>
+              ${s.skill_name || s.name}
+            </span>
+          `).join('');
+        }
+
+        // Reviews
+        const reviews = user.reviews || data.reviews || [];
+        const reviewsList = document.getElementById('reviews-list');
+        document.getElementById('reviews-count-header').textContent = reviews.length;
+        if (reviews.length > 0) {
+          reviewsList.innerHTML = reviews.map(r => {
+            const reviewerName = (r.reviewer && r.reviewer.name) || r.reviewer_name || 'Anonymous Student';
+            const rDate = new Date(r.createdAt || r.created_at).toLocaleDateString('en-IN', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric'
+            });
+            let revStars = '';
+            for (let i = 1; i <= 5; i++) {
+              revStars += `<svg viewBox="0 0 24 24" style="${i <= r.rating ? 'fill:#FF9500;' : 'fill:#D1D5DB;'}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+            }
+
+            return `
+              <div class="review-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+                  <div class="review-author">
+                    <div class="review-author-avatar">${reviewerName.charAt(0)}</div>
+                    <div>
+                      <div style="font-weight:700;font-size:0.92rem;color:var(--text-main);">${reviewerName}</div>
+                      <div class="text-xs text-muted font-mono">${rDate}</div>
+                    </div>
+                  </div>
+                  <div class="star-rating">${revStars}</div>
+                </div>
+                <p style="font-size:0.9rem;color:var(--text-main);line-height:1.5;margin:0.5rem 0 0 0;">
+                  ${r.comment || '<span class="text-muted" style="font-style:italic;">No comment provided.</span>'}
+                </p>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Check if viewing own profile
+        const auth = await checkAuth();
+        if (auth.isAuthenticated && auth.user && auth.user.id === user.id) {
+          document.getElementById('send-request-btn').style.display = 'none';
+          document.getElementById('safety-action-row').style.display = 'none';
+          document.getElementById('profile-action-btn').textContent = 'Edit Profile';
+          document.getElementById('profile-action-btn').href = '/edit-profile';
+          document.getElementById('profile-action-btn').className = 'btn btn-primary btn-block';
+        } else {
+          // Set up Send Swap Request modal button
+          document.getElementById('send-request-btn').onclick = () => {
+            if (!auth.isAuthenticated) {
+              window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
+              return;
+            }
+            openSwapModal(user, teachSkills);
+          };
+        }
+
+        // Successfully rendered full profile, display container and hide any error card
+        document.getElementById('error-card').style.display = 'none';
+        document.getElementById('profile-container').style.display = 'block';
+      } catch (err) {
+        console.error('Profile render error:', err);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('profile-container').style.display = 'none';
+        document.getElementById('error-card').style.display = 'block';
+      }
+    })();
+
+    // Swap Request Modal setup
+    let targetStudentUser = null;
+    function openSwapModal(targetUser, targetTeachSkills) {
+      targetStudentUser = targetUser;
+      document.getElementById('modal-title').textContent = `Send Proposal to ${targetUser.name}`;
+
+      const wantedSelect = document.getElementById('modal-skill-wanted');
+      wantedSelect.innerHTML = '';
+      (targetTeachSkills || []).forEach(s => {
+        wantedSelect.innerHTML += `<option value="${s.id}">${s.name} (${s.level})</option>`;
+      });
+
+      // Load logged in user's teach skills for reciprocal barter
+      fetch('/api/skills/me')
+        .then(r => r.json())
+        .then(res => {
+          const offeredSelect = document.getElementById('modal-skill-offered');
+          offeredSelect.innerHTML = '<option value="">-- None (One-way mentorship) --</option>';
+          (res.teachSkills || []).forEach(s => {
+            offeredSelect.innerHTML += `<option value="${s.skill_id}">${s.skill_name} (${s.level})</option>`;
+          });
+        })
+        .catch(() => {});
+
+      document.getElementById('modal-meeting-mode').value = targetUser.meeting_mode || 'both';
+
+      const firstWanted = wantedSelect.options[0] ? wantedSelect.options[0].text.split(' (')[0] : 'skills';
+      document.getElementById('modal-message').value = `Hi ${targetUser.name.split(' ')[0]}! I saw your profile and would love to exchange skills and learn ${firstWanted} with you. Let me know if you're interested!`;
+
+      const modal = document.getElementById('swap-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    document.getElementById('profile-swap-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById('modal-alert');
+      alertEl.classList.add('hidden');
+      alertEl.style.display = 'none';
+
+      const skillWantedId = document.getElementById('modal-skill-wanted').value;
+      const skillOfferedId = document.getElementById('modal-skill-offered').value || null;
+      const mode = document.getElementById('modal-meeting-mode').value;
+      const msg = document.getElementById('modal-message').value.trim();
+
+      if (!skillWantedId) {
+        alertEl.textContent = 'Please select a skill you want to learn.';
+        alertEl.className = 'alert alert-error';
+        alertEl.style.display = 'block';
+        return;
+      }
+      if (!msg) {
+        alertEl.textContent = 'Please enter an introduction message.';
+        alertEl.className = 'alert alert-error';
+        alertEl.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('send-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Sending...';
+
+      try {
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            receiver_id: targetStudentUser.id,
+            skill_wanted_id: skillWantedId,
+            skill_offered_id: skillOfferedId,
+            meeting_mode: mode,
+            message: msg
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (data.mutual_request_found) {
+            alertEl.textContent = data.message;
+            alertEl.className = 'alert alert-warning';
+            alertEl.style.display = 'block';
+            setTimeout(() => {
+              window.location.href = '/requests?tab=received';
+            }, 2500);
+          } else {
+            alertEl.textContent = data.message || 'Failed to send request.';
+            alertEl.className = 'alert alert-error';
+            alertEl.style.display = 'block';
+          }
+          btn.disabled = false;
+          btn.textContent = 'Send Request';
+          return;
+        }
+
+        alertEl.textContent = 'Swap request sent successfully! Redirecting to your requests...';
+        alertEl.className = 'alert alert-success';
+        alertEl.style.display = 'block';
+
+        setTimeout(() => {
+          window.location.href = '/requests';
+        }, 1200);
+      } catch (err) {
+        alertEl.textContent = 'Network error. Please try again.';
+        alertEl.className = 'alert alert-error';
+        alertEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Send Request';
+      }
+    });
+
+    // Report User Dialog
+    function openReportModal() {
+      const modal = document.getElementById('report-modal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeReportModal() {
+      const modal = document.getElementById('report-modal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+      document.getElementById('report-form').reset();
+      const alertEl = document.getElementById('report-modal-alert');
+      alertEl.classList.add('hidden');
+      alertEl.style.display = 'none';
+    }
+
+    document.getElementById('report-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertEl = document.getElementById('report-modal-alert');
+      alertEl.classList.add('hidden');
+      alertEl.style.display = 'none';
+
+      const reason = document.getElementById('report-reason').value;
+      const details = document.getElementById('report-details').value.trim();
+
+      if (!reason) {
+        alertEl.textContent = 'Please select a reason for reporting.';
+        alertEl.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('report-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      const pathParts = window.location.pathname.split('/');
+      const targetId = pathParts[2] || new URLSearchParams(window.location.search).get('id');
+
+      try {
+        const res = await fetch(`/api/safety/report/${targetId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason, details })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          alertEl.textContent = data.message || 'Failed to submit report.';
+          alertEl.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Submit Report';
+          return;
+        }
+
+        alert('Thank you for reporting. Our moderation team will investigate promptly.');
+        closeReportModal();
+      } catch (err) {
+        alertEl.textContent = 'Network error. Please try again.';
+        alertEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Submit Report';
+      }
+    });
+
+    // Block User Logic
+    async function handleBlockUser() {
+      const pathParts = window.location.pathname.split('/');
+      const targetId = pathParts[2] || new URLSearchParams(window.location.search).get('id');
+      const studentName = document.getElementById('profile-name').textContent;
+
+      if (!confirm(`Are you sure you want to block ${studentName}? Blocking will hide them from search, matches, requests, and cancel active sessions.`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/safety/block/${targetId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          alert(`${studentName} has been blocked.`);
+          window.location.href = '/dashboard';
+        } else {
+          alert(data.message || 'Failed to block student.');
+        }
+      } catch (e) {
+        alert('Network error while blocking student.');
+      }
+    }
+  </script>
+</body>
+</html>

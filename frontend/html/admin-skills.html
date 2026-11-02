@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Skills &amp; Categories - Swapify Admin</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .admin-section-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .admin-section-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    @media (max-width: 640px) {
+      .admin-section-card {
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+    }
+    .modal-glass-content {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow: var(--shadow-xl);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="page-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3.5rem;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10, 132, 255, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Curriculum Governance
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Skills &amp; Categories</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Approve student-suggested skills, moderate master catalogs, and organize learning categories.</p>
+      </div>
+      <div>
+        <a href="/admin" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.15rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Admin Overview</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alert-box" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- SECTION 1: Pending Student Suggestions -->
+    <div class="admin-section-card" style="border-top:4px solid var(--secondary);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--text-primary);margin:0 0 0.25rem 0;display:flex;align-items:center;gap:0.5rem;">
+            <span>Student Skill Proposals</span>
+            <span id="pending-count" class="badge badge-warning" style="font-size:0.75rem;font-family:var(--font-mono);">0</span>
+          </h2>
+          <p class="text-secondary text-small" style="margin:0;">Skills suggested by students during profile setup. Approving enables them platform-wide for everyone.</p>
+        </div>
+      </div>
+
+      <div id="pending-container" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div style="text-align:center;padding:1.5rem;">
+          <div class="spinner" style="border-top-color:var(--primary);width:28px;height:28px;margin:0 auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Categories Management -->
+    <div class="admin-section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--text-primary);margin:0 0 0.25rem 0;">Skill Categories</h2>
+          <p class="text-secondary text-small" style="margin:0;">Organizes skills for search, smart matching, and browsing across campus communities.</p>
+        </div>
+        <div>
+          <button onclick="openCategoryModal()" class="btn btn-primary" style="min-height:38px;padding:0.4rem 1.15rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+            <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Add Category</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="categories-container" style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+        <div class="spinner" style="border-top-color:var(--primary);width:24px;height:24px;margin:0 auto;"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Master Skill Catalog -->
+    <div class="admin-section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;color:var(--text-primary);margin:0 0 0.25rem 0;">Master Skill Directory</h2>
+          <p class="text-secondary text-small" style="margin:0;">All verified platform skills. Edit titles or reassign categories.</p>
+        </div>
+        <div style="max-width:280px;width:100%;">
+          <input
+            type="text"
+            id="catalog-search"
+            class="form-control"
+            placeholder="Filter skills..."
+            oninput="filterCatalogSkills(this.value)"
+            style="height:40px;border-radius:var(--radius-md);"
+          >
+        </div>
+      </div>
+
+      <div id="skills-catalog-container" style="display:flex;flex-direction:column;gap:0.6rem;">
+        <div class="spinner" style="margin:1.5rem auto;border-top-color:var(--primary);"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Category Modal -->
+  <div id="category-modal" class="modal-overlay hidden">
+    <div class="modal-content modal-glass-content" style="max-width:440px;width:90%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 style="font-size:1.2rem;font-weight:700;color:var(--text-primary);margin:0;">Add New Category</h2>
+        <button onclick="closeCategoryModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-secondary);">&times;</button>
+      </div>
+
+      <div id="category-modal-alert" class="alert hidden" style="margin-bottom:1rem;"></div>
+
+      <form id="category-form">
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label class="form-label" for="new-category-name" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Category Title *</label>
+          <input
+            type="text"
+            id="new-category-name"
+            class="form-control"
+            placeholder="e.g. Finance &amp; Investing, Robotics, Dance"
+            maxlength="100"
+            required
+            style="height:44px;border-radius:var(--radius-md);"
+          >
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1.25rem;">
+          <button type="button" onclick="closeCategoryModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="category-submit-btn" class="btn btn-primary" style="font-weight:600;">Create Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Skill Modal -->
+  <div id="edit-skill-modal" class="modal-overlay hidden">
+    <div class="modal-content modal-glass-content" style="max-width:460px;width:90%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 style="font-size:1.2rem;font-weight:700;color:var(--text-primary);margin:0;">Edit Skill</h2>
+        <button onclick="closeEditSkillModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-secondary);">&times;</button>
+      </div>
+
+      <div id="edit-skill-alert" class="alert hidden" style="margin-bottom:1rem;"></div>
+
+      <form id="edit-skill-form">
+        <input type="hidden" id="edit-skill-id" value="">
+
+        <div class="form-group" style="margin-bottom:1.15rem;">
+          <label class="form-label" for="edit-skill-name" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Skill Name *</label>
+          <input
+            type="text"
+            id="edit-skill-name"
+            class="form-control"
+            maxlength="100"
+            required
+            style="height:44px;border-radius:var(--radius-md);"
+          >
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label class="form-label" for="edit-skill-category" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Assigned Category *</label>
+          <select id="edit-skill-category" class="form-control" required style="height:44px;border-radius:var(--radius-md);"></select>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:1.25rem;">
+          <button type="button" onclick="closeEditSkillModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="edit-skill-submit-btn" class="btn btn-primary" style="font-weight:600;">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    let cachedCategories = [];
+    let cachedCatalogSkills = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { isAuthenticated, user } = await checkAuth();
+      if (!isAuthenticated || !user || user.role !== 'admin') {
+        window.location.href = '/403';
+        return;
+      }
+
+      await loadCategories();
+      await loadPendingSkills();
+      await loadAllSkills();
+
+      document.getElementById('category-form').addEventListener('submit', handleCategorySubmit);
+      document.getElementById('edit-skill-form').addEventListener('submit', handleEditSkillSubmit);
+    });
+
+    // 1. Load Categories
+    async function loadCategories() {
+      const container = document.getElementById('categories-container');
+      try {
+        const res = await fetch('/api/admin/categories');
+        const data = await res.json();
+        if (data.success) {
+          cachedCategories = data.categories;
+          container.innerHTML = cachedCategories.map(c => `
+            <div style="background:rgba(255, 255, 255, 0.6);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-full);padding:0.35rem 0.85rem;display:flex;align-items:center;gap:0.5rem;">
+              <strong style="font-size:0.85rem;color:var(--text-primary);">${c.name}</strong>
+              <span class="badge" style="background:rgba(0,0,0,0.06);font-size:0.7rem;padding:0.1rem 0.45rem;font-family:var(--font-mono);">${c.skillsCount} skills</span>
+            </div>
+          `).join('');
+
+          // Populate category dropdown in edit modal
+          const select = document.getElementById('edit-skill-category');
+          select.innerHTML = cachedCategories.map(c => `
+            <option value="${c.id}">${c.name}</option>
+          `).join('');
+        }
+      } catch (err) {
+        container.innerHTML = '<span class="text-small text-muted">Error loading categories.</span>';
+      }
+    }
+
+    // 2. Load Pending Skills
+    async function loadPendingSkills() {
+      const container = document.getElementById('pending-container');
+      try {
+        const res = await fetch('/api/admin/skills/pending');
+        const data = await res.json();
+
+        if (!data.success) {
+          container.innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+          return;
+        }
+
+        document.getElementById('pending-count').textContent = data.skills.length;
+
+        if (data.skills.length === 0) {
+          container.innerHTML = `
+            <div style="text-align:center;padding:1.5rem;color:var(--text-secondary);font-size:0.9rem;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+              <svg style="width:16px;height:16px;color:#34C759;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              <span>All suggested skills have been reviewed. No pending skill requests.</span>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = data.skills.map(s => {
+          const sDate = new Date(s.createdAt).toLocaleDateString('en-IN', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+
+          return `
+            <div style="background:rgba(255, 149, 0, 0.05);border:1px solid rgba(255, 149, 0, 0.2);border-radius:var(--radius-lg);padding:0.9rem 1.15rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
+              <div>
+                <div style="display:flex;align-items:center;gap:0.5rem;">
+                  <strong style="font-size:1rem;color:var(--text-primary);">${s.name}</strong>
+                  <span class="badge badge-warning" style="font-size:0.72rem;">Pending Review</span>
+                </div>
+                <div class="text-xs text-muted" style="margin-top:3px;">
+                  Category: <strong>${s.categoryName}</strong> &bull; Suggested by: <strong>${s.suggester ? `${s.suggester.name} (${s.suggester.email})` : 'Anonymous'}</strong> &bull; <span style="font-family:var(--font-mono);">${sDate}</span>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:0.5rem;">
+                <button onclick="approveSkill(${s.id}, '${s.name}')" class="btn btn-primary" style="background:#34C759;border-color:#34C759;min-height:34px;padding:0.3rem 0.85rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;">
+                  <svg style="width:13px;height:13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>Approve</span>
+                </button>
+                <button onclick="rejectSkill(${s.id}, '${s.name}')" class="btn btn-secondary" style="min-height:34px;padding:0.3rem 0.85rem;font-size:0.82rem;color:#FF3B30;font-weight:600;display:inline-flex;align-items:center;gap:0.35rem;">
+                  <svg style="width:13px;height:13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  <span>Reject</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = '<div class="alert alert-error">Network error.</div>';
+      }
+    }
+
+    // 3. Load All Skills
+    async function loadAllSkills() {
+      const container = document.getElementById('skills-catalog-container');
+      try {
+        const res = await fetch('/api/admin/skills');
+        const data = await res.json();
+        if (data.success) {
+          cachedCatalogSkills = data.skills;
+          renderCatalogSkills(cachedCatalogSkills);
+        }
+      } catch (err) {
+        container.innerHTML = '<div class="alert alert-error">Network error loading skills catalog.</div>';
+      }
+    }
+
+    function renderCatalogSkills(skills) {
+      const container = document.getElementById('skills-catalog-container');
+      if (skills.length === 0) {
+        container.innerHTML = '<p class="text-small text-muted text-center" style="padding:1rem;">No matching skills found.</p>';
+        return;
+      }
+
+      container.innerHTML = skills.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 1rem;background:rgba(255, 255, 255, 0.6);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);flex-wrap:wrap;gap:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <strong style="font-size:0.92rem;color:var(--text-primary);">${s.name}</strong>
+            <span class="badge badge-primary" style="font-size:0.7rem;padding:0.15rem 0.45rem;">${s.categoryName}</span>
+            <span class="badge" style="background:rgba(0,0,0,0.05);font-size:0.7rem;padding:0.15rem 0.45rem;font-family:var(--font-mono);">${s.usageCount} active swaps</span>
+            ${!s.isApproved ? '<span class="badge badge-warning" style="font-size:0.7rem;">Pending</span>' : ''}
+          </div>
+          <div>
+            <button onclick="openEditSkillModal(${s.id}, '${escapeHtml(s.name)}', ${s.categoryId})" class="btn btn-secondary" style="min-height:30px;padding:0.2rem 0.65rem;font-size:0.78rem;display:inline-flex;align-items:center;gap:0.3rem;">
+              <svg style="width:12px;height:12px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              <span>Edit</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterCatalogSkills(term) {
+      const lower = term.toLowerCase().trim();
+      if (!lower) {
+        renderCatalogSkills(cachedCatalogSkills);
+        return;
+      }
+      const filtered = cachedCatalogSkills.filter(s => s.name.toLowerCase().includes(lower) || s.categoryName.toLowerCase().includes(lower));
+      renderCatalogSkills(filtered);
+    }
+
+    // Approve skill handler
+    async function approveSkill(id, name) {
+      try {
+        const res = await fetch(`/api/admin/skills/${id}/approve`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert(data.message || 'Failed to approve skill.', 'error');
+          return;
+        }
+        showAlert(data.message, 'success');
+        await loadPendingSkills();
+        await loadAllSkills();
+      } catch (err) {
+        showAlert('Network error.', 'error');
+      }
+    }
+
+    // Reject skill handler
+    async function rejectSkill(id, name) {
+      if (!confirm(`Reject and delete suggested skill "${name}"?`)) return;
+      try {
+        const res = await fetch(`/api/admin/skills/${id}/reject`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert(data.message || 'Failed to reject skill.', 'error');
+          return;
+        }
+        showAlert(data.message, 'success');
+        await loadPendingSkills();
+      } catch (err) {
+        showAlert('Network error.', 'error');
+      }
+    }
+
+    // Category modal
+    function openCategoryModal() {
+      document.getElementById('category-modal-alert').classList.add('hidden');
+      document.getElementById('category-form').reset();
+      document.getElementById('category-modal').classList.remove('hidden');
+    }
+    function closeCategoryModal() {
+      document.getElementById('category-modal').classList.add('hidden');
+    }
+
+    async function handleCategorySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-category-name').value.trim();
+      const alertEl = document.getElementById('category-modal-alert');
+      const submitBtn = document.getElementById('category-submit-btn');
+
+      if (!name) return;
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/admin/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alertEl.textContent = data.message || 'Error creating category.';
+          alertEl.className = 'alert alert-error';
+          alertEl.classList.remove('hidden');
+          submitBtn.disabled = false;
+          return;
+        }
+
+        closeCategoryModal();
+        showAlert(data.message, 'success');
+        submitBtn.disabled = false;
+        await loadCategories();
+      } catch (err) {
+        alertEl.textContent = 'Network error.';
+        alertEl.className = 'alert alert-error';
+        alertEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+      }
+    }
+
+    // Edit skill modal
+    function openEditSkillModal(id, name, categoryId) {
+      document.getElementById('edit-skill-alert').classList.add('hidden');
+      document.getElementById('edit-skill-id').value = id;
+      document.getElementById('edit-skill-name').value = name;
+      document.getElementById('edit-skill-category').value = categoryId;
+      document.getElementById('edit-skill-modal').classList.remove('hidden');
+    }
+    function closeEditSkillModal() {
+      document.getElementById('edit-skill-modal').classList.add('hidden');
+    }
+
+    async function handleEditSkillSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-skill-id').value;
+      const name = document.getElementById('edit-skill-name').value.trim();
+      const categoryId = document.getElementById('edit-skill-category').value;
+      const alertEl = document.getElementById('edit-skill-alert');
+      const submitBtn = document.getElementById('edit-skill-submit-btn');
+
+      if (!name) return;
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/admin/skills/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, category_id: categoryId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alertEl.textContent = data.message || 'Error updating skill.';
+          alertEl.className = 'alert alert-error';
+          alertEl.classList.remove('hidden');
+          submitBtn.disabled = false;
+          return;
+        }
+
+        closeEditSkillModal();
+        showAlert(data.message, 'success');
+        submitBtn.disabled = false;
+        await loadAllSkills();
+      } catch (err) {
+        alertEl.textContent = 'Network error.';
+        alertEl.className = 'alert alert-error';
+        alertEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/'/g, "\\'");
+    }
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alert-box');
+      box.textContent = msg;
+      box.className = `alert alert-${type}`;
+      box.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

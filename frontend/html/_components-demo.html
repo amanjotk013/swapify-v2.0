@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swapify Design System - Component Library Demo</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Demo Page Helper Styles */
+    .demo-section {
+      margin-bottom: 2.75rem;
+    }
+    .demo-section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .demo-section-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+    .demo-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .demo-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .demo-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    @media (min-width: 768px) {
+      .demo-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .color-swatch {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-width: 140px;
+    }
+    .color-swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      opacity: 0.85;
+      margin-top: 0.2rem;
+    }
+    .mobile-bar-preview-box {
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      background: var(--surface-glass-card);
+      position: relative;
+    }
+    .demo-mobile-bar {
+      display: flex;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-pill);
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Moving Pastel Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div class="app-container" style="max-width: 1020px; padding-top: 2.5rem;">
+
+    <!-- Header & System Identity -->
+    <header class="card card-glass mb-4" style="background: rgba(255, 255, 255, 0.75);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.75rem; background: var(--primary-soft); color: var(--primary); border-radius: var(--radius-pill); font-size: 0.8rem; font-weight: 700; margin-bottom: 0.75rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            DESIGN SYSTEM v2.0
+          </div>
+          <h1 style="font-size: 2.3rem; margin-bottom: 0.5rem; color: var(--text-main);">
+            Swapify UI <span style="color: var(--primary);">Design System</span>
+          </h1>
+          <p style="max-width: 680px; font-size: 1.02rem; margin-bottom: 0;">
+            Light, cheerful, and polished iOS/macOS aesthetic. Frosted glass panels floating over a soft pastel gradient canvas with iOS Electric Blue (<code style="font-family: var(--font-mono); font-size: 0.9em; background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px;">#0A84FF</code>), continuous squircle curves, tactile spring motion, and dedicated pastel badges.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <a href="/login.html" class="btn btn-secondary btn-sm">Student Login</a>
+          <a href="/signup.html" class="btn btn-primary btn-sm">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: COLOR SYSTEM & PASTELS -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 10 10 0 0 0 0-20"/></svg>
+        1. Color Palette & Category Pastels
+      </h2>
+      <p class="demo-section-desc">Consistent, WCAG 4.5:1 compliant soft pastel badges paired with high-contrast dark text.</p>
+      
+      <div class="demo-row" style="margin-bottom: 1rem;">
+        <div class="color-swatch" style="background: #0A84FF; color: #FFFFFF;">
+          Primary Blue
+          <span class="color-swatch-hex">#0A84FF</span>
+        </div>
+        <div class="color-swatch" style="background: #5E5CE6; color: #FFFFFF;">
+          Secondary Lilac
+          <span class="color-swatch-hex">#5E5CE6</span>
+        </div>
+        <div class="color-swatch" style="background: #34C759; color: #FFFFFF;">
+          Success Mint
+          <span class="color-swatch-hex">#34C759</span>
+        </div>
+        <div class="color-swatch" style="background: #FF9500; color: #FFFFFF;">
+          Warning Amber
+          <span class="color-swatch-hex">#FF9500</span>
+        </div>
+        <div class="color-swatch" style="background: #FF3B30; color: #FFFFFF;">
+          Danger Red
+          <span class="color-swatch-hex">#FF3B30</span>
+        </div>
+      </div>
+
+      <div class="demo-row">
+        <span class="category-pill category-tech">Tech & Coding</span>
+        <span class="category-pill category-design">Design & Creative</span>
+        <span class="category-pill category-languages">Languages</span>
+        <span class="category-pill category-music">Music & Instruments</span>
+        <span class="category-pill category-fitness">Fitness & Sports</span>
+        <span class="category-pill category-academics">Academics & Prep</span>
+        <span class="category-pill category-cooking">Cooking & Culinary</span>
+        <span class="category-pill category-other">Life Skills & Other</span>
+      </div>
+    </section>
+
+    <!-- SECTION 2: TACTILE BUTTONS -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><path d="m9 12 2 2 4-4"/></svg>
+        2. Apple Tactile Buttons
+      </h2>
+      <p class="demo-section-desc">14px continuous border radius, spring active scaling (0.97), and specular light reflection.</p>
+      
+      <div class="demo-row mb-3">
+        <button class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          Primary Action
+        </button>
+        <button class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+          Secondary Glass
+        </button>
+        <button class="btn btn-accent">Accent Lilac</button>
+        <button class="btn btn-outline">Outline Action</button>
+        <button class="btn btn-danger">Danger Action</button>
+        <button class="btn btn-glass">Pure Glass</button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+      </div>
+
+      <div class="demo-row align-center">
+        <button class="btn btn-primary btn-sm">Small (36px)</button>
+        <button class="btn btn-primary">Standard (44px)</button>
+        <button class="btn btn-primary btn-lg">Large Hero (50px)</button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: FORMS & INPUT CONTROLS -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        3. Forms, Inputs & Selects
+      </h2>
+      <p class="demo-section-desc">14px border radius, subtle inner border, and Apple Blue focus halo ring.</p>
+
+      <div class="demo-grid-2">
+        <div class="card card-glass">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" placeholder="e.g. Alex Chen" value="Alex Chen">
+            <span class="form-help">Visible to students requesting skill swaps.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Campus / College</label>
+            <div style="position: relative;">
+              <select class="form-select">
+                <option value="1">Stanford University</option>
+                <option value="2">UC Berkeley</option>
+                <option value="3">MIT</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Invalid Validation State</label>
+            <input type="email" class="form-control is-invalid" value="invalid-email@">
+            <div class="form-error">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Please enter a valid college email address.
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-glass">
+          <div class="form-group">
+            <label class="form-label">
+              Short Bio
+              <span class="char-counter">42 / 300</span>
+            </label>
+            <textarea class="form-control form-textarea" placeholder="Describe your experience and interests...">Passionate CS sophomore who loves React and Python. Looking to learn Spanish conversation!</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Disabled Input</label>
+            <input type="text" class="form-control" value="verified-student@stanford.edu" disabled>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FROSTED GLASS CARDS & TRAY SURFACES -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        4. Frosted Glass Cards (22px Radii) & Sunken Trays
+      </h2>
+      <p class="demo-section-desc">Glass panels with 65% opacity, backdrop-filter blur, 1px white border, and specular highlight.</p>
+
+      <div class="demo-grid-2">
+        <!-- Interactive Card -->
+        <div class="card card-interactive">
+          <div class="d-flex justify-between align-center mb-2">
+            <div class="d-flex align-center gap-sm">
+              <div class="avatar avatar-md">AC</div>
+              <div>
+                <h4 style="margin: 0; font-size: 1.05rem;">Alex Chen</h4>
+                <small class="text-muted">Stanford University • Sophomore</small>
+              </div>
+            </div>
+            <span class="status-badge status-accepted">Available</span>
+          </div>
+
+          <!-- Sunken Inner Tray -->
+          <div class="sunken-tray mb-2">
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.4rem; letter-spacing: 0.04em;">
+              Offering in Exchange
+            </div>
+            <div class="skill-group">
+              <span class="skill-tag">
+                <span class="skill-level-dot expert"></span>
+                React Architecture
+              </span>
+              <span class="skill-tag">
+                <span class="skill-level-dot intermediate"></span>
+                TypeScript
+              </span>
+            </div>
+          </div>
+
+          <div class="d-flex justify-between align-center">
+            <div class="star-rating">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span class="star-rating-score">4.9</span>
+            </div>
+            <button class="btn btn-primary btn-sm">Propose Swap</button>
+          </div>
+        </div>
+
+        <!-- KPI Dashboard Stat Cards -->
+        <div class="d-flex flex-column gap-md">
+          <div class="stat-card">
+            <div class="stat-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <div class="stat-value">12</div>
+              <div class="stat-label">Active Skills Taught</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap" style="background: rgba(52, 199, 89, 0.12); color: #34C759;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div>
+              <div class="stat-value">28</div>
+              <div class="stat-label">Completed Peer Sessions</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: BADGES, STATUSES & SKILL TAGS -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+        5. Badges, Status Pills & Interactive Skill Tags
+      </h2>
+      <p class="demo-section-desc">9999px pill geometry with dot level indicators.</p>
+
+      <div class="card card-glass mb-3">
+        <h4 style="margin-bottom: 0.75rem;">Status Badges</h4>
+        <div class="demo-row">
+          <span class="status-badge status-pending">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Waiting for confirmation
+          </span>
+          <span class="status-badge status-accepted">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Accepted
+          </span>
+          <span class="status-badge status-completed">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Completed
+          </span>
+          <span class="status-badge status-rejected">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Rejected
+          </span>
+          <span class="status-badge status-cancelled">Cancelled</span>
+        </div>
+      </div>
+
+      <div class="card card-glass">
+        <h4 style="margin-bottom: 0.75rem;">Skill Tags with Level Dots</h4>
+        <div class="demo-row">
+          <span class="skill-tag">
+            <span class="skill-level-dot beginner"></span>
+            Figma Basics (Beginner)
+          </span>
+          <span class="skill-tag">
+            <span class="skill-level-dot intermediate"></span>
+            French Conversation (Intermediate)
+          </span>
+          <span class="skill-tag">
+            <span class="skill-level-dot expert"></span>
+            Machine Learning (Expert)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: AVATARS, INDICATORS & NOTIFICATION BELL -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        6. Avatars, Online Dots & Notification Bell
+      </h2>
+      <p class="demo-section-desc">Circle radii with online status dot and amber notification bell badge.</p>
+
+      <div class="card card-glass">
+        <div class="demo-row align-center justify-between">
+          <div class="d-flex align-center gap-md">
+            <div class="avatar avatar-xs">XS</div>
+            <div class="avatar avatar-sm">SM</div>
+            <div class="avatar avatar-md" style="position: relative;">
+              MD
+              <span class="avatar-status-dot"></span>
+            </div>
+            <div class="avatar avatar-lg avatar-ring">LG</div>
+            <div class="avatar avatar-xl">XL</div>
+          </div>
+
+          <!-- Notification Bell Link -->
+          <div class="d-flex align-center gap-md">
+            <span class="text-muted text-small">Notification Bell:</span>
+            <a href="/notifications.html" class="nav-bell-link">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span class="unread-bell-badge">3</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: SKELETONS & EMPTY STATES -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
+        7. Skeleton Loading & Empty States
+      </h2>
+      <p class="demo-section-desc">Refined shimmering placeholders and friendly empty states.</p>
+
+      <div class="demo-grid-2">
+        <!-- Skeleton Card -->
+        <div class="card card-glass">
+          <div class="d-flex align-center gap-md mb-2">
+            <span class="skeleton skeleton-avatar"></span>
+            <div style="flex: 1;">
+              <span class="skeleton skeleton-title"></span>
+              <span class="skeleton skeleton-text" style="width: 40%;"></span>
+            </div>
+          </div>
+          <span class="skeleton skeleton-text"></span>
+          <span class="skeleton skeleton-text" style="width: 80%; margin-bottom: 1.25rem;"></span>
+          <div class="d-flex justify-between align-center">
+            <span class="skeleton skeleton-text" style="width: 25%; margin: 0;"></span>
+            <span class="skeleton skeleton-btn"></span>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          </div>
+          <div class="empty-state-title">No Pending Requests</div>
+          <p class="empty-state-message">
+            You don't have any pending skill swap proposals yet. Explore students and initiate a swap today!
+          </p>
+          <a href="/browse.html" class="btn btn-primary btn-sm">Browse Skills</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: INTERACTIVE MODAL DIALOG -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="14" x="3" y="5" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
+        8. Modals & Dialogs (24px Radii)
+      </h2>
+      <p class="demo-section-desc">Glass modal with backdrop blur overlay and smooth spring entrance.</p>
+
+      <div class="card card-glass">
+        <div class="d-flex justify-between align-center flex-wrap gap-md">
+          <div>
+            <h4 style="margin: 0 0 0.25rem 0;">Test Modal Trigger</h4>
+            <p class="text-muted text-small" style="margin: 0;">Click the button to preview the iOS frosted glass modal dialog.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openDemoModal()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            Open Demo Modal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: MOBILE NAVIGATION PREVIEW -->
+    <section class="demo-section">
+      <h2 class="demo-section-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        9. Mobile Bottom Bar Navigation
+      </h2>
+      <p class="demo-section-desc">Floating pill navigation for smartphones with crisp inline SVG line icons.</p>
+
+      <div class="mobile-bar-preview-box">
+        <div class="demo-mobile-bar">
+          <a href="#" class="mobile-nav-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </a>
+          <a href="#" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Browse</span>
+          </a>
+          <a href="#" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Matches</span>
+          </a>
+          <a href="#" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chats</span>
+          </a>
+          <a href="#" class="mobile-nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Sessions</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Interactive Demo Modal -->
+  <div id="demoModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Schedule a Peer Session</h3>
+        <button class="modal-close-btn" onclick="closeDemoModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="text-muted text-small mb-3">
+        Select a date, time, and session format for your skill exchange with Alex Chen.
+      </p>
+
+      <div class="form-group">
+        <label class="form-label">Mode</label>
+        <select class="form-select">
+          <option>Online (Jitsi Meet Video Call)</option>
+          <option>In-Person (Campus Library)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Date & Time</label>
+        <input type="datetime-local" class="form-control">
+      </div>
+
+      <div class="d-flex justify-between align-center mt-3" style="gap: 0.75rem;">
+        <button class="btn btn-secondary w-100" onclick="closeDemoModal()">Cancel</button>
+        <button class="btn btn-primary w-100" onclick="closeDemoModal()">Confirm Schedule</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openDemoModal() {
+      document.getElementById('demoModal').classList.remove('hidden');
+    }
+    function closeDemoModal() {
+      document.getElementById('demoModal').classList.add('hidden');
+    }
+    // Close on overlay click
+    document.getElementById('demoModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeDemoModal();
+      }
+    });
+  </script>
+</body>
+</html>

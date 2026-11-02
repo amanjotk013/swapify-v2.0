@@ -1,0 +1,167 @@
+/* public/css/variables.css */
+/* Swapify Design System - iOS / macOS Pastel Frosted Glass Tokens */
+
+:root {
+  /* ==============================================================
+     1. Brand & Core Action Colors (iOS macOS Palette)
+     ============================================================== */
+  --primary: #0A84FF;            /* Primary Action: Apple iOS Electric Blue */
+  --primary-hover: #0071E3;
+  --primary-active: #005DB8;
+  --primary-light: rgba(10, 132, 255, 0.12);
+  --primary-soft: #EBF5FF;
+  --primary-glow: rgba(10, 132, 255, 0.22);
+
+  --secondary: #5E5CE6;          /* Cyber Indigo / Soft Lilac */
+  --secondary-hover: #4B48D6;
+  --secondary-light: rgba(94, 92, 230, 0.12);
+  --secondary-soft: #F3F2FD;
+
+  --accent: #0A84FF;             /* Main focal action */
+  --highlight: #FF9500;          /* Warm Amber / Notification Accent */
+
+  /* Semantic Feedback */
+  --success: #34C759;            /* Apple Mint Green */
+  --success-bg: #ECFDF5;
+  --success-border: #A7F3D0;
+  --success-text: #065F46;
+
+  --warning: #FF9500;            /* Apple Amber */
+  --warning-bg: #FFFBEB;
+  --warning-border: #FDE68A;
+  --warning-text: #92400E;
+
+  --danger: #FF3B30;             /* Apple Coral Red */
+  --error: #FF3B30;
+  --error-bg: #FEF2F2;
+  --error-border: #FECACA;
+  --error-text: #991B1B;
+
+  --info: #0A84FF;
+  --info-bg: #EFF6FF;
+  --info-border: #BFDBFE;
+  --info-text: #1E40AF;
+
+  /* ==============================================================
+     2. Soft Pastel Canvas & Frosted Glass Materials
+     ============================================================== */
+  /* Background Canvas */
+  --bg-color: #F8F9FD;
+  --bg: #F8F9FD;
+  --bg-gradient: linear-gradient(135deg, #E8F0FE 0%, #F3E8FF 35%, #FCE7F3 70%, #FFF1E6 100%);
+
+  /* Frosted Glass Panels (White at 55% - 70% opacity) */
+  --surface: #FFFFFF;
+  --surface-alt: #FAFAFD;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-card: rgba(255, 255, 255, 0.65);
+  --surface-glass-card-hover: rgba(255, 255, 255, 0.85);
+  --surface-glass-modal: rgba(255, 255, 255, 0.88);
+  --surface-tray: rgba(245, 247, 252, 0.75);
+
+  /* Glass Optics & Borders */
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-blur-mobile: blur(12px) saturate(160%);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.65);
+  --glass-border-subtle: 1px solid rgba(255, 255, 255, 0.45);
+  --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+  --glass-specular-btn: inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+
+  /* Drop Shadows */
+  --shadow-xs: 0 1px 2px rgba(37, 37, 68, 0.04);
+  --shadow-sm: 0 2px 6px rgba(37, 37, 68, 0.05);
+  --shadow-md: 0 10px 30px -4px rgba(37, 37, 68, 0.07), 0 2px 4px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 18px 38px -6px rgba(37, 37, 68, 0.1), 0 4px 10px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 24px 48px -12px rgba(37, 37, 68, 0.16);
+  --shadow-modal: 0 30px 60px -12px rgba(37, 37, 68, 0.22);
+  --shadow-glow: 0 4px 20px rgba(10, 132, 255, 0.28);
+
+  /* ==============================================================
+     3. Crisp macOS / iOS Typography
+     ============================================================== */
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", "Inter", sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+  --font-mono: 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Content Text Hierarchy */
+  --text: #1D1D1F;               /* Dark Charcoal Apple Primary Text */
+  --text-main: #1D1D1F;
+  --text-muted: #6E6E73;         /* Secondary Text */
+  --text-light: #86868B;         /* Muted / Caption / Tertiary */
+  --text-inverse: #FFFFFF;
+
+  /* Borders & Dividers */
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border: rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --border-focus: #0A84FF;
+
+  /* ==============================================================
+     4. Dedicated Category Pastels (Passing 4.5:1 Contrast)
+     ============================================================== */
+  /* Tech & Coding: Soft Sky Blue */
+  --cat-tech-bg: #E0F2FE;
+  --cat-tech-text: #0369A1;
+  --cat-tech-border: #BAE6FD;
+
+  /* Design & Creative: Soft Peach */
+  --cat-design-bg: #FFEDD5;
+  --cat-design-text: #C2410C;
+  --cat-design-border: #FED7AA;
+
+  /* Languages: Soft Lavender */
+  --cat-languages-bg: #F3E8FF;
+  --cat-languages-text: #7E22CE;
+  --cat-languages-border: #E9D5FF;
+
+  /* Music: Soft Mint */
+  --cat-music-bg: #DCFCE7;
+  --cat-music-text: #15803D;
+  --cat-music-border: #BBF7D0;
+
+  /* Fitness & Sports: Soft Emerald */
+  --cat-fitness-bg: #E6FBF0;
+  --cat-fitness-text: #047857;
+  --cat-fitness-border: #A7F3D0;
+
+  /* Academics & Prep: Soft Slate */
+  --cat-academics-bg: #F1F5F9;
+  --cat-academics-text: #334155;
+  --cat-academics-border: #E2E8F0;
+
+  /* Cooking & Food: Soft Warm Amber */
+  --cat-cooking-bg: #FEF3C7;
+  --cat-cooking-text: #B45309;
+  --cat-cooking-border: #FDE68A;
+
+  /* Other / Life Skills: Soft Rose */
+  --cat-other-bg: #FFE4E6;
+  --cat-other-text: #BE123C;
+  --cat-other-border: #FECDD3;
+
+  /* ==============================================================
+     5. Border Radii (Apple Continuous Curves)
+     ============================================================== */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 14px;             /* Inputs and Buttons: 14px */
+  --radius-lg: 20px;
+  --radius-xl: 22px;             /* Glass Cards: 22px */
+  --radius-modal: 24px;          /* Modals: 24px */
+  --radius-pill: 9999px;         /* Badges, Chips, Nav Pills */
+  --radius-circle: 50%;
+
+  /* ==============================================================
+     6. Motion & Spring Curves
+     ============================================================== */
+  --apple-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --apple-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-normal: 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-smooth: 420ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout Dimensions */
+  --top-nav-height: 70px;
+  --bottom-nav-height: 68px;
+  --container-max-width: 1400px; /* Spacious full-screen responsive container */
+}

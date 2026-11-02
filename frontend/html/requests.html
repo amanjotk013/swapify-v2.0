@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swap Proposals - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .requests-tab-bar {
+      display: flex;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      margin: 0 auto 2rem auto;
+      max-width: 480px;
+      box-shadow: var(--shadow-sm);
+    }
+    .requests-tab-btn {
+      flex: 1;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .requests-tab-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .requests-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-full);
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-secondary);
+      transition: all var(--transition-normal);
+    }
+    .requests-tab-btn.active .tab-badge {
+      background: rgba(10, 132, 255, 0.12);
+      color: var(--primary);
+    }
+    .request-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.6rem 1.85rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .request-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    @media (max-width: 640px) {
+      .request-card {
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+      .requests-tab-bar {
+        max-width: 100%;
+      }
+    }
+    .trade-details-box {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin: 1.15rem 0;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .proposal-message-quote {
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      margin-bottom: 1.15rem;
+      padding: 0.75rem 1rem;
+      background: rgba(10, 132, 255, 0.04);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      font-style: italic;
+    }
+    .date-stamp-mono {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3rem;">
+    <!-- Page Header -->
+    <div style="margin-bottom:2rem;text-align:left;">
+      <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10, 132, 255, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+        <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        Exchange Management
+      </div>
+      <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin-bottom:0.35rem;letter-spacing:-0.03em;">
+        Swap Proposals
+      </h1>
+      <p class="text-secondary" style="margin:0;font-size:0.95rem;">
+        Review incoming peer skill swap requests and track the proposals you have sent.
+      </p>
+    </div>
+
+    <div id="alert-banner" class="alert" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Segmented Tab Bar -->
+    <div class="requests-tab-bar" role="tablist">
+      <button id="tab-received-btn" class="requests-tab-btn active" onclick="switchTab('received')" role="tab" aria-selected="true">
+        <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+        <span>Received Proposals</span>
+        <span id="received-badge" class="tab-badge">0</span>
+      </button>
+      <button id="tab-sent-btn" class="requests-tab-btn" onclick="switchTab('sent')" role="tab" aria-selected="false">
+        <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        <span>Sent Proposals</span>
+        <span id="sent-badge" class="tab-badge">0</span>
+      </button>
+    </div>
+
+    <!-- Loading State Skeleton -->
+    <div id="loading" style="display:none;margin-top:1.5rem;">
+      <div class="request-card" style="margin-bottom:1.25rem;">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+          <div class="skeleton" style="width:48px;height:48px;border-radius:50%;"></div>
+          <div style="flex:1;">
+            <div class="skeleton skeleton-title" style="width:40%;height:18px;margin-bottom:0.4rem;"></div>
+            <div class="skeleton skeleton-text" style="width:25%;height:14px;"></div>
+          </div>
+        </div>
+        <div class="skeleton skeleton-box" style="height:70px;margin-bottom:1rem;border-radius:var(--radius-md);"></div>
+        <div class="skeleton skeleton-text" style="width:60%;height:16px;"></div>
+      </div>
+      <div class="request-card" style="margin-bottom:1.25rem;">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+          <div class="skeleton" style="width:48px;height:48px;border-radius:50%;"></div>
+          <div style="flex:1;">
+            <div class="skeleton skeleton-title" style="width:35%;height:18px;margin-bottom:0.4rem;"></div>
+            <div class="skeleton skeleton-text" style="width:30%;height:14px;"></div>
+          </div>
+        </div>
+        <div class="skeleton skeleton-box" style="height:70px;margin-bottom:1rem;border-radius:var(--radius-md);"></div>
+        <div class="skeleton skeleton-text" style="width:50%;height:16px;"></div>
+      </div>
+    </div>
+
+    <!-- Request Cards List -->
+    <div id="requests-list"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state card-glass" style="display:none;margin-top:2rem;text-align:center;padding:3rem 2rem;border-radius:var(--radius-xl);">
+      <div class="empty-state-icon" style="width:64px;height:64px;border-radius:50%;background:rgba(10, 132, 255, 0.1);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;">
+        <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+      </div>
+      <h3 id="empty-title" class="empty-state-title" style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin-bottom:0.5rem;">No requests found</h3>
+      <p id="empty-desc" class="empty-state-message" style="font-size:0.92rem;color:var(--text-secondary);max-width:440px;margin:0 auto 1.5rem auto;">You have no received swap proposals yet.</p>
+      <a href="/matches" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.4rem;">
+        <span>Find Swap Partners</span>
+        <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </a>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    let currentTab = 'received';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const auth = await requireAuth();
+      if (!auth) return;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('tab') === 'sent') {
+        currentTab = 'sent';
+      }
+      switchTab(currentTab);
+    });
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const recBtn = document.getElementById('tab-received-btn');
+      const sentBtn = document.getElementById('tab-sent-btn');
+
+      if (tab === 'received') {
+        recBtn.className = 'requests-tab-btn active';
+        recBtn.setAttribute('aria-selected', 'true');
+        sentBtn.className = 'requests-tab-btn';
+        sentBtn.setAttribute('aria-selected', 'false');
+      } else {
+        recBtn.className = 'requests-tab-btn';
+        recBtn.setAttribute('aria-selected', 'false');
+        sentBtn.className = 'requests-tab-btn active';
+        sentBtn.setAttribute('aria-selected', 'true');
+      }
+
+      loadRequests(tab);
+    }
+
+    async function loadRequests(tab) {
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('requests-list').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'none';
+
+      try {
+        const res = await fetch(`/api/requests?tab=${tab}`);
+        const data = await res.json();
+
+        document.getElementById('loading').style.display = 'none';
+
+        if (!res.ok || !data.success) {
+          showAlert('alert-banner', data.message || 'Failed to load requests.');
+          return;
+        }
+
+        document.getElementById('received-badge').textContent = data.pendingReceivedCount || 0;
+        document.getElementById('sent-badge').textContent = data.pendingSentCount || 0;
+
+        const list = data.requests || [];
+        if (list.length === 0) {
+          showEmpty(tab);
+          return;
+        }
+
+        renderRequests(tab, list);
+        document.getElementById('requests-list').style.display = 'block';
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showAlert('alert-banner', 'Network error while loading requests.');
+      }
+    }
+
+    function showEmpty(tab) {
+      const empty = document.getElementById('empty-state');
+      if (tab === 'received') {
+        document.getElementById('empty-title').textContent = 'No received proposals yet';
+        document.getElementById('empty-desc').textContent = 'When other students find your skills and propose a swap, their proposals will appear here.';
+      } else {
+        document.getElementById('empty-title').textContent = 'No sent proposals';
+        document.getElementById('empty-desc').textContent = 'You haven\'t proposed any skill swaps yet. Check your Smart Matches or Browse to connect!';
+      }
+      empty.style.display = 'block';
+    }
+
+    function renderRequests(tab, list) {
+      const container = document.getElementById('requests-list');
+      container.innerHTML = list.map(req => {
+        const isReceived = tab === 'received';
+        const partnerName = req.sender_name || req.receiver_name || (isReceived ? 'Student' : 'Partner');
+        const partnerPhoto = isReceived ? req.sender_photo : req.receiver_photo;
+        const partnerCollege = isReceived ? req.sender_college : req.receiver_college;
+        const partnerCity = isReceived ? req.sender_city : req.receiver_city;
+        const partnerId = isReceived ? req.sender_id : req.receiver_id;
+
+        const avatarHtml = partnerPhoto
+          ? `<img src="${partnerPhoto}" alt="${partnerName}" class="avatar avatar-md" style="width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow-sm);border:2px solid #FFFFFF;">`
+          : `<div class="avatar-placeholder" style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#FFFFFF;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);border:2px solid #FFFFFF;">${partnerName.charAt(0).toUpperCase()}</div>`;
+
+        const wantsLabel = isReceived ? 'Wants to learn your' : 'You asked to learn';
+        const offersLabel = isReceived ? 'Offers to teach you' : 'You offered to teach';
+
+        const offersText = req.skill_offered_name
+          ? `<span style="font-weight:700;color:var(--text-primary);">${req.skill_offered_name}</span>`
+          : '<span style="font-style:italic;color:var(--text-tertiary);">One-way mentorship (no skill offered in return)</span>';
+
+        let modeIcon = '';
+        let modeLabel = '';
+        if (req.meeting_mode === 'online') {
+          modeIcon = `<svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+          modeLabel = 'Online Video Call';
+        } else if (req.meeting_mode === 'in_person') {
+          modeIcon = `<svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>`;
+          modeLabel = 'Campus Meetup';
+        } else {
+          modeIcon = `<svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>`;
+          modeLabel = 'Open to Both';
+        }
+
+        // Status badge styling
+        let statusBadgeClass = 'badge-secondary';
+        if (req.status === 'pending') statusBadgeClass = 'badge-warning';
+        else if (req.status === 'accepted') statusBadgeClass = 'badge-success';
+        else if (req.status === 'rejected' || req.status === 'cancelled') statusBadgeClass = 'badge-danger';
+
+        let actionButtonsHtml = '';
+        if (isReceived) {
+          if (req.status === 'pending') {
+            actionButtonsHtml = `
+              <div style="display:flex;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap;">
+                <button onclick="handleAccept(${req.id})" class="btn btn-primary" style="flex:1;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  <span>Accept Proposal</span>
+                </button>
+                <button onclick="handleReject(${req.id})" class="btn btn-secondary" style="flex:1;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;color:var(--status-rejected-text);font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  <span>Decline</span>
+                </button>
+              </div>
+            `;
+          } else if (req.status === 'accepted') {
+            actionButtonsHtml = `
+              <div style="margin-top:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <a href="/chat/${req.id}" class="btn btn-primary" style="flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                  <span>Open Chat</span>
+                </a>
+                <a href="/sessions?request_id=${req.id}" class="btn btn-secondary" style="flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span>Schedule Session</span>
+                </a>
+              </div>
+            `;
+          }
+        } else {
+          if (req.status === 'pending') {
+            actionButtonsHtml = `
+              <div style="margin-top:1.25rem;display:flex;justify-content:flex-end;">
+                <button onclick="handleCancel(${req.id})" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:0.35rem;color:var(--status-rejected-text);font-weight:600;">
+                  <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                  <span>Cancel Request</span>
+                </button>
+              </div>
+            `;
+          } else if (req.status === 'accepted') {
+            actionButtonsHtml = `
+              <div style="margin-top:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <a href="/chat/${req.id}" class="btn btn-primary" style="flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                  <span>Open Chat</span>
+                </a>
+                <a href="/sessions?request_id=${req.id}" class="btn btn-secondary" style="flex:1;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span>Schedule Session</span>
+                </a>
+              </div>
+            `;
+          }
+        }
+
+        const dateFormatted = req.created_at
+          ? new Date(req.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
+          : '';
+
+        return `
+          <div class="request-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+              <div style="display:flex;align-items:center;gap:0.85rem;">
+                <a href="/profile/${partnerId}" style="text-decoration:none;">${avatarHtml}</a>
+                <div>
+                  <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin:0 0 0.2rem 0;">
+                    <a href="/profile/${partnerId}" style="color:inherit;text-decoration:none;">${partnerName}</a>
+                  </h3>
+                  <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--text-secondary);">
+                    <svg style="width:13px;height:13px;color:var(--text-tertiary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span>${partnerCollege || 'College Student'} &bull; ${partnerCity || 'India'}</span>
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="badge ${statusBadgeClass}" style="text-transform:uppercase;font-weight:700;letter-spacing:0.5px;font-size:0.72rem;">
+                  ${req.status}
+                </span>
+                <div class="date-stamp-mono" style="margin-top:0.35rem;">
+                  ${dateFormatted}
+                </div>
+              </div>
+            </div>
+
+            <!-- Swap Trade Details Box -->
+            <div class="trade-details-box">
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(10, 132, 255, 0.1);color:var(--primary);flex-shrink:0;">
+                  <svg style="width:13px;height:13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                </span>
+                <span>${wantsLabel}: <strong style="color:var(--primary);">${req.skill_wanted_name}</strong></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+                <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(94, 92, 230, 0.1);color:var(--secondary);flex-shrink:0;">
+                  <svg style="width:13px;height:13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                </span>
+                <span>${offersLabel}: ${offersText}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--text-secondary);padding-top:0.45rem;border-top:1px dashed rgba(0, 0, 0, 0.08);">
+                <span>Preferred Format:</span>
+                <span style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.15rem 0.55rem;background:rgba(0, 0, 0, 0.04);border-radius:var(--radius-full);font-weight:600;color:var(--text-primary);">
+                  ${modeIcon}
+                  <span>${modeLabel}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Message Quote -->
+            ${req.message ? `
+              <div class="proposal-message-quote">
+                "${req.message}"
+              </div>
+            ` : ''}
+
+            ${actionButtonsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAccept(id) {
+      hideAlert('alert-banner');
+      try {
+        const res = await fetch(`/api/requests/${id}/accept`, { method: 'PUT' });
+        const data = await res.json();
+        if (!res.ok) return showAlert('alert-banner', data.message || 'Failed to accept request.');
+        showAlert('alert-banner', data.message || 'Swap proposal accepted! Chat is now unlocked.', 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        showAlert('alert-banner', 'Network error while accepting request.');
+      }
+    }
+
+    async function handleReject(id) {
+      if (!confirm('Are you sure you want to decline this swap proposal?')) return;
+      hideAlert('alert-banner');
+      try {
+        const res = await fetch(`/api/requests/${id}/reject`, { method: 'PUT' });
+        const data = await res.json();
+        if (!res.ok) return showAlert('alert-banner', data.message || 'Failed to reject request.');
+        showAlert('alert-banner', 'Swap proposal declined.', 'warning');
+        loadRequests(currentTab);
+      } catch (err) {
+        showAlert('alert-banner', 'Network error while rejecting request.');
+      }
+    }
+
+    async function handleCancel(id) {
+      if (!confirm('Are you sure you want to cancel this pending proposal?')) return;
+      hideAlert('alert-banner');
+      try {
+        const res = await fetch(`/api/requests/${id}/cancel`, { method: 'PUT' });
+        const data = await res.json();
+        if (!res.ok) return showAlert('alert-banner', data.message || 'Failed to cancel request.');
+        showAlert('alert-banner', 'Swap proposal cancelled.', 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        showAlert('alert-banner', 'Network error while cancelling request.');
+      }
+    }
+  </script>
+</body>
+</html>

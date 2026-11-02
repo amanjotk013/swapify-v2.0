@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage My Skills - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .skills-tab-bar {
+      display: flex;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      margin: 0 auto 2rem auto;
+      max-width: 480px;
+      box-shadow: var(--shadow-sm);
+    }
+    .skills-tab-btn {
+      flex: 1;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .skills-tab-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .skills-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .skill-count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-full);
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-secondary);
+    }
+    .skills-tab-btn.active .skill-count-badge {
+      background: rgba(10, 132, 255, 0.12);
+      color: var(--primary);
+    }
+    .skill-card-item {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.35rem 1.6rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .skill-card-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    @media (max-width: 640px) {
+      .skill-card-item {
+        flex-direction: column;
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+      .skills-tab-bar {
+        max-width: 100%;
+      }
+    }
+    .skill-level-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.4px;
+    }
+    .level-beginner { background: var(--cat-tech-bg); color: var(--cat-tech-text); }
+    .level-intermediate { background: var(--cat-fitness-bg); color: var(--cat-fitness-text); }
+    .level-advanced, .level-expert { background: var(--cat-languages-bg); color: var(--cat-languages-text); }
+    
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 40, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-box {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: var(--shadow-xl);
+      border: var(--glass-border);
+      animation: riseIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3rem;">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10, 132, 255, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          Skill Inventory
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">My Skills</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Organize the skills you can mentor others in, and the skills you want to master.</p>
+      </div>
+      <button onclick="openAddSkillModal()" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.6rem 1.25rem;font-weight:600;box-shadow:var(--shadow-sm);">
+        <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        <span>Add New Skill</span>
+      </button>
+    </div>
+
+    <div id="alert-banner" class="alert" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Segmented Tab Toggle -->
+    <div class="skills-tab-bar" role="tablist">
+      <button id="tab-teach" class="skills-tab-btn active" onclick="switchTab('teach')" role="tab" aria-selected="true">
+        <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+        <span>I Can Teach</span>
+        <span id="teach-count-badge" class="skill-count-badge">0/10</span>
+      </button>
+      <button id="tab-learn" class="skills-tab-btn" onclick="switchTab('learn')" role="tab" aria-selected="false">
+        <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>I Want to Learn</span>
+        <span id="learn-count-badge" class="skill-count-badge">0/10</span>
+      </button>
+    </div>
+
+    <!-- Teaching Skills Section -->
+    <div id="teach-section">
+      <div id="teach-list"></div>
+      <div id="teach-empty" class="card-glass text-center" style="display:none;padding:3.5rem 1.5rem;border-radius:var(--radius-xl);">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(10, 132, 255, 0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:var(--primary);">
+          <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <h3 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin-bottom:0.4rem;">No teaching skills listed yet</h3>
+        <p class="text-secondary" style="max-width:420px;margin:0 auto 1.5rem auto;font-size:0.92rem;">Share your talents, coding knowledge, languages, or hobbies to match with fellow students eager to learn from you.</p>
+        <button onclick="openAddSkillModal('teach')" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Add Your First Teaching Skill</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Learning Skills Section -->
+    <div id="learn-section" style="display:none;">
+      <div id="learn-list"></div>
+      <div id="learn-empty" class="card-glass text-center" style="display:none;padding:3.5rem 1.5rem;border-radius:var(--radius-xl);">
+        <div style="width:64px;height:64px;border-radius:50%;background:rgba(255, 149, 0, 0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:#FF9500;">
+          <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <h3 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin-bottom:0.4rem;">No learning goals added yet</h3>
+        <p class="text-secondary" style="max-width:420px;margin:0 auto 1.5rem auto;font-size:0.92rem;">Tell us what you want to master so our Smart Match engine can find experienced campus peers who teach it.</p>
+        <button onclick="openAddSkillModal('learn')" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Add a Learning Goal</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Skill Modal -->
+  <div id="add-skill-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 id="modal-title" style="font-size:1.3rem;font-weight:700;color:var(--text-primary);margin:0;">Add a Skill</h2>
+        <button onclick="closeAddSkillModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-secondary);">&times;</button>
+      </div>
+
+      <div id="modal-alert" class="alert"></div>
+
+      <form id="add-skill-form" novalidate>
+        <!-- Type selection -->
+        <div class="form-group" style="margin-bottom:1.15rem;">
+          <label class="form-label" for="skill-type" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">I want to:</label>
+          <select id="skill-type" class="form-control" style="height:44px;border-radius:var(--radius-md);">
+            <option value="teach">Teach this skill (I know this)</option>
+            <option value="learn">Learn this skill (I want to master this)</option>
+          </select>
+        </div>
+
+        <!-- Mode selection: choose master skill vs suggest new -->
+        <div style="margin-bottom:1.15rem;display:flex;gap:1.25rem;font-size:0.88rem;">
+          <label style="cursor:pointer;font-weight:600;display:flex;align-items:center;gap:0.35rem;color:var(--text-primary);">
+            <input type="radio" name="skill_source" value="existing" checked onchange="toggleSkillSource(false)"> Choose from list
+          </label>
+          <label style="cursor:pointer;font-weight:600;display:flex;align-items:center;gap:0.35rem;color:var(--text-primary);">
+            <input type="radio" name="skill_source" value="custom" onchange="toggleSkillSource(true)"> Suggest a new skill
+          </label>
+        </div>
+
+        <!-- Existing Skill Selection -->
+        <div id="existing-skill-box">
+          <div class="form-group" style="margin-bottom:1.15rem;">
+            <label class="form-label" for="category-select" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Category</label>
+            <select id="category-select" class="form-control" onchange="filterSkillsByCategory()" style="height:44px;border-radius:var(--radius-md);">
+              <option value="">-- All Categories --</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1.15rem;">
+            <label class="form-label" for="skill-select" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Select Skill *</label>
+            <select id="skill-select" class="form-control" style="height:44px;border-radius:var(--radius-md);">
+              <option value="">-- Select a skill --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Suggest New Skill Selection -->
+        <div id="custom-skill-box" style="display:none;background:rgba(10, 132, 255, 0.04);padding:1.15rem;border-radius:var(--radius-md);border:1px dashed rgba(10, 132, 255, 0.25);margin-bottom:1.25rem;">
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="custom-skill-name" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">New Skill Name *</label>
+            <input type="text" id="custom-skill-name" class="form-control" placeholder="e.g. Flutter Development, Sanskrit Basics" style="height:44px;border-radius:var(--radius-md);">
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label class="form-label" for="custom-category-select" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Skill Category *</label>
+            <select id="custom-category-select" class="form-control" style="height:44px;border-radius:var(--radius-md);">
+              <option value="">-- Choose Category --</option>
+            </select>
+          </div>
+          <p class="form-hint" style="color:var(--primary);margin:0;font-size:0.8rem;display:flex;align-items:center;gap:0.35rem;">
+            <svg style="width:14px;height:14px;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Your suggested skill will be added to your profile immediately and submitted for administrator approval.
+          </p>
+        </div>
+
+        <!-- Level -->
+        <div class="form-group" style="margin-bottom:1.15rem;">
+          <label class="form-label" for="skill-level" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Skill Level *</label>
+          <select id="skill-level" class="form-control" style="height:44px;border-radius:var(--radius-md);">
+            <option value="beginner">Beginner (Foundations / Fundamentals)</option>
+            <option value="intermediate" selected>Intermediate (Comfortable with projects)</option>
+            <option value="advanced">Advanced (Proficient / Experienced)</option>
+            <option value="expert">Expert (Extensive depth / Mastery)</option>
+          </select>
+        </div>
+
+        <!-- Description / Goal -->
+        <div class="form-group" style="margin-bottom:1.5rem;">
+          <label id="desc-label" class="form-label" for="skill-desc" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Description of what you can teach</label>
+          <textarea id="skill-desc" class="form-control" maxlength="255" placeholder="e.g. Can teach basic chords, strumming patterns, and fingerpicking..." style="border-radius:var(--radius-md);resize:vertical;"></textarea>
+          <p class="form-hint" style="margin-top:0.35rem;font-size:0.78rem;color:var(--text-tertiary);">Brief note for your swap partners (max 255 chars).</p>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+          <button type="button" onclick="closeAddSkillModal()" class="btn btn-secondary" style="flex:1;">Cancel</button>
+          <button type="submit" id="modal-submit-btn" class="btn btn-primary" style="flex:1;font-weight:600;">Add Skill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Skill Modal -->
+  <div id="edit-skill-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 style="font-size:1.3rem;font-weight:700;color:var(--text-primary);margin:0;">Edit Skill</h2>
+        <button onclick="closeEditSkillModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-secondary);">&times;</button>
+      </div>
+
+      <div id="edit-modal-alert" class="alert"></div>
+
+      <form id="edit-skill-form" novalidate>
+        <input type="hidden" id="edit-skill-id">
+
+        <div class="form-group" style="margin-bottom:1.15rem;">
+          <label class="form-label" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Skill</label>
+          <input type="text" id="edit-skill-name" class="form-control" disabled style="background:rgba(0,0,0,0.04);height:44px;border-radius:var(--radius-md);">
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.15rem;">
+          <label class="form-label" for="edit-skill-level" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Level</label>
+          <select id="edit-skill-level" class="form-control" style="height:44px;border-radius:var(--radius-md);">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+            <option value="expert">Expert</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.5rem;">
+          <label id="edit-desc-label" class="form-label" for="edit-skill-desc" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Description</label>
+          <textarea id="edit-skill-desc" class="form-control" maxlength="255" style="border-radius:var(--radius-md);resize:vertical;"></textarea>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+          <button type="button" onclick="closeEditSkillModal()" class="btn btn-secondary" style="flex:1;">Cancel</button>
+          <button type="submit" id="edit-submit-btn" class="btn btn-primary" style="flex:1;font-weight:600;">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    let activeTab = 'teach';
+    let masterCategories = [];
+    let masterSkills = [];
+    let userTeachSkills = [];
+    let userLearnSkills = [];
+
+    // Authenticate and load initial data
+    (async () => {
+      const auth = await requireAuth();
+      if (!auth) return;
+
+      await loadCategoriesAndSkills();
+      await loadUserSkills();
+    })();
+
+    // Tab switcher
+    function switchTab(tab) {
+      activeTab = tab;
+      const teachBtn = document.getElementById('tab-teach');
+      const learnBtn = document.getElementById('tab-learn');
+
+      if (tab === 'teach') {
+        teachBtn.className = 'skills-tab-btn active';
+        teachBtn.setAttribute('aria-selected', 'true');
+        learnBtn.className = 'skills-tab-btn';
+        learnBtn.setAttribute('aria-selected', 'false');
+      } else {
+        teachBtn.className = 'skills-tab-btn';
+        teachBtn.setAttribute('aria-selected', 'false');
+        learnBtn.className = 'skills-tab-btn active';
+        learnBtn.setAttribute('aria-selected', 'true');
+      }
+
+      document.getElementById('teach-section').style.display = tab === 'teach' ? 'block' : 'none';
+      document.getElementById('learn-section').style.display = tab === 'learn' ? 'block' : 'none';
+    }
+
+    // Fetch categories and master skills for dropdowns
+    async function loadCategoriesAndSkills() {
+      try {
+        const [catRes, skillRes] = await Promise.all([
+          fetch('/api/skills/categories'),
+          fetch('/api/skills/available')
+        ]);
+        const catData = await catRes.json();
+        const skillData = await skillRes.json();
+
+        masterCategories = catData.categories || [];
+        masterSkills = skillData.skills || [];
+
+        // Populate category dropdowns
+        const catSelect = document.getElementById('category-select');
+        const customCatSelect = document.getElementById('custom-category-select');
+        catSelect.innerHTML = '<option value="">-- All Categories --</option>';
+        customCatSelect.innerHTML = '<option value="">-- Choose Category --</option>';
+
+        masterCategories.forEach(c => {
+          catSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+          customCatSelect.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        });
+
+        populateSkillsDropdown(masterSkills);
+      } catch (err) {
+        console.error('Failed to load categories/skills:', err);
+      }
+    }
+
+    // Populate skills select based on category filter
+    function populateSkillsDropdown(skillsList) {
+      const skillSelect = document.getElementById('skill-select');
+      skillSelect.innerHTML = '<option value="">-- Select a skill --</option>';
+      skillsList.forEach(s => {
+        const pendingNote = s.is_approved ? '' : ' (Pending Admin Approval)';
+        skillSelect.innerHTML += `<option value="${s.id}">${s.name} [${s.category_name}]${pendingNote}</option>`;
+      });
+    }
+
+    function filterSkillsByCategory() {
+      const catId = document.getElementById('category-select').value;
+      if (!catId) {
+        populateSkillsDropdown(masterSkills);
+      } else {
+        const filtered = masterSkills.filter(s => s.category_id == catId);
+        populateSkillsDropdown(filtered);
+      }
+    }
+
+    // Toggle between choosing existing skill or suggesting a new one
+    function toggleSkillSource(isCustom) {
+      document.getElementById('existing-skill-box').style.display = isCustom ? 'none' : 'block';
+      document.getElementById('custom-skill-box').style.display = isCustom ? 'block' : 'none';
+    }
+
+    // Fetch user skills from server and render lists
+    async function loadUserSkills() {
+      try {
+        const res = await fetch('/api/skills/me');
+        const data = await res.json();
+
+        userTeachSkills = data.teachSkills || [];
+        userLearnSkills = data.learnSkills || [];
+
+        // Update counts
+        document.getElementById('teach-count-badge').textContent = `${userTeachSkills.length}/10`;
+        document.getElementById('learn-count-badge').textContent = `${userLearnSkills.length}/10`;
+
+        renderSkillList('teach', userTeachSkills);
+        renderSkillList('learn', userLearnSkills);
+      } catch (err) {
+        showAlert('alert-banner', 'Failed to load skills.');
+      }
+    }
+
+    // Render list of skill cards
+    function renderSkillList(type, list) {
+      const container = document.getElementById(`${type}-list`);
+      const emptyBox = document.getElementById(`${type}-empty`);
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        emptyBox.style.display = 'block';
+        return;
+      }
+
+      emptyBox.style.display = 'none';
+      container.innerHTML = list.map(item => `
+        <div class="skill-card-item">
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
+              <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin:0;">${item.skill_name}</h3>
+              <span class="skill-level-badge level-${item.level}">&bull; ${item.level}</span>
+              ${!item.is_approved ? '<span class="badge badge-warning" style="font-size:0.7rem;padding:0.15rem 0.55rem;display:inline-flex;align-items:center;gap:0.25rem;"><svg style="width:11px;height:11px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Pending Approval</span></span>' : ''}
+            </div>
+            <p class="text-small text-secondary" style="margin-bottom:0.45rem;display:flex;align-items:center;gap:0.4rem;">
+              <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);"></span>
+              <span>Category: <strong style="color:var(--text-primary);">${item.category_name}</strong></span>
+            </p>
+            <p style="font-size:0.92rem;color:var(--text-primary);line-height:1.5;margin:0;">${item.description || (type === 'teach' ? '<span class="text-muted" style="font-style:italic;">No description provided.</span>' : '<span class="text-muted" style="font-style:italic;">No specific learning goal set.</span>')}</p>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-shrink:0;">
+            <button onclick="openEditSkillModal(${item.id}, '${escapeHtml(item.skill_name)}', '${item.level}', '${escapeHtml(item.description || '')}', '${item.type}')" class="btn btn-secondary" style="min-height:36px;padding:0.35rem 0.85rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;">
+              <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              <span>Edit</span>
+            </button>
+            <button onclick="deleteSkill(${item.id}, '${escapeHtml(item.skill_name)}')" class="btn btn-secondary" style="min-height:36px;padding:0.35rem 0.85rem;font-size:0.82rem;display:inline-flex;align-items:center;gap:0.35rem;color:var(--status-rejected-text);font-weight:600;">
+              <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // Dynamic label changes when skill type changes
+    document.getElementById('skill-type').addEventListener('change', (e) => {
+      const isTeach = e.target.value === 'teach';
+      document.getElementById('desc-label').textContent = isTeach
+        ? 'Description of what you can teach'
+        : 'Your learning goal';
+      document.getElementById('skill-desc').placeholder = isTeach
+        ? 'e.g. Can teach basic chords, strumming patterns, and songs...'
+        : 'e.g. Want to build a portfolio website using HTML, CSS, and JS...';
+    });
+
+    // Add Skill Modal control
+    function openAddSkillModal(defaultType = null) {
+      hideAlert('modal-alert');
+      if (defaultType) {
+        document.getElementById('skill-type').value = defaultType;
+      } else {
+        document.getElementById('skill-type').value = activeTab;
+      }
+      document.getElementById('skill-type').dispatchEvent(new Event('change'));
+      document.getElementById('add-skill-modal').classList.add('open');
+    }
+
+    function closeAddSkillModal() {
+      document.getElementById('add-skill-modal').classList.remove('open');
+      document.getElementById('add-skill-form').reset();
+      toggleSkillSource(false);
+    }
+
+    // Add Skill form submit
+    document.getElementById('add-skill-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert('modal-alert');
+
+      const type = document.getElementById('skill-type').value;
+      const isCustom = document.querySelector('input[name="skill_source"]:checked').value === 'custom';
+      const level = document.getElementById('skill-level').value;
+      const description = document.getElementById('skill-desc').value.trim();
+
+      const payload = { type, level, description };
+
+      if (isCustom) {
+        const name = document.getElementById('custom-skill-name').value.trim();
+        const catId = document.getElementById('custom-category-select').value;
+        if (!name || name.length < 2) {
+          return showAlert('modal-alert', 'Please provide a valid skill name (minimum 2 characters).');
+        }
+        if (!catId) {
+          return showAlert('modal-alert', 'Please select a category for the suggested skill.');
+        }
+        payload.suggested_skill_name = name;
+        payload.category_id = catId;
+      } else {
+        const skillId = document.getElementById('skill-select').value;
+        if (!skillId) {
+          return showAlert('modal-alert', 'Please select a skill from the dropdown.');
+        }
+        payload.skill_id = skillId;
+      }
+
+      const submitBtn = document.getElementById('modal-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Adding...';
+
+      try {
+        const res = await fetch('/api/skills/me', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert('modal-alert', data.message || 'Failed to add skill.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Add Skill';
+          return;
+        }
+
+        closeAddSkillModal();
+        showAlert('alert-banner', data.message || 'Skill added successfully!', 'success');
+        switchTab(type);
+        await loadCategoriesAndSkills();
+        await loadUserSkills();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Add Skill';
+      } catch (err) {
+        showAlert('modal-alert', 'Network error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Add Skill';
+      }
+    });
+
+    // Edit Skill Modal control
+    function openEditSkillModal(id, name, level, desc, type) {
+      hideAlert('edit-modal-alert');
+      document.getElementById('edit-skill-id').value = id;
+      document.getElementById('edit-skill-name').value = name;
+      document.getElementById('edit-skill-level').value = level;
+      document.getElementById('edit-skill-desc').value = desc;
+      document.getElementById('edit-desc-label').textContent = type === 'teach' ? 'Description of what you can teach' : 'Your learning goal';
+      document.getElementById('edit-skill-modal').classList.add('open');
+    }
+
+    function closeEditSkillModal() {
+      document.getElementById('edit-skill-modal').classList.remove('open');
+    }
+
+    // Edit Skill form submit
+    document.getElementById('edit-skill-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert('edit-modal-alert');
+
+      const id = document.getElementById('edit-skill-id').value;
+      const level = document.getElementById('edit-skill-level').value;
+      const description = document.getElementById('edit-skill-desc').value.trim();
+
+      const submitBtn = document.getElementById('edit-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner" style="width:16px;height:16px;border-width:2px;"></span> Saving...';
+
+      try {
+        const res = await fetch(`/api/skills/me/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ level, description })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert('edit-modal-alert', data.message || 'Failed to update skill.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Update';
+          return;
+        }
+
+        closeEditSkillModal();
+        showAlert('alert-banner', 'Skill updated successfully!', 'success');
+        await loadUserSkills();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Update';
+      } catch (err) {
+        showAlert('edit-modal-alert', 'Network error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Update';
+      }
+    });
+
+    // Delete skill confirmation
+    async function deleteSkill(id, name) {
+      if (!confirm(`Are you sure you want to remove "${name}" from your skills list?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/skills/me/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) {
+          return showAlert('alert-banner', data.message || 'Failed to delete skill.');
+        }
+
+        showAlert('alert-banner', `"${name}" removed from your list.`, 'success');
+        await loadUserSkills();
+      } catch (err) {
+        showAlert('alert-banner', 'Network error while deleting skill.');
+      }
+    }
+  </script>
+</body>
+</html>

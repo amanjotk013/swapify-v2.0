@@ -1,0 +1,285 @@
+/* public/css/base.css */
+/* Swapify Design System - Resets, Base Typography, Pastel Canvas & Motion */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ==============================================================
+   1. Apple Box Sizing & Element Resets
+   ============================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-main);
+  background-color: var(--bg-color);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  background-size: cover;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ==============================================================
+   2. Ambient Pastel Blobs (Floating Background Optics)
+   ============================================================== */
+.ambient-canvas-blobs {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambient-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.6;
+  will-change: transform;
+}
+
+.ambient-blob-1 {
+  top: -10%;
+  left: -5%;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(167, 218, 255, 0.7) 0%, rgba(224, 242, 254, 0.2) 70%);
+  animation: ambientDrift1 22s ease-in-out infinite alternate;
+}
+
+.ambient-blob-2 {
+  top: 30%;
+  right: -8%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, rgba(237, 215, 255, 0.7) 0%, rgba(243, 232, 255, 0.2) 70%);
+  animation: ambientDrift2 26s ease-in-out infinite alternate;
+}
+
+.ambient-blob-3 {
+  bottom: -10%;
+  left: 20%;
+  width: 580px;
+  height: 580px;
+  background: radial-gradient(circle, rgba(254, 215, 226, 0.65) 0%, rgba(255, 237, 213, 0.2) 70%);
+  animation: ambientDrift3 24s ease-in-out infinite alternate;
+}
+
+@keyframes ambientDrift1 {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(60px, 45px) scale(1.12); }
+  100% { transform: translate(-35px, 60px) scale(0.95); }
+}
+
+@keyframes ambientDrift2 {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(-65px, -45px) scale(1.15); }
+  100% { transform: translate(35px, -25px) scale(0.92); }
+}
+
+@keyframes ambientDrift3 {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(60px, -35px) scale(1.1); }
+  100% { transform: translate(-45px, -60px) scale(0.96); }
+}
+
+/* Subtle Floating Hero Card Cadence */
+@keyframes floatHeroCard {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0px); }
+}
+
+.float-card-cadence {
+  animation: floatHeroCard 6s var(--apple-ease) infinite alternate;
+}
+
+/* ==============================================================
+   3. Refined macOS Scrollbars & Focus Rings
+   ============================================================== */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ==============================================================
+   4. Typography Hierarchy (Left-Aligned, Generous Spacing)
+   ============================================================== */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-main);
+  letter-spacing: -0.025em;
+  text-align: left;
+}
+
+h1 {
+  font-size: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  h1 {
+    font-size: 3rem;
+  }
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  h2 {
+    font-size: 2.15rem;
+  }
+}
+
+h3 {
+  font-size: 1.3rem;
+}
+
+h4 {
+  font-size: 1.12rem;
+}
+
+p {
+  color: var(--text-muted);
+  line-height: 1.65;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+small, .text-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.text-xs {
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-main {
+  color: var(--text-main);
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Utility Link Style */
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Global Container Alignment */
+.app-container,
+.page-container {
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
+
+/* ==============================================================
+   5. General Utility & Flex Alignment
+   ============================================================== */
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+
+.d-flex { display: flex; }
+.flex-column { flex-direction: column; }
+.align-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-xs { gap: 0.25rem; }
+.gap-sm { gap: 0.5rem; }
+.gap-md { gap: 1rem; }
+.gap-lg { gap: 1.5rem; }
+
+.w-100 { width: 100%; }
+.m-0 { margin: 0 !important; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
+
+/* Accessible Reduced Motion Killswitch */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ambient-blob-1,
+  .ambient-blob-2,
+  .ambient-blob-3,
+  .float-card-cadence {
+    animation: none !important;
+  }
+}

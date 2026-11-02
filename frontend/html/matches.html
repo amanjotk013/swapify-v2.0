@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Matches - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .match-hero {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 2.25rem 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      text-align: left;
+    }
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+    .match-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.75rem 1.6rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.3s var(--apple-ease);
+      text-align: left;
+    }
+    .match-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+      border-color: rgba(255, 255, 255, 0.95);
+    }
+    .match-card.perfect {
+      border: 1.5px solid rgba(10, 132, 255, 0.35);
+      background: rgba(255, 255, 255, 0.75);
+    }
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: #00468D;
+      border: 1px solid rgba(10, 132, 255, 0.18);
+    }
+    .score-badge.perfect-score {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(10, 132, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .reason-box {
+      background: var(--surface-tray);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.55;
+      margin: 1rem 0;
+    }
+    .reason-box.perfect-box {
+      background: var(--primary-soft);
+      border-color: rgba(10, 132, 255, 0.15);
+      color: #00366E;
+    }
+    .bonus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      margin-right: 0.35rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Modal Overlay & Card (24px Radii) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 38, 0.35);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      animation: modalFadeIn 0.2s var(--apple-ease);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface-glass-modal);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: var(--radius-modal); /* 24px */
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem 1.85rem;
+      box-shadow: var(--shadow-modal), var(--glass-specular);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      animation: modalSlideUp 0.25s var(--apple-ease);
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Pastel Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container">
+    <!-- Header Banner (Frosted Glass Panel) -->
+    <header class="match-hero">
+      <div style="position:relative;z-index:2;">
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:var(--primary-soft);color:#00468D;border-radius:var(--radius-pill);font-size:0.78rem;font-weight:700;margin-bottom:0.75rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Intelligent Peer Algorithm
+        </div>
+        <h1 style="font-size:2.1rem;font-weight:800;color:var(--text-main);margin-bottom:0.35rem;letter-spacing:-0.025em;">
+          Smart Match Recommendations
+        </h1>
+        <p class="text-muted" style="font-size:1rem;max-width:640px;margin-bottom:0;">
+          Swapify pairs you with campus students who teach what you want to learn, adding score bonuses for shared colleges, cities, and meeting formats.
+        </p>
+      </div>
+    </header>
+
+    <div id="alert-banner" class="alert"></div>
+
+    <!-- Loading Skeleton State -->
+    <div id="loading" style="margin-top:2rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:1.5rem;">
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:80%;"></div></div>
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:80%;"></div></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" style="display:none;margin-top:2rem;">
+      <div class="empty-state-icon">
+        <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <h2 id="empty-title" class="empty-state-title">No matches yet. Add more skills!</h2>
+      <p id="empty-subtitle" class="empty-state-message">
+        Add skills you want to learn so our matching algorithm can recommend peer tutors.
+      </p>
+      <a href="/skills" class="btn btn-primary btn-sm">
+        Go to My Skills
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <!-- Main Results Container -->
+    <div id="results-container" style="display:none;">
+      <!-- Section 1: Perfect Matches -->
+      <section id="perfect-section" style="margin-bottom:3rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+          <h2 style="font-size:1.45rem;font-weight:800;color:var(--text-main);margin:0;display:flex;align-items:center;gap:0.5rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Perfect Mutual Matches
+          </h2>
+          <span id="perfect-count" class="status-badge status-accepted" style="font-family:var(--font-mono);font-size:0.85rem;padding:0.25rem 0.65rem;">0</span>
+        </div>
+        <p class="text-muted text-small mb-3">They teach what you want to learn, AND you teach what they want to learn!</p>
+        <div id="perfect-grid" class="match-grid"></div>
+      </section>
+
+      <!-- Section 2: One-Way Matches -->
+      <section id="oneway-section">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+          <h2 style="font-size:1.45rem;font-weight:800;color:var(--text-main);margin:0;display:flex;align-items:center;gap:0.5rem;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF9500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            One-Way Matches: They Can Teach You
+          </h2>
+          <span id="oneway-count" class="status-badge status-pending" style="font-family:var(--font-mono);font-size:0.85rem;padding:0.25rem 0.65rem;">0</span>
+        </div>
+        <p class="text-muted text-small mb-3">Students teaching skills currently on your learning wish-list.</p>
+        <div id="oneway-grid" class="match-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Universal Send Swap Request Modal (24px Radii) -->
+  <div id="swap-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 id="swap-modal-title" style="font-size:1.35rem;font-weight:800;color:var(--text-main);margin:0;">Send Swap Proposal</h2>
+        <button onclick="closeSwapModal()" class="modal-close-btn" aria-label="Close dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="swap-modal-alert" class="alert"></div>
+
+      <form id="swap-modal-form" novalidate>
+        <input type="hidden" id="modal-receiver-id">
+
+        <div class="form-group">
+          <label class="form-label" for="modal-skill-wanted">Skill You Want to Learn *</label>
+          <select id="modal-skill-wanted" class="form-select" required></select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modal-skill-offered">Skill You Offer in Return (Optional)</label>
+          <select id="modal-skill-offered" class="form-select">
+            <option value="">-- None (One-way mentorship) --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modal-meeting-mode">Preferred Meeting Mode</label>
+          <select id="modal-meeting-mode" class="form-select">
+            <option value="online">Online (Jitsi Meet Video Call)</option>
+            <option value="in_person">Campus / In-Person</option>
+            <option value="both">Open to Both (Online &amp; Campus)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="modal-message">
+            Introduction Message *
+            <span id="modal-message-counter" class="char-counter">0 / 300</span>
+          </label>
+          <textarea id="modal-message" class="form-control form-textarea" maxlength="300" required placeholder="Hey! I saw your profile and would love to swap skills with you..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:0.85rem;margin-top:1.5rem;">
+          <button type="button" onclick="closeSwapModal()" class="btn btn-secondary" style="flex:1;">Cancel</button>
+          <button type="submit" id="modal-send-btn" class="btn btn-primary" style="flex:1;">
+            Send Request
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    let myTeachSkillsList = [];
+
+    (async () => {
+      const auth = await requireAuth();
+      if (!auth) return;
+
+      try {
+        const skillsRes = await fetch('/api/skills/me');
+        const skillsData = await skillsRes.json();
+        myTeachSkillsList = skillsData.teachSkills || [];
+      } catch (err) {
+        console.error('Failed to load user teach skills:', err);
+      }
+
+      await loadSmartMatches();
+    })();
+
+    async function loadSmartMatches() {
+      try {
+        const res = await fetch('/api/matches');
+        const data = await res.json();
+
+        document.getElementById('loading').style.display = 'none';
+
+        if (!res.ok || !data.success) {
+          showEmptyState('Error loading matches. Please try again.');
+          return;
+        }
+
+        if (data.totalCount === 0) {
+          showEmptyState(data.message);
+          return;
+        }
+
+        document.getElementById('results-container').style.display = 'block';
+
+        // Render Perfect Matches
+        const perfects = data.perfectMatches || [];
+        document.getElementById('perfect-count').textContent = perfects.length;
+        if (perfects.length === 0) {
+          document.getElementById('perfect-section').style.display = 'none';
+        } else {
+          document.getElementById('perfect-section').style.display = 'block';
+          renderMatchCards('perfect-grid', perfects, true);
+        }
+
+        // Render One-Way Matches
+        const oneways = data.oneWayMatches || [];
+        document.getElementById('oneway-count').textContent = oneways.length;
+        if (oneways.length === 0) {
+          document.getElementById('oneway-section').style.display = 'none';
+        } else {
+          document.getElementById('oneway-section').style.display = 'block';
+          renderMatchCards('oneway-grid', oneways, false);
+        }
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showEmptyState('Network error while loading matches.');
+      }
+    }
+
+    function showEmptyState(msg) {
+      document.getElementById('results-container').style.display = 'none';
+      const empty = document.getElementById('empty-state');
+      if (msg) document.getElementById('empty-subtitle').textContent = msg;
+      empty.style.display = 'flex';
+    }
+
+    function renderMatchCards(containerId, list, isPerfect) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map(item => {
+        const avatarHtml = item.photo_url
+          ? `<img src="${item.photo_url}" alt="${item.name}" class="avatar avatar-md avatar-ring">`
+          : `<div class="avatar avatar-md avatar-ring">${item.name.charAt(0)}</div>`;
+
+        const bonusHtml = item.bonusBreakdown && item.bonusBreakdown.length > 0
+          ? item.bonusBreakdown.map(b => `<span class="bonus-pill">${b}</span>`).join('')
+          : '';
+
+        const candidateDataJson = JSON.stringify({
+          id: item.id,
+          name: item.name,
+          teachSkills: item.theyTeachWhatIWant || item.allTeachSkills,
+          offeredSkillId: isPerfect && item.theyWantWhatITeach.length > 0 ? item.theyWantWhatITeach[0].id : null,
+          wantedSkillId: item.theyTeachWhatIWant && item.theyTeachWhatIWant.length > 0 ? item.theyTeachWhatIWant[0].id : null,
+          meetingMode: item.meeting_mode
+        }).replace(/"/g, '&quot;');
+
+        return `
+          <div class="match-card ${isPerfect ? 'perfect' : ''}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+                <div style="display:flex;align-items:center;gap:0.9rem;">
+                  ${avatarHtml}
+                  <div>
+                    <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-main);margin:0 0 0.15rem 0;">${item.name}</h3>
+                    <p class="text-small text-muted" style="margin:0;font-weight:500;">${item.college || 'College Student'}</p>
+                    <p class="text-xs text-muted" style="margin:0;display:flex;align-items:center;gap:0.25rem;">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                      ${item.city || 'India'}
+                    </p>
+                  </div>
+                </div>
+                <span class="score-badge ${isPerfect ? 'perfect-score' : ''}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  ${item.score} pts
+                </span>
+              </div>
+
+              <!-- Human readable explanation sunken box -->
+              <div class="reason-box ${isPerfect ? 'perfect-box' : ''}">
+                <strong style="color:var(--primary);display:block;margin-bottom:0.25rem;">${isPerfect ? 'Why this is a Perfect Match:' : 'Match Breakdown:'}</strong>
+                ${item.matchReason}
+              </div>
+
+              <div style="margin-top:0.4rem;">${bonusHtml}</div>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;margin-top:1.5rem;border-top:1px solid rgba(0,0,0,0.06);padding-top:1rem;">
+              <a href="/profile/${item.id}" class="btn btn-secondary btn-sm" style="flex:1;">Profile</a>
+              <button onclick="openSwapModal(${candidateDataJson})" class="btn btn-primary btn-sm" style="flex:2;">
+                Send Request
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSwapModal(candidate) {
+      hideAlert('swap-modal-alert');
+      document.getElementById('modal-receiver-id').value = candidate.id;
+      document.getElementById('swap-modal-title').textContent = `Send Proposal to ${candidate.name}`;
+
+      const wantedSelect = document.getElementById('modal-skill-wanted');
+      wantedSelect.innerHTML = '';
+      (candidate.teachSkills || []).forEach(s => {
+        const isSelected = candidate.wantedSkillId === s.id ? 'selected' : '';
+        wantedSelect.innerHTML += `<option value="${s.id}" ${isSelected}>${s.name} (${s.level || 'Skill'})</option>`;
+      });
+
+      const offeredSelect = document.getElementById('modal-skill-offered');
+      offeredSelect.innerHTML = '<option value="">-- None (One-way mentorship) --</option>';
+      myTeachSkillsList.forEach(s => {
+        const isSelected = candidate.offeredSkillId === s.skill_id ? 'selected' : '';
+        offeredSelect.innerHTML += `<option value="${s.skill_id}" ${isSelected}>${s.skill_name} (${s.level})</option>`;
+      });
+
+      document.getElementById('modal-meeting-mode').value = candidate.meetingMode || 'both';
+
+      const firstWanted = wantedSelect.options[0] ? wantedSelect.options[0].text.split(' (')[0] : 'skills';
+      document.getElementById('modal-message').value = `Hi ${candidate.name.split(' ')[0]}! I'd love to swap skills and learn ${firstWanted} with you. Let me know if you're interested!`;
+      updateMessageCounter();
+
+      document.getElementById('swap-modal').classList.add('open');
+    }
+
+    function closeSwapModal() {
+      document.getElementById('swap-modal').classList.remove('open');
+    }
+
+    const messageInput = document.getElementById('modal-message');
+    messageInput.addEventListener('input', updateMessageCounter);
+    function updateMessageCounter() {
+      document.getElementById('modal-message-counter').textContent = `${messageInput.value.length} / 300`;
+    }
+
+    document.getElementById('swap-modal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlert('swap-modal-alert');
+
+      const receiver_id = document.getElementById('modal-receiver-id').value;
+      const skill_wanted_id = document.getElementById('modal-skill-wanted').value;
+      const skill_offered_id = document.getElementById('modal-skill-offered').value || null;
+      const meeting_mode = document.getElementById('modal-meeting-mode').value;
+      const message = document.getElementById('modal-message').value.trim();
+
+      if (!skill_wanted_id) {
+        return showAlert('swap-modal-alert', 'Please select a skill to learn.');
+      }
+      if (!message) {
+        return showAlert('swap-modal-alert', 'Please write a brief introduction message.');
+      }
+
+      const sendBtn = document.getElementById('modal-send-btn');
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<span class="spinner"></span> Sending...';
+
+      try {
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            receiver_id,
+            skill_wanted_id,
+            skill_offered_id,
+            meeting_mode,
+            message
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (data.mutual_request_found) {
+            showAlert('swap-modal-alert', data.message, 'warning');
+            setTimeout(() => {
+              window.location.href = '/requests?tab=received';
+            }, 2500);
+          } else {
+            showAlert('swap-modal-alert', data.message || 'Failed to send request.');
+          }
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Send Request';
+          return;
+        }
+
+        showAlert('alert-banner', 'Swap request sent successfully! You can track it in Requests.', 'success');
+        closeSwapModal();
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send Request';
+      } catch (err) {
+        showAlert('swap-modal-alert', 'Network error. Please try again.');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send Request';
+      }
+    });
+  </script>
+</body>
+</html>

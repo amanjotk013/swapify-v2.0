@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>Swapify - Skill Swap Platform</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #000000;
+  }
+  body {
+    overscroll-behavior: none;
+    color: #F5F5F7;
+  }
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Apple-style spring easings & glass physics */
+:root {
+  --apple-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --apple-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Ambient gradient drift animations */
+@keyframes ambientDrift1 {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(60px, 45px) scale(1.15); }
+  100% { transform: translate(-40px, 70px) scale(0.92); }
+}
+
+@keyframes ambientDrift2 {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(-70px, -50px) scale(1.2); }
+  100% { transform: translate(40px, -30px) scale(0.9); }
+}
+
+@keyframes ambientDrift3 {
+  0% { transform: translate(0px, 0px) scale(1); }
+  50% { transform: translate(70px, -40px) scale(1.12); }
+  100% { transform: translate(-50px, -70px) scale(0.95); }
+}
+
+@keyframes floatHeroCard {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(0.3deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+.ambient-blob-1 {
+  animation: ambientDrift1 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.ambient-blob-2 {
+  animation: ambientDrift2 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.ambient-blob-3 {
+  animation: ambientDrift3 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.float-card-cadence {
+  animation: floatHeroCard 6s var(--apple-ease) infinite alternate;
+  will-change: transform;
+}
+
+/* OLED Dark Glass Physics & Specular Hairlines */
+.apple-glass-card {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), 0 1px 0 0 rgba(255, 255, 255, 0.12) inset;
+}
+.apple-glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(10, 132, 255, 0.12), 0 1px 0 0 rgba(255, 255, 255, 0.22) inset;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Apple tactile button feel with OLED specular sheen */
+.apple-btn-tactile {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, filter 0.2s ease;
+}
+.apple-btn-tactile:hover {
+  transform: scale(1.02);
+  filter: brightness(1.1);
+}
+.apple-btn-tactile:active {
+  transform: scale(0.97);
+}
+
+/* Fluid skill chip transitions in Dark Mode */
+.skill-chip {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease, box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.skill-chip:hover {
+  transform: scale(1.05) translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  filter: brightness(1.15);
+}
+.skill-chip:active {
+  transform: scale(0.98);
+}
+
+/* Accessibility: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .ambient-blob-1,
+  .ambient-blob-2,
+  .ambient-blob-3,
+  .float-card-cadence {
+    animation: none !important;
+  }
+  .apple-glass-card,
+  .apple-btn-tactile,
+  .skill-chip {
+    transition: opacity 0.2s ease, background-color 0.2s ease !important;
+    transform: none !important;
+  }
+  .apple-glass-card:hover,
+  .apple-btn-tactile:hover,
+  .apple-btn-tactile:active,
+  .skill-chip:hover,
+  .skill-chip:active {
+    transform: none !important;
+  }
+}
+</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-container-high":"#272a31","tertiary-fixed":"#6cff82","outline-variant":"#414754","on-tertiary-fixed":"#002106","surface-container":"#1d1f26","background":"#000000","surface-container-highest":"#32353c","on-secondary-fixed-variant":"#332dbc","surface-container-lowest":"#05070a","error":"#ff453a","secondary-container":"#5e5ce6","on-surface-variant":"#86868b","primary-fixed-dim":"#aac7ff","on-secondary":"#ffffff","secondary-fixed-dim":"#c2c1ff","on-secondary-fixed":"#0c006b","inverse-on-surface":"#2e3038","on-tertiary":"#003910","surface-bright":"#373941","on-error":"#690005","tertiary-fixed-dim":"#47e266","primary":"#0a84ff","on-primary-fixed-variant":"#00468d","secondary":"#bf5af2","surface-variant":"#1e2029","primary-container":"#0071e3","on-primary-container":"#ffffff","on-background":"#f5f5f7","tertiary":"#30d158","surface":"#0d1017","on-primary-fixed":"#001b3e","on-tertiary-fixed-variant":"#00531a","on-secondary-container":"#ffffff","on-surface":"#f5f5f7","surface-dim":"#090b10","surface-container-low":"#13161f","inverse-surface":"#e1e2ec","outline":"#525666","secondary-fixed":"#e2dfff","on-error-container":"#ffdad6","error-container":"#4e1014","primary-fixed":"#d6e3ff","on-tertiary-container":"#00320d","surface-tint":"#0a84ff","on-primary":"#ffffff","tertiary-container":"#1e7e34","inverse-primary":"#005db8"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-lg":"1.5rem","gutter":"1.5rem","space-xl":"2.5rem","margin":"2.5rem","gutter-mobile":"1rem","space-md":"1rem","space-xs":"0.25rem","space-sm":"0.5rem","margin-mobile":"1rem"},"fontFamily":{"label-badge":["JetBrains Mono"],"display-hero-mobile":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-caps":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"label-data":["JetBrains Mono"],"display-hero":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"]},"fontSize":{"label-badge":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"display-hero-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.025em","fontWeight":"700"}],"body-lg":["17px",{"lineHeight":"24px","letterSpacing":"-0.005em","fontWeight":"400"}],"label-caps":["11px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"600"}],"body-sm":["13px",{"lineHeight":"18px","letterSpacing":"0.005em","fontWeight":"400"}],"headline-lg-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.015em","fontWeight":"600"}],"headline-lg":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"600"}],"label-data":["14px",{"lineHeight":"20px","letterSpacing":"-0.01em","fontWeight":"500"}],"display-hero":["56px",{"lineHeight":"64px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-md":["15px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface relative min-h-screen selection:bg-primary selection:text-white antialiased"><div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden"><div class="ambient-blob-1 absolute -top-32 -left-32 w-[520px] h-[520px] rounded-full bg-blue-600/20 blur-[130px]"></div><div class="ambient-blob-2 absolute top-1/4 -right-28 w-[500px] h-[500px] rounded-full bg-indigo-600/20 blur-[140px]"></div><div class="ambient-blob-3 absolute -bottom-32 left-1/4 w-[560px] h-[560px] rounded-full bg-purple-700/18 blur-[150px]"></div><div class="absolute top-2/3 right-1/4 w-80 h-80 rounded-full bg-cyan-500/10 blur-[120px]"></div></div><header class="fixed top-0 inset-x-0 z-50 px-gutter-mobile md:px-gutter pt-4"><div class="h-16 max-w-7xl mx-auto px-6 rounded-2xl bg-black/65 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)] border border-white/10 flex items-center justify-between gap-4 transition-all duration-300"><div class="flex items-center gap-3 shrink-0"><img alt="Swapify Logo" class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-105 brightness-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDLoybg2i75yHitbvmupk4RpNAXcSmx_eyaP7ytolh47U9V6afKdGXzF3UDZOSeK7mqFqlT7lZPOUJfTT60PhGsNlx5bCCPlLHMMwR3wCcv8KWL8ObcLtr_xgyHips-j6GC3JbRPVplcjLiXMR84bzNu6PJQ1p6bad3WWS6uovTAr9cCBYT4d3m8-VcF3o1CHUV8Ug8y_-N2zrFdzNu_rUee6OMC4cK2DMQAqSf98o"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-white font-bold tracking-tight leading-none">Swapify</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1.5 leading-none mt-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block animate-pulse shadow-[0_0_8px_#30d158]"></span>Campuses across India</span></div></div><nav class="hidden lg:flex items-center gap-1 bg-white/[0.05] backdrop-blur-md px-2 py-1.5 rounded-full border border-white/10 shadow-inner" data-active-classes="bg-primary text-white font-label-md rounded-full shadow-sm"><a class="font-label-md text-label-md text-zinc-300 hover:text-white px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-white/[0.08] active:scale-95 relative" data-path="explore" href="#">Explore</a><a class="font-label-md text-label-md text-zinc-300 hover:text-white px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-white/[0.08] active:scale-95 relative" data-path="matches" href="#">Matches <span class="ml-1 px-1.5 py-0.5 font-label-sm text-label-sm rounded-full bg-secondary-container/80 text-white border border-secondary/40 shadow-sm">3 new</span></a><a class="font-label-md text-label-md text-zinc-300 hover:text-white px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-white/[0.08] active:scale-95 relative" data-path="requests" href="#">Requests <span class="ml-1 px-1.5 py-0.5 font-label-sm text-label-sm rounded-full bg-white/10 text-zinc-200 border border-white/10">2</span></a><a class="font-label-md text-label-md text-zinc-300 hover:text-white px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-white/[0.08] active:scale-95" data-path="chat" href="#">Chat</a><a class="font-label-md text-label-md text-zinc-300 hover:text-white px-4 py-1.5 rounded-full transition-all duration-200 hover:bg-white/[0.08] active:scale-95" data-path="sessions" href="#">Sessions</a></nav><div class="flex items-center gap-3 shrink-0"><button aria-label="Notifications" class="relative p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 hover:text-white transition-all duration-200 hover:scale-105 active:scale-95 border border-white/10" type="button"><span class="material-symbols-outlined text-[20px] block">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-black animate-pulse shadow-[0_0_6px_#ff453a]"></span></button><div class="flex items-center gap-2.5 pl-2 py-1 pr-3 rounded-full bg-white/[0.06] backdrop-blur-md shadow-md border border-white/10 transition-all duration-200 hover:bg-white/[0.1]"><div class="relative"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-white/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8iw8EuUvJGGTldP0FLJBAGSHacm0567kdl7oFCKjNJoMi_ioaVFOqdOO4r4hQNkpAvIzMXta96bLOsniKvkskgFmO-FnSEGdD_se89usXDY1RWHUfKiW1Nn7DsDxvP4f3fE4mNl0mftBnnQoIaQmRVGsDQMyl14jJFjL39eV_RIjE7Z8AmwZKM8NorN1zGMm49qBd85zxIZHZKxeogyaWzALxLpHP2zCaW6oOxKU"/><span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-tertiary ring-2 ring-black shadow-[0_0_6px_#30d158]"></span></div><div class="hidden sm:flex flex-col text-left leading-none"><span class="font-label-md text-label-md text-white font-medium">Ananya Sharma</span><span class="font-label-sm text-label-sm text-zinc-400 mt-0.5">IIT Bombay</span></div></div></div></div></header><main class="w-full pt-16 min-h-screen relative z-0"><div class="flex flex-col w-full">
+<!-- SECTION 1: HERO SECTION -->
+<section class="relative w-full max-w-7xl mx-auto px-gutter-mobile md:px-gutter pt-8 pb-16 lg:py-20 overflow-visible">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+<!-- Left Column: Copy & Value Proposition -->
+<div class="lg:col-span-6 flex flex-col items-start text-left z-10">
+<!-- Apple-grade Zero Commission Badge -->
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] backdrop-blur-md border border-white/15 shadow-[0_0_15px_rgba(48,209,88,0.12)] mb-6">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse shadow-[0_0_8px_#30d158]"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-zinc-200">ZERO COMMISSIONS • 100% STUDENT-RUN EXCHANGE</span>
+</div>
+<!-- Confident Editorial Typography -->
+<h1 class="font-display-hero text-display-hero text-white tracking-tight leading-[1.08] mb-6">
+          Teach what you know.<br/>
+<span class="bg-gradient-to-r from-primary via-cyan-400 to-secondary bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(10,132,255,0.25)]">Learn what you want.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-zinc-400 max-w-xl mb-8 leading-relaxed">
+          Trade skills 1-on-1 with verified peers across IITs, BITS, DU, and 50+ campuses. No tuition fees, no corporate courses, no catch.
+        </p>
+<!-- Dual Tactile CTAs -->
+<div class="flex flex-wrap items-center gap-4 w-full sm:w-auto mb-10">
+<button class="apple-btn-tactile h-12 px-7 rounded-xl bg-primary text-white font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(10,132,255,0.45)] hover:bg-primary-container border border-blue-400/30 transition-all" type="button">
+<span>Start Swapping Free</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+<button class="apple-btn-tactile h-12 px-6 rounded-xl bg-white/[0.06] backdrop-blur-xl text-white font-label-lg text-label-lg flex items-center justify-center gap-2 border border-white/15 hover:bg-white/[0.12] hover:border-white/25 transition-all shadow-[0_4px_20px_rgba(0,0,0,0.5)]" type="button">
+<span class="material-symbols-outlined text-[20px] text-cyan-400">auto_awesome</span>
+<span>Explore Matchmaker</span>
+</button>
+</div>
+<!-- Live Trust Verification Strip -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-4 border border-white/10 bg-white/[0.04] backdrop-blur-md px-4 py-3 rounded-2xl w-full shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+<div class="flex items-center -space-x-3 shrink-0">
+<img class="w-10 h-10 rounded-full object-cover shadow-sm ring-2 ring-black" data-alt="Close-up portrait of a female Indian university student wearing glasses with library bookshelves softly blurred in the background, warm natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBt2qqhIO0-DQFSKWnT7qDvizey1dLYVnpOEeKmq8bHSttdYwP3eck7eT-LnXyQfMe1ztTVdmHWtHT4NFJHdsTQxFQqZ7EruXiB2K6wRWAePb4t2cmtpLZq7je_JQQOaAIq5FkDey3LpJX8DoxxqrdI64k9q0IJ2HPnqlBL89_a9Q2WnaNyFpsAEDwj4WsZeCzGIsmH4fo3FkYMwyeoOhtHrcXiTMKDroh-j8nWHkM"/>
+<img class="w-10 h-10 rounded-full object-cover shadow-sm ring-2 ring-black" data-alt="Portrait of a young Indian male engineering student in casual polo shirt smiling outdoors on campus lawn under sunlight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0VxcwUSZm0_lDopoGxaLvh5znqzyT-mw_toxskosfTVwaZY7ockg_jHWgO-twjtAUWlFwM02bfQ7AR26ZT4OVH7y76j_toZLEjRZMgYmcd-pBQDAIJkAooY2oWjuCf0tXNCP9jyUnqP_Ve11Bc1BWduS-Ow-FWTE4uEMdz-tmZoZg9IVoQTyAHYnnCkcojLFSGX16IT93xGcCIBaEIFyf_ZiqOfc7TKZHavnI1LE"/>
+<img class="w-10 h-10 rounded-full object-cover shadow-sm ring-2 ring-black" data-alt="Portrait of an Indian college woman wearing a pastel sweater holding a notebook, brightly lit campus hallway" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCx-2av8VkUkO8gaZQr3BKFlzfKjhLGbfr1Pm5z3uXcgZmLIEbpssAIiInQu613sI-piZhI1wyIZZbmEqjfvqy4w3KJWLZi9qxKfJgK7RqbqeAvvj0cnA67oeVKIyo0taY1-eJdbRp8TxTAPGu7f-cIEHz-7I9P1OhqbD5a0KWqugBYei4KAOV72LqXu274EYKRKer545ZmQCSDRx2tMLmw6eIIEhsuFqxTNUoNzaQ"/>
+<img class="w-10 h-10 rounded-full object-cover shadow-sm ring-2 ring-black" data-alt="Close-up of a smiling Indian male college student with headphones around neck inside a modern innovation lab" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBNioDu-Rp3HQeQVkgv4A2ICSta9NRODJm5YbfQq4etkGS_UFSh8c3fv2_1Ax-zt2kUybUZXtHvptZx9I9TyVTRI_fXHEbt4Wk9_GKWHr8hFAfvAvxkgSqU4yyj9g0lqFq1xz4x_brTHj7KyQjol1FmxqsVhhf061bndgBSFmDNLx9AbHw9s2QNf75Wy4pdNboXApiUfHeBQB6MH-gmDKpf06uoBNkpMZHwGjLLu8"/>
+</div>
+<div class="flex flex-col justify-center text-left">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[15px]">verified_user</span>
+<span>16,400+ Verified Students Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-zinc-400">
+              Exclusively with verified <code class="text-zinc-200 font-label-sm bg-white/10 px-1 py-0.5 rounded">.ac.in</code> &amp; <code class="text-zinc-200 font-label-sm bg-white/10 px-1 py-0.5 rounded">.edu.in</code> IDs
+            </p>
+</div>
+</div>
+</div>
+<!-- Right Column: Interactive 3D Apple Glass Card Stack -->
+<div class="lg:col-span-6 relative flex items-center justify-center lg:justify-end min-h-[460px]">
+<!-- Decorative Ambient Underglow Glow -->
+<div class="absolute w-72 h-72 rounded-full bg-blue-600/30 blur-3xl -top-10 -right-6 pointer-events-none -z-10"></div>
+<div class="absolute w-64 h-64 rounded-full bg-purple-600/30 blur-3xl -bottom-10 left-10 pointer-events-none -z-10"></div>
+<!-- Floating Auxiliary Badges -->
+<div class="absolute -top-4 left-4 lg:left-0 z-20 px-3.5 py-2 rounded-2xl bg-zinc-950/80 backdrop-blur-xl border border-white/15 shadow-xl flex items-center gap-2 transform -rotate-3 hover:rotate-0 transition-transform">
+<span class="w-2 h-2 rounded-full bg-tertiary shadow-[0_0_6px_#30d158]"></span>
+<span class="font-label-sm text-label-sm text-zinc-200">Verified via @bits-pilani.ac.in</span>
+</div>
+<div class="absolute top-1/2 -right-4 lg:-right-6 z-20 px-3 py-2 rounded-2xl bg-zinc-950/80 backdrop-blur-xl border border-white/15 shadow-xl flex items-center gap-1.5 transform rotate-2 hover:rotate-0 transition-transform">
+<span class="material-symbols-outlined text-[16px] text-amber-400 fill-1" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm text-white font-bold">4.9</span>
+<span class="font-body-sm text-body-sm text-zinc-400">(24 swaps)</span>
+</div>
+<div class="absolute -bottom-5 left-10 z-20 px-4 py-2 rounded-2xl bg-zinc-950/80 backdrop-blur-xl border border-white/15 shadow-xl flex items-center gap-2 transform -rotate-1 hover:rotate-0 transition-transform">
+<span class="material-symbols-outlined text-[18px] text-tertiary">savings</span>
+<span class="font-label-sm text-label-sm text-zinc-200">Saved ₹14,500 on courses</span>
+</div>
+<!-- Core Flagship Glass Swap Simulation Card -->
+<div class="apple-glass-card float-card-cadence w-full max-w-md bg-zinc-950/70 backdrop-blur-2xl rounded-3xl p-6 border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.8)] relative z-10 overflow-hidden">
+<!-- Card Header & Match Ribbon -->
+<div class="flex items-center justify-between mb-5">
+<div class="flex items-center gap-2">
+<span class="inline-flex p-1.5 rounded-xl bg-blue-500/20 text-cyan-400 border border-blue-400/30">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+</span>
+<div>
+<span class="font-label-md text-label-md text-white block leading-none font-semibold">Mutual Match Found</span>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block animate-ping"></span>
+                Real-time instant exchange
+              </span>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-secondary/20 border border-secondary/40 text-purple-300 font-label-sm text-label-sm font-semibold shadow-[0_0_12px_rgba(191,90,242,0.3)]">
+              99% Synergy
+            </div>
+</div>
+<!-- Peer 1: Rohan Verma -->
+<div class="bg-white/[0.04] border border-white/10 rounded-2xl p-4 mb-3">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover ring-1 ring-white/20 shadow-sm" data-alt="Portrait of Rohan, a male Indian engineering student from BITS Pilani wearing a crisp navy collared shirt against subtle campus architecture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNLW4KClptxe11uZcjf_7XysevR-7tUbZxf072DJN_0qAdwYionx5LdxHEU5tP3ERnq1t7jf_U3UTnV_XEy4dXZzFld4uAtbmz1XKRS3WXSJmb4Z1q0orcQBuxEKDWxpWHq698HIDk-7IHGqS3UqR5ldtGEeltmJX04VLIqzWVSmnB8oAn8LB_l1juMFV9MS51YTZjAyN-pTV5iGqqFFTzAGoDF-D_-Kw8QsnFdEY"/>
+<div>
+<h2 class="font-label-lg text-label-lg text-white font-semibold leading-tight">Rohan Verma</h2>
+<p class="font-body-sm text-body-sm text-zinc-400">BITS Pilani • CSE '25</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Verified ID</span>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<span class="font-label-sm text-label-sm text-zinc-400 uppercase tracking-wider">Offers:</span>
+<span class="px-2.5 py-1 rounded-full bg-blue-500/15 text-cyan-300 border border-blue-400/30 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">terminal</span>
+                Python &amp; FastAPI
+              </span>
+</div>
+</div>
+<!-- Interactive Exchange Transfer Glyph -->
+<div class="flex items-center justify-center my-1 relative">
+<div class="w-8 h-8 rounded-full bg-zinc-900 border border-white/20 shadow-lg flex items-center justify-center text-primary z-10 shadow-[0_0_15px_rgba(10,132,255,0.3)]">
+<span class="material-symbols-outlined text-[18px]">swap_vert</span>
+</div>
+<div class="absolute inset-x-8 h-px bg-white/10"></div>
+</div>
+<!-- Peer 2: Ananya Sharma (You) -->
+<div class="bg-white/[0.04] border border-white/10 rounded-2xl p-4 mb-5">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover ring-1 ring-white/20 shadow-sm" data-alt="Portrait of Ananya, a female Indian design student from IIT Bombay in a stylish teal shirt with warm morning studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeIFUaX5pNjNLm5SpG53yGf0mKZyrN9nOQ43Ac1mH26CpDpCHDevsZrLKDiEe14q6UMfcFZFvPPWXFPTkaiiNe0SLlqprrxJizkTIN2BtLE7mejl6feo54nxOGtER2y_Nkw32XxTAPFYySjtVemIAOZzfPnZ6212-tYuTi9DKv7rwH4w_b53ZHOVWILrUE7qBZkOEX9IJS4Wmo3Dleg0ZfxIIsy4yGo7b-7Y55_4Y"/>
+<div>
+<h2 class="font-label-lg text-label-lg text-white font-semibold leading-tight">Ananya Sharma <span class="text-zinc-400 font-normal">(You)</span></h2>
+<p class="font-body-sm text-body-sm text-zinc-400">IIT Bombay • Des '26</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary/20 text-blue-300 border border-primary/30">Your Profile</span>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<span class="font-label-sm text-label-sm text-zinc-400 uppercase tracking-wider">Offers:</span>
+<span class="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-400/30 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">draw</span>
+                UI/UX &amp; Figma Design Systems
+              </span>
+</div>
+</div>
+<!-- Match Metrics & Dynamic Action -->
+<div class="bg-white/[0.05] border border-white/10 rounded-xl p-3 mb-4 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-tertiary">hourglass_empty</span>
+<span class="font-label-sm text-label-sm text-zinc-300">Pact Ratio:</span>
+</div>
+<span class="font-label-md text-label-md text-white font-medium">1 Hour ⇄ 1 Hour Peer Credit</span>
+</div>
+<!-- Action Button -->
+<button class="apple-btn-tactile w-full h-12 rounded-xl bg-primary text-white font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(10,132,255,0.4)] border border-blue-400/30 hover:bg-primary-container transition-all" id="acceptSwapBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+<span>Accept &amp; Open Chat</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 2: LIVE CAMPUS PULSE TICKER -->
+<section class="w-full py-4 my-6 bg-zinc-950/70 border-y border-white/10 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.8)] overflow-hidden">
+<div class="max-w-7xl mx-auto px-gutter-mobile md:px-gutter flex items-center gap-4">
+<!-- Label -->
+<div class="shrink-0 flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] text-white border border-white/15 font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-error animate-ping shadow-[0_0_8px_#ff453a]"></span>
+<span class="font-bold tracking-wide">CAMPUS PULSE</span>
+</div>
+<!-- Scrolling Ticker Container -->
+<div class="flex-1 overflow-x-auto whitespace-nowrap scroll-smooth py-1 flex items-center gap-8 no-scrollbar">
+<div class="flex items-center gap-2 text-zinc-400 font-body-sm text-body-sm shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary inline-block shadow-[0_0_6px_#0a84ff]"></span>
+<span><strong class="text-white font-medium">Kabir</strong> (Ashoka Univ) swapped <em class="text-primary font-medium not-italic">Creative Writing</em> with <strong class="text-white font-medium">Priya</strong> (St. Xavier's) for <em class="text-secondary font-medium not-italic">Spoken French</em></span>
+<span class="text-zinc-500 font-label-sm text-label-sm ml-2">2m ago</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-400 font-body-sm text-body-sm shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block shadow-[0_0_6px_#30d158]"></span>
+<span><strong class="text-white font-medium">Aarav</strong> (IIT Bombay) is learning <em class="text-cyan-400 font-medium not-italic">Flutter Mobile Dev</em> from <strong class="text-white font-medium">Devansh</strong> (NMIMS)</span>
+<span class="text-zinc-500 font-label-sm text-label-sm ml-2">7m ago</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-400 font-body-sm text-body-sm shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shadow-[0_0_6px_#bf5af2]"></span>
+<span><strong class="text-white font-medium">Meera</strong> (Stella Maris) scheduled <em class="text-secondary font-medium not-italic">Carnatic Vocals</em> ⇄ <em class="text-primary font-medium not-italic">UI Design</em> with <strong class="text-white font-medium">Tanvi</strong> (Symbiosis)</span>
+<span class="text-zinc-500 font-label-sm text-label-sm ml-2">14m ago</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-400 font-body-sm text-body-sm shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-primary inline-block shadow-[0_0_6px_#0a84ff]"></span>
+<span><strong class="text-white font-medium">Arjun</strong> (DTU Delhi) trading <em class="text-cyan-400 font-medium not-italic">DSA / LeetCode</em> for <em class="text-tertiary font-medium not-italic">Financial Modeling</em> with <strong class="text-white font-medium">Nisha</strong> (SRCC)</span>
+<span class="text-zinc-500 font-label-sm text-label-sm ml-2">19m ago</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 3: VALUE PROPOSITION (APPLE BENTO-GRID) -->
+<section class="w-full max-w-7xl mx-auto px-gutter-mobile md:px-gutter py-16">
+<div class="flex flex-col items-center text-center mb-12">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] text-primary border border-primary/30 font-label-sm text-label-sm mb-3 shadow-[0_0_12px_rgba(10,132,255,0.2)]">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+<span>THE NEW STUDENT ECONOMY</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-white tracking-tight max-w-2xl font-bold">
+        Why skill swapping beats paying for overpriced courses.
+      </h2>
+<p class="font-body-md text-body-md text-zinc-400 max-w-xl mt-3">
+        Engineered specifically for undergraduate and postgrad schedules. No sales funnels, no commercial upsells.
+      </p>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Bento Card 1: Large Comparison Card (8 cols) -->
+<div class="md:col-span-12 lg:col-span-7 apple-glass-card rounded-3xl p-8 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shadow-[0_0_12px_rgba(48,209,88,0.2)]">
+<span class="material-symbols-outlined text-[24px]">currency_rupee_circle</span>
+</span>
+<span class="font-label-sm text-label-sm px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Zero Rupee Guarantee
+            </span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white font-bold mb-2">Equal Value, Zero Rupees</h3>
+<p class="font-body-md text-body-md text-zinc-400 mb-6 max-w-md">
+            Commercial bootcamps charge predatory subscription fees for recorded videos. On Swapify, your own skills are high-value currency.
+          </p>
+<!-- Interactive Bar Comparison Visualization -->
+<div class="space-y-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 mb-4">
+<!-- Corporate Course Bar -->
+<div>
+<div class="flex justify-between items-center text-label-sm font-label-sm mb-1.5">
+<span class="text-zinc-400">Commercial EdTech Bootcamps</span>
+<span class="text-error font-bold">₹25,000 / month</span>
+</div>
+<div class="w-full h-3 rounded-full bg-red-950/50 border border-red-500/20 overflow-hidden">
+<div class="h-full bg-error rounded-full w-full shadow-[0_0_10px_#ff453a]"></div>
+</div>
+<span class="font-body-sm text-body-sm text-zinc-500 text-[11px] block mt-1">Pre-recorded videos, generic assignments, zero live peer attention</span>
+</div>
+<!-- Swapify Bar -->
+<div>
+<div class="flex justify-between items-center text-label-sm font-label-sm mb-1.5">
+<span class="text-white font-medium flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block shadow-[0_0_6px_#30d158]"></span>
+                  Swapify Peer Exchange
+                </span>
+<span class="text-tertiary font-bold text-headline-sm font-headline-sm">₹0 Forever</span>
+</div>
+<div class="w-full h-3 rounded-full bg-emerald-950/40 border border-emerald-500/30 overflow-hidden">
+<div class="h-full bg-tertiary rounded-full w-[1%] shadow-[0_0_10px_#30d158]"></div>
+</div>
+<span class="font-body-sm text-body-sm text-emerald-400 text-[11px] block mt-1">100% 1-on-1 personalized mentorship, screen-sharing &amp; real campus connections</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2">
+<div class="flex items-center gap-1 font-label-md text-label-md text-zinc-300">
+<span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
+            Pure Peer Barter
+          </div>
+<span class="text-zinc-600">•</span>
+<div class="flex items-center gap-1 font-label-md text-label-md text-zinc-300">
+<span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
+            Strict Anti-Monetization Policy
+          </div>
+</div>
+</div>
+<!-- Bento Card 2: 100% Verified Campus Trust (5 cols) -->
+<div class="md:col-span-12 lg:col-span-5 apple-glass-card rounded-3xl p-8 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-2xl bg-blue-500/20 text-cyan-400 border border-blue-400/30 flex items-center justify-center shadow-[0_0_12px_rgba(10,132,255,0.2)]">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</span>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-blue-500/20 text-cyan-300 border border-blue-400/30">
+              Campus Gated
+            </span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white font-bold mb-2">100% Verified IDs</h3>
+<p class="font-body-md text-body-md text-zinc-400 mb-6">
+            No anonymous trolls, no spam recruiters. Every member must authenticate their active university email ID before sending swap requests.
+          </p>
+<!-- University Pill Cloud -->
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-200 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+              IIT Bombay
+            </span>
+<span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-200 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+              BITS Pilani
+            </span>
+<span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-200 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+              Delhi University
+            </span>
+<span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-200 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+              NIT Trichy
+            </span>
+<span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-200 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+              Ashoka University
+            </span>
+<span class="px-3 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-200 font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+              St. Xavier's
+            </span>
+</div>
+</div>
+<div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-cyan-400">security</span>
+<span class="font-body-sm text-body-sm text-zinc-300">Community code of conduct strictly enforced with zero tolerance.</span>
+</div>
+</div>
+<!-- Bento Card 3: Dual-Sided Matching Algorithm (6 cols) -->
+<div class="md:col-span-12 lg:col-span-6 apple-glass-card rounded-3xl p-8 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-2xl bg-purple-500/20 text-purple-400 border border-purple-400/30 flex items-center justify-center shadow-[0_0_12px_rgba(191,90,242,0.2)]">
+<span class="material-symbols-outlined text-[24px]">hub</span>
+</span>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+              Smart Engine
+            </span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white font-bold mb-2">Dual-Sided Matchmaker</h3>
+<p class="font-body-md text-body-md text-zinc-400 mb-6">
+            We don't just match keywords. Our engine computes reciprocal interest: pairing you with peers who specifically crave what you offer, ensuring high commitment.
+          </p>
+<div class="grid grid-cols-2 gap-3 mb-4">
+<div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+<span class="font-label-sm text-label-sm text-zinc-400 uppercase block mb-1">Incoming Match</span>
+<span class="font-headline-sm text-headline-sm text-cyan-400 font-bold block drop-shadow-[0_0_10px_rgba(100,210,255,0.4)]">94.8%</span>
+<span class="font-body-sm text-body-sm text-zinc-300">Skill overlap rate</span>
+</div>
+<div class="p-4 rounded-2xl bg-white/[0.04] border border-white/10">
+<span class="font-label-sm text-label-sm text-zinc-400 uppercase block mb-1">Completion Rate</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-bold block drop-shadow-[0_0_10px_rgba(191,90,242,0.4)]">98.2%</span>
+<span class="font-body-sm text-body-sm text-zinc-300">Agreed swap sessions</span>
+</div>
+</div>
+</div>
+<div class="font-label-sm text-label-sm text-zinc-400 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-cyan-400">auto_mode</span>
+          Continuous AI sync across semester schedules
+        </div>
+</div>
+<!-- Bento Card 4: Flexible Student Schedules (6 cols) -->
+<div class="md:col-span-12 lg:col-span-6 apple-glass-card rounded-3xl p-8 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<span class="w-10 h-10 rounded-2xl bg-white/[0.08] text-white border border-white/15 flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">calendar_clock</span>
+</span>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-white/[0.08] text-zinc-200 border border-white/15">
+              Micro-Sessions
+            </span>
+</div>
+<h3 class="font-headline-md text-headline-md text-white font-bold mb-2">Built for Exam Season &amp; Busy Semesters</h3>
+<p class="font-body-md text-body-md text-zinc-400 mb-6">
+            Swap in 45 to 60-minute bite-sized slots. Hop onto a quick Google Meet, or set up a coffee session in your college canteen.
+          </p>
+<div class="flex flex-col gap-2 mb-4">
+<div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-200 font-body-sm text-body-sm">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-cyan-400">videocam</span>
+                Google Meet / Discord Screen Share
+              </span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold">Online Instant</span>
+</div>
+<div class="flex items-center justify-between p-3 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-200 font-body-sm text-body-sm">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">local_cafe</span>
+                Campus Library / Hostel Common Room
+              </span>
+<span class="font-label-sm text-label-sm text-cyan-300 font-semibold">In-Person Swap</span>
+</div>
+</div>
+</div>
+<div class="font-label-sm text-label-sm text-zinc-400 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check</span>
+          Automated calendar synchronization &amp; reminder nudges
+        </div>
+</div>
+</div>
+</section>
+<!-- SECTION 4: INTERACTIVE SKILL REPERTOIRE EXPLORER -->
+<section class="w-full max-w-7xl mx-auto px-gutter-mobile md:px-gutter py-16">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+<div>
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 font-label-sm text-label-sm mb-3 shadow-[0_0_12px_rgba(191,90,242,0.2)]">
+<span class="material-symbols-outlined text-[16px]">category</span>
+<span>CAMPUS SKILL CATALOG</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-white font-bold tracking-tight">
+          Explore what your peers are trading right now.
+        </h2>
+</div>
+<!-- Segmented Category Pill Tabs -->
+<div class="inline-flex p-1.5 rounded-2xl bg-zinc-950/80 backdrop-blur-xl border border-white/10 shadow-lg self-start md:self-auto overflow-x-auto max-w-full" id="categoryTabs">
+<button class="cat-pill active px-4 py-2 rounded-xl font-label-md text-label-md transition-all bg-primary text-white shadow-[0_0_15px_rgba(10,132,255,0.4)] border border-blue-400/30 font-semibold" data-cat="tech" type="button">
+          Tech &amp; Code
+        </button>
+<button class="cat-pill px-4 py-2 rounded-xl font-label-md text-label-md transition-all text-zinc-400 hover:text-white" data-cat="design" type="button">
+          Design &amp; UI
+        </button>
+<button class="cat-pill px-4 py-2 rounded-xl font-label-md text-label-md transition-all text-zinc-400 hover:text-white" data-cat="languages" type="button">
+          Languages
+        </button>
+<button class="cat-pill px-4 py-2 rounded-xl font-label-md text-label-md transition-all text-zinc-400 hover:text-white" data-cat="music" type="button">
+          Music &amp; Creative
+        </button>
+<button class="cat-pill px-4 py-2 rounded-xl font-label-md text-label-md transition-all text-zinc-400 hover:text-white" data-cat="academics" type="button">
+          Academics &amp; Prep
+        </button>
+</div>
+</div>
+<!-- Active Skill Pills Matrix & Mentor Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left: Interactive Chips Grid -->
+<div class="lg:col-span-7 flex flex-col gap-6">
+<div class="apple-glass-card rounded-3xl p-6 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl">
+<h3 class="font-label-lg text-label-lg text-white mb-4 flex items-center justify-between">
+<span class="font-semibold">Popular Skill Chips in India</span>
+<span class="font-body-sm text-body-sm text-zinc-400">Click tag to preview peer mentors</span>
+</h3>
+<div class="flex flex-wrap gap-2.5" id="skillPillCloud">
+<!-- Tech / Blue chips -->
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">code</span>
+              Python &amp; ML
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">database</span>
+              SQL &amp; Analytics
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">phone_iphone</span>
+              Flutter &amp; React Native
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+              Docker &amp; DevOps Basics
+            </button>
+<!-- Design / Orange chips -->
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">brush</span>
+              Figma Prototyping
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">movie</span>
+              Premiere Video Editing
+            </button>
+<!-- Language / Purple chips -->
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">translate</span>
+              Conversational German (B1)
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">record_voice_over</span>
+              Spoken Japanese Basics
+            </button>
+<!-- Music / Fitness / Green chips -->
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">piano</span>
+              Acoustic Guitar &amp; Chords
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">fitness_center</span>
+              Strength Training &amp; Nutrition
+            </button>
+<!-- Academics / High container chips -->
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-zinc-200 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">calculate</span>
+              Linear Algebra &amp; Calculus
+            </button>
+<button class="skill-chip px-3.5 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-zinc-200 font-label-md text-label-md flex items-center gap-1.5 cursor-pointer shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+              CAT Quantitative Aptitude
+            </button>
+</div>
+</div>
+<!-- Quick Info Callout -->
+<div class="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-md">
+<span class="w-8 h-8 rounded-full bg-primary/20 text-cyan-400 border border-primary/30 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">lightbulb</span>
+</span>
+<p class="font-body-sm text-body-sm text-zinc-400">
+<strong class="text-zinc-200">Can't spot your niche skill?</strong> List any talent you have—from video game speedrunning to Vedic math—and create custom swap proposals.
+          </p>
+</div>
+</div>
+<!-- Right: Live Sample Mentor Showcase Card -->
+<div class="lg:col-span-5">
+<div class="apple-glass-card rounded-3xl p-6 bg-zinc-950/70 backdrop-blur-2xl border border-white/15 shadow-2xl">
+<div class="flex items-center justify-between pb-4 border-b-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-zinc-400">Featured Student Mentor</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary shadow-[0_0_6px_#30d158]"></span>
+              Online Now
+            </span>
+</div>
+<div class="flex items-center gap-4 my-4">
+<div class="relative">
+<img class="w-16 h-16 rounded-full object-cover shadow-sm ring-2 ring-primary/40" data-alt="Portrait of Aditya, an Indian tech student from IIT Delhi wearing a black sweatshirt in a modern tech workshop setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8NqB_zjzqhIih-3_DBeVfB6vEUjCwxGxjvBKwEp0VT53rkW_Ue0mqIeaD3D-WTRnSsiswY6ZWIuCtgzkGrqyf4u2Tonsl-v5__z-IMSKJi_sVwPE4SdluxpQu5CQmpeZwJrJNXEW5OaSEAm9S8mQ4A-rR34-swkMF52j_JRhDw1pZGvMHmhkH2rbi_jTsjjKVT0nb11R3_mizoV-1juJVdR1M-r993LTvTDfxYKo"/>
+<span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-tertiary ring-2 ring-black shadow-[0_0_6px_#30d158]"></span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-white font-bold">Aditya Roy</h3>
+<p class="font-body-sm text-body-sm text-zinc-400">IIT Delhi • B.Tech AI &amp; Data '24</p>
+<div class="flex items-center gap-1 mt-1 text-amber-400 font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[15px] fill-1" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="text-white font-semibold">4.95</span>
+<span class="text-zinc-500">(31 successful swaps)</span>
+</div>
+</div>
+</div>
+<div class="space-y-3 my-5">
+<div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+<div class="font-label-sm text-label-sm text-zinc-400 uppercase mb-1">Wants to Teach:</div>
+<div class="font-label-md text-label-md text-zinc-200 flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px] text-cyan-400">code</span>
+                PyTorch, Deep Learning &amp; Computer Vision
+              </div>
+</div>
+<div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/10">
+<div class="font-label-sm text-label-sm text-zinc-400 uppercase mb-1">Looking to Learn:</div>
+<div class="font-label-md text-label-md text-zinc-200 flex items-center gap-1.5 font-medium">
+<span class="material-symbols-outlined text-[16px] text-purple-400">palette</span>
+                3D Blender Sculpting or German (A2)
+              </div>
+</div>
+</div>
+<div class="flex items-center justify-between py-2 text-zinc-400 font-body-sm text-body-sm mb-4">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+              Prefers Weekends (1 hr)
+            </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">language</span>
+              Hindi / English
+            </span>
+</div>
+<button class="apple-btn-tactile w-full h-12 rounded-xl bg-primary text-white font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(10,132,255,0.4)] border border-blue-400/30 hover:bg-primary-container transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">handshake</span>
+<span>Request Swap with Aditya</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 5: STUDENT STORIES & SOCIAL PROOF -->
+<section class="w-full max-w-7xl mx-auto px-gutter-mobile md:px-gutter py-16">
+<div class="flex flex-col items-center text-center mb-12">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 font-label-sm text-label-sm mb-3 shadow-[0_0_12px_rgba(10,132,255,0.2)]">
+<span class="material-symbols-outlined text-[16px]">forum</span>
+<span>VERIFIED CAMPUS REVIEWS</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-white font-bold tracking-tight">
+        Real swaps. Zero money spent. Real skills leveled up.
+      </h2>
+<p class="font-body-md text-body-md text-zinc-400 max-w-xl mt-3">
+        See how undergraduate students across India are bypassing paywalls through peer collaboration.
+      </p>
+</div>
+<!-- 3 Testimonial Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="apple-glass-card rounded-3xl p-6 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<!-- Star Rating -->
+<div class="flex items-center gap-1 text-amber-400 mb-4">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-zinc-200 mb-6 italic leading-relaxed">
+            "I needed to clear my DSA interviews for internships, but private coaching was ₹18,000. I paired with Siddharth from IIT BHU; I taught him product management and he drilled dynamic programming with me. Cracked my Goldman Sachs offer!"
+          </p>
+<!-- Swap Pair Pill -->
+<div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-300 font-label-sm text-label-sm mb-6 flex items-center justify-between">
+<span class="text-cyan-400 font-semibold">Taught: Product Mgmt</span>
+<span class="text-zinc-500">⇄</span>
+<span class="text-purple-400 font-semibold">Learned: C++ &amp; DSA</span>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2">
+<img class="w-11 h-11 rounded-full object-cover ring-1 ring-white/20 shadow-sm" data-alt="Portrait of Sneha Kapoor, female Indian student from Delhi University smiling in a bright campus coffee shop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDixVFrqnHoKu0mRXIo52c6lmE4H-SYXNZPZDX5MhCmSeZhHSBzGKMfkS7Vfdh76W5XtyaikHNEuSm4tdg0C-26uKK52B8z4gfQZrwPpLqrAoHAopFoESV7r7ng0OZeHA-Dvf5SAGzXm0oYGcoa0cZ_U7coOzDfcYImNsPqnBOthSTocQPKgtUcNTcCCp8yQuAtSX0BqMJRPkhZ87g9dnkdKgG869mr_hUKHdZpwf0"/>
+<div>
+<h3 class="font-label-lg text-label-lg text-white font-semibold">Sneha Kapoor</h3>
+<p class="font-body-sm text-body-sm text-zinc-400">SRCC, Delhi University • Eco '24</p>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="apple-glass-card rounded-3xl p-6 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<!-- Star Rating -->
+<div class="flex items-center gap-1 text-amber-400 mb-4">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-zinc-200 mb-6 italic leading-relaxed">
+            "I've always wanted to learn acoustic guitar, but music academies were way out of my hostel budget. Swapped 8 hours of Figma wireframing with Rahul from Xavier's. Now I can play fingerstyle and he launched his app design portfolio!"
+          </p>
+<!-- Swap Pair Pill -->
+<div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-300 font-label-sm text-label-sm mb-6 flex items-center justify-between">
+<span class="text-cyan-400 font-semibold">Taught: Figma Design</span>
+<span class="text-zinc-500">⇄</span>
+<span class="text-emerald-400 font-semibold">Learned: Acoustic Guitar</span>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2">
+<img class="w-11 h-11 rounded-full object-cover ring-1 ring-white/20 shadow-sm" data-alt="Portrait of Vikramaditya, a male Indian engineering student from BITS Goa smiling with ocean campus horizon behind him" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDamIXOEU956TmjtbXG_gtvZ5h1_X_8mnBy4EcY-mFahBfkkyXByicKiNtnNEdADkc2Sppxpn1H3lLMKEfLA3Vpw-1W1bTTCavHY7ggqr0aFWjn9bEYwqr0yho86NdYwnHqkL489NUljXDJZ6YLGzK4Iuu79pS9k-1BQa3z1Cd8DjLABKI7zdZf5vd1_YuGA0HUuGnOnXrF1-9L1hh_Y-eNnr_JPPil-MY8jyKFyzM"/>
+<div>
+<h3 class="font-label-lg text-label-lg text-white font-semibold">Vikramaditya Nair</h3>
+<p class="font-body-sm text-body-sm text-zinc-400">BITS Goa • Mech '25</p>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="apple-glass-card rounded-3xl p-6 bg-zinc-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl flex flex-col justify-between">
+<div>
+<!-- Star Rating -->
+<div class="flex items-center gap-1 text-amber-400 mb-4">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-md text-body-md text-zinc-200 mb-6 italic leading-relaxed">
+            "Swapify's institutional email verification gave me complete peace of mind as a female student. You know exactly which college they attend and their peer review score. It's the most wholesome, respectful community on the Indian web."
+          </p>
+<!-- Swap Pair Pill -->
+<div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-zinc-300 font-label-sm text-label-sm mb-6 flex items-center justify-between">
+<span class="text-purple-400 font-semibold">Taught: German A1</span>
+<span class="text-zinc-500">⇄</span>
+<span class="text-cyan-400 font-semibold">Learned: Video Editing</span>
+</div>
+</div>
+<div class="flex items-center gap-3 pt-2">
+<img class="w-11 h-11 rounded-full object-cover ring-1 ring-white/20 shadow-sm" data-alt="Portrait of Natasha Paul, female Indian college student from St Xavier Mumbai smiling against stone campus arches" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4pK93feszOgTJi1641nXmj6S4gCDIQXDCE1y86-2SbRGWCmJ1xAPReuyGbzYdLcFXVdVTJf_7S0iWpXdi_mA5aLPER7WzqO4QCkF3I5eukHytAAc84xqmi5TYy1iTsS11l4bpqkmN7RfF8JUtrbAg_IRFqNhaCEMYBiMtl7WQqTy-rZIP_uwIrJspUfa1Ovek-i2Opm0vuJXsQRz2WE4jkis78PTXpbLUiF4XZ8A"/>
+<div>
+<h3 class="font-label-lg text-label-lg text-white font-semibold">Natasha Paul</h3>
+<p class="font-body-sm text-body-sm text-zinc-400">St. Xavier's Mumbai • Arts '24</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 6: HIGH-IMPACT FINAL CTA BANNER -->
+<section class="w-full max-w-7xl mx-auto px-gutter-mobile md:px-gutter py-12 mb-12">
+<div class="apple-glass-card relative overflow-hidden rounded-3xl p-8 md:p-14 bg-zinc-950/70 backdrop-blur-2xl border border-white/15 shadow-[0_20px_60px_rgba(0,0,0,0.8)] flex flex-col items-center text-center">
+<!-- Background Ambient Blobs in Banner -->
+<div class="absolute w-80 h-80 rounded-full bg-blue-600/25 blur-3xl -top-20 -left-20 pointer-events-none"></div>
+<div class="absolute w-80 h-80 rounded-full bg-purple-600/25 blur-3xl -bottom-20 -right-20 pointer-events-none"></div>
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-label-sm text-label-sm mb-6 z-10 shadow-[0_0_12px_rgba(48,209,88,0.2)]">
+<span class="material-symbols-outlined text-[16px]">school</span>
+<span>FALL 2025 CAMPUS BATCH OPEN</span>
+</div>
+<h2 class="font-display-hero text-display-hero text-white max-w-2xl tracking-tight leading-tight mb-4 z-10 font-bold">
+        Ready to turn your skills into free knowledge?
+      </h2>
+<p class="font-body-lg text-body-lg text-zinc-300 max-w-xl mb-8 z-10">
+        Sign up with your college email. We will instantly pair you with 3 peers ready to swap skills this week.
+      </p>
+<!-- Instant Campus Signup Form -->
+<form class="w-full max-w-md flex flex-col sm:flex-row gap-3 z-10" id="campusBetaForm" onsubmit="event.preventDefault(); alert('Welcome to Swapify! Check your campus email for your instant verification link.');">
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+<span class="material-symbols-outlined text-[20px]">mail</span>
+</span>
+<input class="w-full h-12 pl-11 pr-4 rounded-xl bg-white/[0.06] text-white font-body-md text-body-md placeholder:text-zinc-500 border border-white/15 shadow-inner focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="your_name@campus.ac.in" required="" type="email"/>
+</div>
+<button class="apple-btn-tactile h-12 px-6 rounded-xl bg-primary text-white font-label-lg text-label-lg shrink-0 flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(10,132,255,0.4)] border border-blue-400/30 hover:bg-primary-container transition-all" type="submit">
+<span>Join Campus Beta</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</form>
+<p class="font-label-sm text-label-sm text-zinc-400 mt-4 z-10 flex items-center gap-2">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check</span>
+        Zero subscription charges • Zero course fees • 100% peer barter
+      </p>
+</div>
+</section>
+<!-- Inline Script for Micro-Interactions -->
+<script>
+    // Accept Swap interactive button response
+    const acceptBtn = document.getElementById('acceptSwapBtn');
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', function() {
+        this.innerHTML = '<span class="material-symbols-outlined text-[20px]">done_all</span><span>Match Confirmed! Chat Created</span>';
+        this.classList.remove('bg-primary');
+        this.classList.add('bg-tertiary', 'shadow-[0_0_20px_rgba(48,209,88,0.5)]');
+      });
+    }
+
+    // Segmented tab switching
+    const tabs = document.querySelectorAll('#categoryTabs .cat-pill');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', function() {
+        tabs.forEach(t => {
+          t.classList.remove('bg-primary', 'text-white', 'shadow-[0_0_15px_rgba(10,132,255,0.4)]', 'border', 'border-blue-400/30', 'font-semibold');
+          t.classList.add('text-zinc-400');
+        });
+        this.classList.remove('text-zinc-400');
+        this.classList.add('bg-primary', 'text-white', 'shadow-[0_0_15px_rgba(10,132,255,0.4)]', 'border', 'border-blue-400/30', 'font-semibold');
+      });
+    });
+
+    // Skill Chip selection reaction
+    const chips = document.querySelectorAll('#skillPillCloud .skill-chip');
+    chips.forEach(chip => {
+      chip.addEventListener('click', function() {
+        chips.forEach(c => c.classList.remove('ring-2', 'ring-cyan-400', 'shadow-[0_0_15px_rgba(100,210,255,0.4)]'));
+        this.classList.add('ring-2', 'ring-cyan-400', 'shadow-[0_0_15px_rgba(100,210,255,0.4)]');
+      });
+    });
+  </script>
+</div></main><footer class="w-full mt-space-xl bg-zinc-950/80 backdrop-blur-2xl shadow-[0_-8px_32px_rgba(0,0,0,0.8)] border-t border-white/10"><div class="max-w-7xl mx-auto px-6 py-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md"><div class="flex flex-wrap items-center justify-center md:justify-start gap-3"><div class="skill-chip flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-label-sm text-label-sm cursor-default"><span class="material-symbols-outlined text-[14px]">verified</span>Zero Money Policy</div><div class="skill-chip flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-cyan-300 font-label-sm text-label-sm cursor-default"><span class="material-symbols-outlined text-[14px]">school</span>Verified College IDs</div><div class="skill-chip flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 font-label-sm text-label-sm cursor-default"><span class="material-symbols-outlined text-[14px]">shield</span>Report &amp; Safety</div></div><div class="flex items-center gap-6 font-body-sm text-body-sm text-zinc-400"><a class="hover:text-white transition-colors flex items-center gap-1" data-path="help-desk" href="#"><span class="material-symbols-outlined text-[16px]">support_agent</span>Student Help Desk</a><a class="hover:text-white transition-colors" data-path="guidelines" href="#">Peer Guidelines</a><span class="text-zinc-600">•</span><span class="text-zinc-400">© Swapify India</span></div></div></footer>
+<button aria-label="Scroll to top" class="fixed bottom-8 right-8 z-50 w-12 h-12 rounded-full bg-zinc-900/80 hover:bg-zinc-800/90 backdrop-blur-2xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.8)] hover:shadow-[0_0_25px_rgba(10,132,255,0.4)] text-white flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 group cursor-pointer" onclick="window.scrollTo({ top: 0, behavior: 'smooth' });" title="Scroll to top" type="button"><span class="material-symbols-outlined text-[24px] text-cyan-400 transition-transform duration-300 group-hover:-translate-y-0.5">keyboard_arrow_up</span></button></body></html>

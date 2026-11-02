@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .admin-stat-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    .stat-number-mono {
+      font-family: var(--font-mono);
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 0.4rem;
+    }
+    .admin-action-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 1.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      animation: riseIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .admin-action-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="page-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3.5rem;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10, 132, 255, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          Admin Command Center
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Platform Overview</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Real-time metrics, safety oversight, student accounts, and curriculum moderation.</p>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="/admin/users" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span>Students</span>
+        </a>
+        <a href="/admin/reports" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <span>Reports</span>
+        </a>
+        <a href="/admin/skills" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Skills</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alert-box" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Loading State -->
+    <div id="loading" class="text-center" style="padding:4rem 1rem;">
+      <div class="spinner" style="width:36px;height:36px;border-top-color:var(--primary);margin:0 auto;"></div>
+      <p class="text-secondary mt-2" style="font-size:0.92rem;">Loading platform metrics...</p>
+    </div>
+
+    <div id="dashboard-content" style="display:none;" class="animate-fade-in">
+      <!-- Stats Grid -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:1.15rem;margin-bottom:2.25rem;">
+        <!-- Total Users -->
+        <div class="admin-stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Total Students</span>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(10, 132, 255, 0.1);display:flex;align-items:center;justify-content:center;color:var(--primary);">
+              <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+          </div>
+          <div id="stat-total-users" class="stat-number-mono" style="color:var(--primary);">0</div>
+          <div class="text-xs text-muted" style="margin-top:0.35rem;">Registered student accounts</div>
+        </div>
+
+        <!-- New Users This Week -->
+        <div class="admin-stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">New This Week</span>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(25, 181, 165, 0.12);display:flex;align-items:center;justify-content:center;color:#0E9F90;">
+              <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </div>
+          </div>
+          <div id="stat-new-users" class="stat-number-mono" style="color:#0E9F90;">0</div>
+          <div class="text-xs text-muted" style="margin-top:0.35rem;">Joined in the last 7 days</div>
+        </div>
+
+        <!-- Total Swap Requests -->
+        <div class="admin-stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Swap Requests</span>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(94, 92, 230, 0.12);display:flex;align-items:center;justify-content:center;color:var(--secondary);">
+              <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            </div>
+          </div>
+          <div id="stat-total-swaps" class="stat-number-mono" style="color:var(--text-primary);">0</div>
+          <div class="text-xs text-muted" style="margin-top:0.35rem;">Proposals sent on platform</div>
+        </div>
+
+        <!-- Completed Sessions -->
+        <div class="admin-stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Completed Swaps</span>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(52, 199, 89, 0.12);display:flex;align-items:center;justify-content:center;color:#34C759;">
+              <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+          </div>
+          <div id="stat-completed-sessions" class="stat-number-mono" style="color:#34C759;">0</div>
+          <div class="text-xs text-muted" style="margin-top:0.35rem;">Verified peer study sessions</div>
+        </div>
+
+        <!-- Open Reports -->
+        <div class="admin-stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Open Reports</span>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(255, 59, 48, 0.1);display:flex;align-items:center;justify-content:center;color:#FF3B30;">
+              <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+          </div>
+          <div id="stat-open-reports" class="stat-number-mono" style="color:#FF3B30;">0</div>
+          <div class="text-xs text-muted" style="margin-top:0.35rem;">Awaiting moderator review</div>
+        </div>
+
+        <!-- Pending Skills -->
+        <div class="admin-stat-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Skill Requests</span>
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(255, 149, 0, 0.12);display:flex;align-items:center;justify-content:center;color:#FF9500;">
+              <svg style="width:18px;height:18px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+          </div>
+          <div id="stat-pending-skills" class="stat-number-mono" style="color:#FF9500;">0</div>
+          <div class="text-xs text-muted" style="margin-top:0.35rem;">Suggested by students</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Cards Section -->
+      <h2 style="font-size:1.35rem;font-weight:800;margin:0 0 1.25rem 0;color:var(--text-primary);letter-spacing:-0.02em;">Management Modules</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:1.25rem;">
+        <!-- User Directory Card -->
+        <div class="admin-action-card">
+          <div>
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:rgba(10, 132, 255, 0.1);display:flex;align-items:center;justify-content:center;color:var(--primary);margin-bottom:1.15rem;">
+              <svg style="width:24px;height:24px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <h3 style="font-size:1.2rem;font-weight:700;color:var(--text-primary);margin:0 0 0.45rem 0;">Student Directory</h3>
+            <p class="text-secondary text-small" style="line-height:1.6;margin:0;">Search student accounts, view taught and learned skills, suspend bad actors, or manage account lifecycles.</p>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <a href="/admin/users" class="btn btn-primary" style="width:100%;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+              <span>Manage Students</span>
+              <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Moderation Reports Card -->
+        <div class="admin-action-card">
+          <div>
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:rgba(255, 59, 48, 0.1);display:flex;align-items:center;justify-content:center;color:#FF3B30;margin-bottom:1.15rem;">
+              <svg style="width:24px;height:24px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <h3 style="font-size:1.2rem;font-weight:700;color:var(--text-primary);margin:0 0 0.45rem 0;">Safety &amp; Reports Queue</h3>
+            <p class="text-secondary text-small" style="line-height:1.6;margin:0;">Investigate peer harassment, spam, and conduct reports. Issue official warnings, suspend students, or dismiss reports.</p>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <a href="/admin/reports" class="btn btn-danger" style="width:100%;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+              <span>Review Reports</span>
+              <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Skill & Category Management Card -->
+        <div class="admin-action-card">
+          <div>
+            <div style="width:48px;height:48px;border-radius:var(--radius-md);background:rgba(255, 149, 0, 0.12);display:flex;align-items:center;justify-content:center;color:#FF9500;margin-bottom:1.15rem;">
+              <svg style="width:24px;height:24px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h3 style="font-size:1.2rem;font-weight:700;color:var(--text-primary);margin:0 0 0.45rem 0;">Skills &amp; Categories</h3>
+            <p class="text-secondary text-small" style="line-height:1.6;margin:0;">Approve or reject student-suggested skills, edit existing skills, and add new academic or creative categories.</p>
+          </div>
+          <div style="margin-top:1.5rem;">
+            <a href="/admin/skills" class="btn btn-secondary" style="width:100%;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;font-weight:600;">
+              <span>Curate Skills</span>
+              <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { isAuthenticated, user } = await checkAuth();
+      if (!isAuthenticated || !user || user.role !== 'admin') {
+        window.location.href = '/403';
+        return;
+      }
+
+      await loadStats();
+    });
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats');
+        const data = await res.json();
+
+        document.getElementById('loading').style.display = 'none';
+
+        if (!res.ok || !data.success) {
+          showAlert(data.message || 'Failed to load administrator statistics.', 'error');
+          return;
+        }
+
+        document.getElementById('dashboard-content').style.display = 'block';
+
+        const s = data.stats;
+        document.getElementById('stat-total-users').textContent = s.totalUsers;
+        document.getElementById('stat-new-users').textContent = s.newUsersThisWeek;
+        document.getElementById('stat-total-swaps').textContent = s.totalSwapRequests;
+        document.getElementById('stat-completed-sessions').textContent = s.completedSessions;
+        document.getElementById('stat-open-reports').textContent = s.openReports;
+        document.getElementById('stat-pending-skills').textContent = s.pendingSkills;
+      } catch (err) {
+        document.getElementById('loading').style.display = 'none';
+        showAlert('Network error while loading metrics.', 'error');
+      }
+    }
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alert-box');
+      box.textContent = msg;
+      box.className = `alert alert-${type}`;
+      box.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>

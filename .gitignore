@@ -1,0 +1,32 @@
+# Compiled Java & Maven build output
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Logs
+*.log
+logs/
+
+# IDE & Editor files
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# User avatar uploads (keep folder, ignore uploaded test images)
+backend/uploads/*
+!backend/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# Sensitive config or env files (if any created locally)
+*.env
+application-local.properties

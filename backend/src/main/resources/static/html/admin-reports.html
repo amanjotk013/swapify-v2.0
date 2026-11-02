@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safety &amp; Moderation Reports - Swapify Admin</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .reports-tab-bar {
+      display: flex;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .reports-tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.65rem 1.15rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .reports-tab-btn:hover:not(.active) {
+      color: var(--text-primary);
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .reports-tab-btn.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .tab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-full);
+    }
+    .report-card-modern {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .report-card-modern:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    @media (max-width: 640px) {
+      .report-card-modern {
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+      .reports-tab-bar {
+        border-radius: var(--radius-lg);
+      }
+    }
+    .modal-glass-content {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      box-shadow: var(--shadow-xl);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="page-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3.5rem;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(255, 59, 48, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:#FF3B30;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          Safety &amp; Compliance
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Moderation Reports Queue</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Review student reports, investigate evidence, issue formal warnings, and enforce account suspensions.</p>
+      </div>
+      <div>
+        <a href="/admin" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.15rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Admin Overview</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alert-box" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Filter Tabs (Open vs Closed vs All) -->
+    <div class="reports-tab-bar" role="tablist">
+      <button class="reports-tab-btn active" data-filter="open" onclick="switchFilter('open')" role="tab" aria-selected="true">
+        <span>Open Reports</span>
+        <span id="count-open" class="tab-badge badge-danger">0</span>
+      </button>
+      <button class="reports-tab-btn" data-filter="closed" onclick="switchFilter('closed')" role="tab" aria-selected="false">
+        <span>Resolved &amp; Dismissed</span>
+        <span id="count-closed" class="tab-badge badge-primary">0</span>
+      </button>
+      <button class="reports-tab-btn" data-filter="all" onclick="switchFilter('all')" role="tab" aria-selected="false">
+        <span>All History</span>
+      </button>
+    </div>
+
+    <!-- Reports Container -->
+    <div id="reports-container" style="display:flex;flex-direction:column;gap:1.15rem;">
+      <div style="text-align:center;padding:3.5rem 1rem;">
+        <div class="spinner" style="border-top-color:var(--primary);width:34px;height:34px;border-width:3px;margin:0 auto;"></div>
+        <p class="text-secondary mt-2" style="font-size:0.92rem;">Loading reports queue...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Review Report Action Modal -->
+  <div id="action-modal" class="modal-overlay hidden">
+    <div class="modal-content modal-glass-content" style="max-width:620px;max-height:90vh;overflow-y:auto;width:90%;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 id="modal-report-title" style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin:0;display:flex;align-items:center;gap:0.4rem;">
+          <svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>Investigate Report</span>
+        </h2>
+        <button onclick="closeActionModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--text-secondary);">&times;</button>
+      </div>
+
+      <div id="modal-alert" class="alert hidden" style="margin-bottom:1rem;"></div>
+
+      <div id="modal-report-content">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <!-- Action Form -->
+      <form id="action-form" style="margin-top:1.25rem;border-top:1px solid rgba(0, 0, 0, 0.08);padding-top:1.15rem;">
+        <input type="hidden" id="modal-report-id" value="">
+
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <label class="form-label" for="admin-note" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Administrator Case Note *</label>
+          <textarea
+            id="admin-note"
+            class="form-control"
+            rows="3"
+            maxlength="500"
+            placeholder="Explain reason for action, guidelines cited, or context..."
+            required
+            style="border-radius:var(--radius-md);resize:vertical;"
+          ></textarea>
+        </div>
+
+        <div style="display:flex;gap:0.6rem;justify-content:flex-end;flex-wrap:wrap;margin-top:1.25rem;">
+          <button type="button" onclick="closeActionModal()" class="btn btn-secondary">Cancel</button>
+          <button type="button" onclick="submitReportAction('dismiss')" class="btn btn-secondary">
+            Dismiss Report
+          </button>
+          <button type="button" onclick="submitReportAction('warn')" class="btn btn-secondary" style="color:#FF9500;font-weight:600;display:inline-flex;align-items:center;gap:0.35rem;">
+            <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>Issue Warning</span>
+          </button>
+          <button type="button" onclick="submitReportAction('suspend')" class="btn btn-danger" style="display:inline-flex;align-items:center;gap:0.35rem;font-weight:600;">
+            <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+            <span>Suspend Student</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    let currentFilter = 'open';
+    let cachedReports = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { isAuthenticated, user } = await checkAuth();
+      if (!isAuthenticated || !user || user.role !== 'admin') {
+        window.location.href = '/403';
+        return;
+      }
+
+      await loadReports();
+    });
+
+    function switchFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.reports-tab-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-filter') === filter;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      loadReports();
+    }
+
+    async function loadReports() {
+      const container = document.getElementById('reports-container');
+      try {
+        const res = await fetch(`/api/admin/reports?filter=${currentFilter}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          showAlert(data.message || 'Failed to load reports queue.', 'error');
+          return;
+        }
+
+        cachedReports = data.reports;
+
+        // Update counts
+        const openCount = cachedReports.filter(r => ['pending', 'reviewed'].includes(r.status)).length;
+        const closedCount = cachedReports.filter(r => ['resolved', 'dismissed'].includes(r.status)).length;
+        document.getElementById('count-open').textContent = currentFilter === 'open' ? cachedReports.length : openCount;
+        document.getElementById('count-closed').textContent = currentFilter === 'closed' ? cachedReports.length : closedCount;
+
+        if (cachedReports.length === 0) {
+          container.innerHTML = `
+            <div class="card-glass text-center" style="padding:3.5rem 1.5rem;border-radius:var(--radius-xl);">
+              <div style="width:56px;height:56px;border-radius:50%;background:rgba(52, 199, 89, 0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem auto;color:#34C759;">
+                <svg style="width:28px;height:28px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <h3 style="font-size:1.15rem;font-weight:700;color:var(--text-primary);margin-bottom:0.35rem;">No ${currentFilter === 'open' ? 'Open' : ''} Reports Found</h3>
+              <p class="text-secondary text-small" style="margin:0;">Swapify platform safety queue is clean.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = cachedReports.map((r) => {
+          const isPending = r.status === 'pending' || r.status === 'reviewed';
+          const rDate = new Date(r.createdAt).toLocaleDateString('en-IN', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          const reasonLabels = {
+            'fake_profile': 'Fake Profile / Impersonation',
+            'abusive': 'Abusive / Harassing Conduct',
+            'spam': 'Spam / Commercial Ads',
+            'unsafe_behaviour': 'Unsafe Meeting Behavior',
+            'other': 'Other Violation'
+          };
+
+          return `
+            <div class="report-card-modern" style="border-left:4px solid ${isPending ? '#FF3B30' : 'rgba(0, 0, 0, 0.12)'};">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.85rem;flex-wrap:wrap;gap:0.5rem;">
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <strong style="font-size:1.05rem;color:var(--text-primary);font-family:var(--font-mono);">Case #${r.id}</strong>
+                  <span class="badge ${isPending ? 'badge-danger' : 'badge-primary'}">${r.status.toUpperCase()}</span>
+                  <span class="badge badge-warning">${reasonLabels[r.reason] || r.reason}</span>
+                </div>
+                <div class="text-xs text-muted" style="font-family:var(--font-mono);">${rDate}</div>
+              </div>
+
+              <!-- Two Profiles Grid -->
+              <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:0.85rem;background:rgba(255, 255, 255, 0.55);border:1px solid rgba(0, 0, 0, 0.06);padding:0.9rem 1.15rem;border-radius:var(--radius-lg);margin-bottom:0.85rem;">
+                <!-- Reporter -->
+                <div>
+                  <div class="text-xs text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Reporter</div>
+                  <div style="display:flex;align-items:center;gap:0.6rem;margin-top:5px;">
+                    <img src="${r.reporter.photoUrl}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #FFFFFF;box-shadow:var(--shadow-xs);">
+                    <div>
+                      <strong style="font-size:0.92rem;color:var(--text-primary);">${r.reporter.name}</strong>
+                      <div class="text-xs text-muted">${r.reporter.college}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Reported Student -->
+                <div>
+                  <div class="text-xs text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Reported Student</div>
+                  <div style="display:flex;align-items:center;gap:0.6rem;margin-top:5px;">
+                    <img src="${r.reportedUser.photoUrl}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,59,48,0.4);box-shadow:var(--shadow-xs);">
+                    <div>
+                      <strong style="font-size:0.92rem;color:var(--text-primary);">${r.reportedUser.name}</strong>
+                      <div class="text-xs text-muted">
+                        ${r.reportedUser.college} &bull; Status: <strong style="color:${r.reportedUser.status === 'suspended' ? '#FF3B30' : '#34C759'};">${r.reportedUser.status}</strong>
+                        ${r.reportedUser.totalReportsOnUser > 1 ? ` &bull; <span>${r.reportedUser.totalReportsOnUser} reports total</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Details snippet -->
+              <div style="margin-bottom:0.85rem;">
+                <div class="text-xs text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Incident Details:</div>
+                <p style="font-size:0.92rem;color:var(--text-primary);margin-top:3px;line-height:1.5;">
+                  ${r.details || '<span class="text-muted" style="font-style:italic;">No additional details submitted.</span>'}
+                </p>
+              </div>
+
+              ${r.adminNote ? `
+                <div style="background:rgba(10, 132, 255, 0.06);border-left:3px solid var(--primary);padding:0.6rem 0.9rem;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:0.85rem;">
+                  <strong style="font-size:0.82rem;color:var(--primary);">Admin Case Note:</strong>
+                  <p style="font-size:0.88rem;color:var(--text-primary);margin:2px 0 0 0;">${r.adminNote}</p>
+                </div>
+              ` : ''}
+
+              <!-- Actions -->
+              <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                <button onclick="openActionModal(${r.id})" class="btn btn-primary" style="min-height:36px;padding:0.35rem 1rem;font-size:0.85rem;display:inline-flex;align-items:center;gap:0.4rem;font-weight:600;">
+                  <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+                  <span>Investigate &amp; Moderate</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = '<div class="alert alert-error">Network error.</div>';
+      }
+    }
+
+    // Opens action modal for a report
+    async function openActionModal(reportId) {
+      const modal = document.getElementById('action-modal');
+      const content = document.getElementById('modal-report-content');
+      document.getElementById('modal-report-id').value = reportId;
+      document.getElementById('admin-note').value = '';
+      document.getElementById('modal-alert').classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      content.innerHTML = '<div class="spinner" style="margin:2rem auto;border-top-color:var(--primary);"></div>';
+
+      try {
+        const res = await fetch(`/api/admin/reports/${reportId}`);
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          content.innerHTML = `<div class="alert alert-error">${data.message || 'Error'}</div>`;
+          return;
+        }
+
+        const r = data.report;
+        document.getElementById('modal-report-title').innerHTML = `
+          <svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span>Investigate Report #${r.id} (${r.status.toUpperCase()})</span>
+        `;
+        if (r.adminNote) {
+          document.getElementById('admin-note').value = r.adminNote;
+        }
+
+        content.innerHTML = `
+          <div style="background:rgba(255, 255, 255, 0.6);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-lg);padding:1rem;margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem;">
+              <span class="badge badge-warning">Reason: ${r.reason}</span>
+              <span class="text-xs text-muted" style="font-family:var(--font-mono);">${new Date(r.createdAt).toLocaleString()}</span>
+            </div>
+            <div class="text-xs text-secondary font-bold" style="text-transform:uppercase;">Student Explanation:</div>
+            <p style="font-size:0.92rem;color:var(--text-primary);margin-top:2px;">"${r.details || 'None provided'}"</p>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:0.75rem;margin-bottom:1rem;">
+            <!-- Reporter Profile Box -->
+            <div style="border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-md);padding:0.85rem;background:rgba(255,255,255,0.7);">
+              <div class="text-xs text-secondary font-bold" style="text-transform:uppercase;margin-bottom:4px;">Reporter Profile</div>
+              <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">${r.reporter.name}</div>
+              <div class="text-xs text-muted">${r.reporter.email}</div>
+              <div class="text-xs text-muted">${r.reporter.college}</div>
+              <a href="/profile/${r.reporter.id}" target="_blank" class="text-xs" style="color:var(--primary);text-decoration:underline;display:inline-block;margin-top:4px;font-weight:600;">View Public Profile &rarr;</a>
+            </div>
+
+            <!-- Reported Student Profile Box -->
+            <div style="border:1px solid rgba(255,59,48,0.2);border-radius:var(--radius-md);padding:0.85rem;background:rgba(255,59,48,0.04);">
+              <div class="text-xs font-bold" style="text-transform:uppercase;margin-bottom:4px;color:#FF3B30;">Reported Student</div>
+              <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">${r.reportedUser.name}</div>
+              <div class="text-xs text-muted">${r.reportedUser.email}</div>
+              <div class="text-xs text-muted">${r.reportedUser.college}</div>
+              <div class="text-xs font-bold" style="margin-top:4px;color:${r.reportedUser.status === 'suspended' ? '#FF3B30' : '#34C759'};">
+                Account Status: ${r.reportedUser.status.toUpperCase()}
+              </div>
+              <a href="/profile/${r.reportedUser.id}" target="_blank" class="text-xs" style="color:var(--primary);text-decoration:underline;display:inline-block;margin-top:4px;font-weight:600;">View Public Profile &rarr;</a>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        content.innerHTML = '<div class="alert alert-error">Network error.</div>';
+      }
+    }
+
+    function closeActionModal() {
+      document.getElementById('action-modal').classList.add('hidden');
+    }
+
+    // Submits the moderation decision: warn, suspend, dismiss
+    async function submitReportAction(action) {
+      const reportId = document.getElementById('modal-report-id').value;
+      const note = document.getElementById('admin-note').value.trim();
+      const alertEl = document.getElementById('modal-alert');
+
+      if (!note) {
+        alertEl.textContent = 'Please enter an administrator case note explaining the decision.';
+        alertEl.className = 'alert alert-error';
+        alertEl.classList.remove('hidden');
+        return;
+      }
+
+      const actionLabels = {
+        'warn': 'issue a formal moderation warning to this student',
+        'suspend': 'SUSPEND this student account (cancelling open sessions & notifying partners)',
+        'dismiss': 'dismiss this report without penalties'
+      };
+
+      if (!confirm(`Are you sure you want to ${actionLabels[action]}?`)) return;
+
+      try {
+        const res = await fetch(`/api/admin/reports/${reportId}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, admin_note: note })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alertEl.textContent = data.message || 'Failed to process report.';
+          alertEl.className = 'alert alert-error';
+          alertEl.classList.remove('hidden');
+          return;
+        }
+
+        closeActionModal();
+        showAlert(data.message, 'success');
+        await loadReports();
+      } catch (err) {
+        alertEl.textContent = 'Network error while executing action.';
+        alertEl.className = 'alert alert-error';
+        alertEl.classList.remove('hidden');
+      }
+    }
+
+    function showAlert(msg, type = 'success') {
+      const box = document.getElementById('alert-box');
+      box.textContent = msg;
+      box.className = `alert alert-${type}`;
+      box.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

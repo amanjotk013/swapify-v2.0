@@ -1,0 +1,948 @@
+/* public/css/components.css */
+/* Swapify Design System - iOS / macOS Pastel Frosted Glass Reusable Component Library */
+
+/* ==============================================================
+   1. Apple Tactile Buttons
+   ============================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1.35rem;
+  border-radius: var(--radius-md); /* 14px */
+  font-family: var(--font-family);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-main);
+  transition: transform 0.2s var(--apple-ease), box-shadow 0.2s var(--apple-ease), background-color 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.01);
+  text-decoration: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Primary Action: Apple iOS Electric Blue */
+.btn-primary {
+  background-color: var(--primary);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(10, 132, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(10, 132, 255, 0.28), var(--glass-specular-btn);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+  box-shadow: 0 6px 20px rgba(10, 132, 255, 0.38), var(--glass-specular-btn);
+  color: #FFFFFF !important;
+}
+
+.btn-primary:active:not(:disabled) {
+  background-color: var(--primary-active);
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.3);
+}
+
+/* Secondary Button: Frosted Light Glass Surface */
+.btn-secondary {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-main) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-xs), var(--glass-specular);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #FFFFFF;
+  border-color: rgba(0, 0, 0, 0.14);
+  box-shadow: var(--shadow-sm), var(--glass-specular);
+  color: var(--primary) !important;
+}
+
+/* Accent Button: Lilac / Indigo */
+.btn-accent {
+  background-color: var(--secondary);
+  color: #FFFFFF !important;
+  border: 1px solid rgba(94, 92, 230, 0.3);
+  box-shadow: 0 4px 14px rgba(94, 92, 230, 0.28), var(--glass-specular-btn);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--secondary-hover);
+  box-shadow: 0 6px 20px rgba(94, 92, 230, 0.38);
+  color: #FFFFFF !important;
+}
+
+/* Outline Button */
+.btn-outline {
+  background-color: transparent;
+  border: 1.5px solid var(--primary);
+  color: var(--primary) !important;
+  font-weight: 600;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--primary-soft);
+  color: var(--primary-hover) !important;
+}
+
+/* Danger Button: Apple Coral Red */
+.btn-danger {
+  background-color: var(--error-bg);
+  color: var(--error) !important;
+  border: 1px solid var(--error-border);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--error);
+  color: #FFFFFF !important;
+  border-color: var(--error);
+  box-shadow: 0 4px 16px rgba(255, 59, 48, 0.32);
+}
+
+/* Pure Frosted Glass Button */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: var(--text-main) !important;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-glass:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.95);
+  color: var(--primary) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Button Sizing */
+.btn-sm {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 0.95rem;
+  font-size: 0.86rem;
+  border-radius: 10px;
+}
+
+.btn-lg {
+  height: 50px;
+  min-height: 50px;
+  padding: 0 1.85rem;
+  font-size: 1.05rem;
+  border-radius: var(--radius-md);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ==============================================================
+   2. Frosted Glass Cards & Surfaces (22px Radii)
+   ============================================================== */
+.card,
+.card-glass,
+.apple-glass-card {
+  background: var(--surface-glass-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--radius-xl); /* 22px */
+  padding: 1.75rem 1.6rem;
+  box-shadow: var(--shadow-md), var(--glass-specular);
+  transition: transform 0.3s var(--apple-ease), box-shadow 0.3s var(--apple-ease), border-color 0.3s ease, background-color 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+}
+
+.card-interactive:hover,
+.card-hover:hover,
+.apple-glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg), var(--glass-specular);
+  border-color: rgba(255, 255, 255, 0.9);
+  background-color: var(--surface-glass-card-hover);
+}
+
+/* Sunken Nested Trays (Input container or secondary groupings) */
+.card-sunken,
+.sunken-tray {
+  background: var(--surface-tray);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* ==============================================================
+   3. Forms, Inputs & Selects (14px Radii)
+   ============================================================== */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-control,
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  height: 46px;
+  padding: 0 1rem;
+  font-family: var(--font-family);
+  font-size: 0.95rem;
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-md); /* 14px */
+  transition: all var(--transition-fast);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.form-control:focus,
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3.5px rgba(10, 132, 255, 0.2);
+  background-color: #FFFFFF;
+}
+
+.form-control::placeholder,
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: var(--text-light);
+  opacity: 0.85;
+}
+
+.form-textarea {
+  height: auto;
+  min-height: 110px;
+  padding: 0.85rem 1rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230A84FF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.form-help {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.form-error {
+  font-size: 0.82rem;
+  color: var(--error);
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+}
+
+.form-control.is-invalid,
+.form-input.is-invalid {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3.5px rgba(255, 59, 48, 0.18);
+}
+
+/* ==============================================================
+   4. Avatars & Online Indicators
+   ============================================================== */
+.avatar {
+  border-radius: var(--radius-circle);
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.avatar-ring {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--primary);
+}
+
+.avatar-xs {
+  width: 30px;
+  height: 30px;
+  font-size: 0.78rem;
+}
+
+.avatar-sm {
+  width: 40px;
+  height: 40px;
+  font-size: 0.95rem;
+}
+
+.avatar-md {
+  width: 50px;
+  height: 50px;
+  font-size: 1.15rem;
+}
+
+.avatar-lg {
+  width: 70px;
+  height: 70px;
+  font-size: 1.55rem;
+}
+
+.avatar-xl {
+  width: 96px;
+  height: 96px;
+  font-size: 2.1rem;
+}
+
+/* Online indicator dot */
+.avatar-status-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background-color: var(--success);
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+}
+
+/* ==============================================================
+   5. Dedicated Category Pastels & Badges (9999px Full Pill)
+   ============================================================== */
+.badge,
+.pill-tag,
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill); /* 9999px */
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  transition: all var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+/* Category Specific Pastel Rules */
+.category-tech,
+.pill-tech {
+  background-color: var(--cat-tech-bg);
+  color: var(--cat-tech-text);
+  border-color: var(--cat-tech-border);
+}
+
+.category-design,
+.pill-design {
+  background-color: var(--cat-design-bg);
+  color: var(--cat-design-text);
+  border-color: var(--cat-design-border);
+}
+
+.category-languages,
+.pill-languages {
+  background-color: var(--cat-languages-bg);
+  color: var(--cat-languages-text);
+  border-color: var(--cat-languages-border);
+}
+
+.category-music,
+.pill-music {
+  background-color: var(--cat-music-bg);
+  color: var(--cat-music-text);
+  border-color: var(--cat-music-border);
+}
+
+.category-fitness,
+.pill-fitness {
+  background-color: var(--cat-fitness-bg);
+  color: var(--cat-fitness-text);
+  border-color: var(--cat-fitness-border);
+}
+
+.category-academics,
+.pill-academics {
+  background-color: var(--cat-academics-bg);
+  color: var(--cat-academics-text);
+  border-color: var(--cat-academics-border);
+}
+
+.category-cooking,
+.pill-cooking {
+  background-color: var(--cat-cooking-bg);
+  color: var(--cat-cooking-text);
+  border-color: var(--cat-cooking-border);
+}
+
+.category-other,
+.pill-other {
+  background-color: var(--cat-other-bg);
+  color: var(--cat-other-text);
+  border-color: var(--cat-other-border);
+}
+
+/* Generic Fallback Badges */
+.badge-primary {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  border-color: rgba(10, 132, 255, 0.2);
+}
+
+.badge-secondary {
+  background-color: var(--secondary-soft);
+  color: var(--secondary);
+  border-color: rgba(94, 92, 230, 0.2);
+}
+
+.badge-neutral {
+  background-color: #F1F2F6;
+  color: var(--text-muted);
+  border-color: #E2E4EC;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.status-pending {
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
+  border-color: var(--warning-border);
+}
+
+.status-accepted {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.status-completed {
+  background-color: var(--primary-soft);
+  color: #00468D;
+  border-color: rgba(10, 132, 255, 0.22);
+}
+
+.status-rejected {
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  border-color: var(--error-border);
+}
+
+.status-cancelled {
+  background-color: #F3F4F6;
+  color: #4B5563;
+  border-color: #E5E7EB;
+}
+
+/* Skill Tags (Interactive Pills) */
+.skill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.9rem;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-pill);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: all var(--transition-fast);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  text-decoration: none;
+}
+
+.skill-tag:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+}
+
+.skill-tag .skill-level-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skill-level-dot.beginner { background-color: #34C759; }
+.skill-level-dot.intermediate { background-color: #0A84FF; }
+.skill-level-dot.expert { background-color: #5E5CE6; }
+
+.skill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ==============================================================
+   6. Star Ratings & Progress Bars
+   ============================================================== */
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: #FF9500;
+}
+
+.star-rating svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.star-rating-score {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-left: 0.35rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--primary);
+  border-radius: var(--radius-pill);
+  transition: width 0.6s var(--apple-ease);
+}
+
+/* ==============================================================
+   7. Loading Skeletons
+   ============================================================== */
+.skeleton {
+  background: linear-gradient(90deg, rgba(230, 235, 245, 0.7) 25%, rgba(245, 248, 255, 0.9) 50%, rgba(230, 235, 245, 0.7) 75%);
+  background-size: 200% 100%;
+  animation: skeletonPulse 1.6s infinite ease-in-out;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+@keyframes skeletonPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-text {
+  height: 14px;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.skeleton-title {
+  height: 24px;
+  width: 60%;
+  margin-bottom: 0.85rem;
+}
+
+.skeleton-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-circle);
+}
+
+.skeleton-btn {
+  height: 44px;
+  width: 130px;
+  border-radius: var(--radius-md);
+}
+
+/* ==============================================================
+   8. Empty States
+   ============================================================== */
+.empty-state {
+  background: var(--surface-glass-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1.5px dashed rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-xl);
+  padding: 3rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-circle);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.35rem;
+}
+
+.empty-state-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.empty-state-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+}
+
+.empty-state-message {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 440px;
+  line-height: 1.55;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+/* ==============================================================
+   9. Notification Bell & Badge
+   ============================================================== */
+.nav-bell-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-circle);
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-xs);
+  text-decoration: none;
+}
+
+.nav-bell-link:hover {
+  background-color: #FFFFFF;
+  color: var(--primary);
+  border-color: rgba(10, 132, 255, 0.3);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.unread-bell-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background-color: var(--highlight);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(255, 149, 0, 0.4);
+}
+
+/* ==============================================================
+   10. Modals & Dialogs (24px Radii)
+   ============================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 25, 38, 0.35);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 1000;
+  animation: modalFadeIn 0.2s var(--apple-ease);
+}
+
+.modal-content {
+  background: var(--surface-glass-modal);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-radius: var(--radius-modal); /* 24px */
+  padding: 2rem 1.85rem;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: var(--shadow-modal), var(--glass-specular);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  animation: modalSlideUp 0.25s var(--apple-ease);
+  text-align: left;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.modal-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.modal-close-btn:hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: var(--text-main);
+}
+
+/* ==============================================================
+   11. KPI Stat Cards for Dashboard (22px Radii)
+   ============================================================== */
+.stat-card {
+  background: var(--surface-glass-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md), var(--glass-specular);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  transition: all 0.3s var(--apple-ease);
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg), var(--glass-specular);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.stat-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+
+.stat-icon-wrap svg {
+  width: 26px;
+  height: 26px;
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* ==============================================================
+   12. Segmented Pill Tabs
+   ============================================================== */
+.tab-group,
+.segmented-control {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  gap: 4px;
+}
+
+.tab-btn,
+.segmented-item {
+  border: none;
+  background: transparent;
+  padding: 0.45rem 1.15rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tab-btn:hover,
+.segmented-item:hover {
+  color: var(--text-main);
+}
+
+.tab-btn.active,
+.segmented-item.active {
+  background-color: #FFFFFF;
+  color: var(--text-main);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ==============================================================
+   13. Video Call Checklist & Callouts
+   ============================================================== */
+.checklist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  text-align: left;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background-color: rgba(10, 132, 255, 0.05);
+  border: 1px solid rgba(10, 132, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.95rem;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  text-align: left;
+}
+
+.checklist-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}

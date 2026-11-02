@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swapify - Peer-to-Peer Campus Skill Exchange</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Landing-specific layouts conforming to Apple Frosted Glass specs */
+    .hero-section {
+      position: relative;
+      padding: 3rem 1.5rem 3.5rem 1.5rem;
+      border-radius: var(--radius-xl);
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      overflow: hidden;
+      margin-bottom: 3.5rem;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 3.5rem;
+      }
+    }
+    .hero-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.95rem;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 1.25rem;
+    }
+    .hero-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-main);
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+    @media (min-width: 768px) {
+      .hero-title {
+        font-size: 3.3rem;
+      }
+    }
+    .hero-title-accent {
+      color: var(--primary);
+    }
+    .hero-description {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 520px;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+      justify-content: flex-start;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    @media (min-width: 540px) {
+      .stats-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat-mini-val {
+      font-family: var(--font-mono);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+    .stat-mini-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Hero Interactive Preview Card */
+    .hero-preview-box {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+      position: relative;
+      text-align: left;
+    }
+    .floating-badge {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 24px rgba(37, 37, 68, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 10;
+    }
+    .badge-float-1 {
+      top: -16px;
+      right: 20px;
+      color: #0369A1;
+    }
+    .badge-float-2 {
+      bottom: -16px;
+      left: 20px;
+      color: var(--primary);
+    }
+
+    /* Section Styles */
+    .section-header {
+      text-align: left;
+      max-width: 680px;
+      margin-bottom: 2.25rem;
+    }
+    .section-tag {
+      display: inline-block;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+    .section-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+      letter-spacing: -0.025em;
+      text-align: left;
+    }
+
+    /* 3-Step Process Cards */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    @media (min-width: 768px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .step-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 2rem 1.6rem;
+      position: relative;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      transition: all 0.3s var(--apple-ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+    }
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+      border-color: rgba(255, 255, 255, 0.95);
+    }
+    .step-number-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Category Cards Grid */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 4rem;
+    }
+    .category-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.35rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow-xs), var(--glass-specular);
+      transition: all 0.25s var(--apple-ease);
+      text-decoration: none;
+      text-align: left;
+    }
+    .category-card:hover {
+      border-color: rgba(10, 132, 255, 0.3);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      text-decoration: none;
+    }
+    .cat-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Testimonials */
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+    @media (min-width: 768px) {
+      .testimonial-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .testimonial-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: all 0.25s var(--apple-ease);
+      text-align: left;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+    }
+
+    /* CTA Banner */
+    .cta-banner {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(10, 132, 255, 0.25);
+      border-radius: var(--radius-xl);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-xl), var(--glass-specular);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 4rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 3rem 0 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Pastel Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container">
+    <!-- 1. Hero Section -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <!-- Hero Text Left -->
+        <div>
+          <div class="hero-tagline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Zero Fees • 100% Peer Skill Exchange
+          </div>
+
+          <h1 class="hero-title">
+            Your Skills Have Value.<br>
+            <span class="hero-title-accent">Exchange Them.</span>
+          </h1>
+
+          <p class="hero-description">
+            Discover fellow campus students who can teach what you want to learn, while sharing the knowledge you already have. Learn together, grow together.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="/signup" class="btn btn-primary btn-lg">
+              Start Exchanging
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="/browse" class="btn btn-secondary btn-lg">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Explore Skills
+            </a>
+          </div>
+
+          <!-- Metrics Strip -->
+          <div class="stats-strip">
+            <div>
+              <div class="stat-mini-val" id="stat-counter-skills">100+</div>
+              <div class="stat-mini-label">Active Skills</div>
+            </div>
+            <div>
+              <div class="stat-mini-val" id="stat-counter-swaps">1,200+</div>
+              <div class="stat-mini-label">Swaps Made</div>
+            </div>
+            <div>
+              <div class="stat-mini-val" style="color: #FF9500; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;">
+                <span>4.9</span>
+                <svg style="width:16px;height:16px;fill:#FF9500;" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              </div>
+              <div class="stat-mini-label">Average Rating</div>
+            </div>
+            <div>
+              <div class="stat-mini-val" style="color: var(--primary);">Free</div>
+              <div class="stat-mini-label">Barter Only</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Graphic: Live Match Preview Card Right -->
+        <div style="position:relative;" class="float-card-cadence">
+          <!-- Floating Badge 1 -->
+          <div class="floating-badge badge-float-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+            100% Perfect Match Found
+          </div>
+
+          <!-- Sample Live Match Card -->
+          <div class="hero-preview-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+              <div style="display:flex;gap:0.85rem;align-items:center;">
+                <div class="avatar avatar-md avatar-ring">AV</div>
+                <div>
+                  <h3 style="font-size:1.15rem;font-weight:700;margin-bottom:0.15rem;color:var(--text-main);">Aman Verma</h3>
+                  <div class="text-small text-muted">DTU • Delhi</div>
+                </div>
+              </div>
+              <span class="status-badge status-accepted">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                100% Match
+              </span>
+            </div>
+
+            <!-- Sunken Inner Tray for Skills -->
+            <div class="sunken-tray mb-2">
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;letter-spacing:0.04em;">
+                Teaches:
+              </div>
+              <div class="skill-group mb-2">
+                <span class="skill-tag">
+                  <span class="skill-level-dot expert"></span>
+                  Acoustic Guitar
+                </span>
+                <span class="skill-tag">
+                  <span class="skill-level-dot intermediate"></span>
+                  Music Production
+                </span>
+              </div>
+
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem;letter-spacing:0.04em;">
+                Wants to Learn:
+              </div>
+              <div class="skill-group">
+                <span class="skill-tag">
+                  <span class="skill-level-dot beginner"></span>
+                  Python Programming
+                </span>
+              </div>
+            </div>
+
+            <!-- Matching Reason Box -->
+            <div style="background:var(--primary-soft);border:1px solid rgba(10,132,255,0.18);border-radius:var(--radius-md);padding:0.75rem 0.9rem;font-size:0.85rem;color:#00468D;margin-bottom:1.25rem;">
+              <strong>Match explanation:</strong> You teach Python, Aman teaches Guitar. You are both located in Delhi.
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div class="star-rating">
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span class="star-rating-score">5.0 (8 swaps)</span>
+              </div>
+              <a href="/signup" class="btn btn-primary btn-sm">Connect</a>
+            </div>
+          </div>
+
+          <!-- Floating Badge 2 -->
+          <div class="floating-badge badge-float-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            Built-in HD Video Calling
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. How SkillSwap Works Section -->
+    <section class="mb-5" id="how-it-works">
+      <div class="section-header">
+        <span class="section-tag">Simple &amp; Reciprocal</span>
+        <h2 class="section-title">How Swapify Works</h2>
+        <p class="text-muted">A fair, zero-cost barter system built specifically for university students.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div>
+            <div class="step-number-pill">01</div>
+            <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-main);">List Your Skills</h3>
+            <p class="text-small text-muted">
+              Add skills you can teach (like Python, Guitar, or Graphic Design) and choose what you're excited to learn.
+            </p>
+          </div>
+          <div style="margin-top:1.5rem;padding:0.75rem 1rem;background:var(--primary-soft);border-radius:var(--radius-md);font-size:0.84rem;color:#00468D;font-weight:600;display:flex;align-items:center;gap:0.4rem;">
+            <svg style="width:14px;height:14px;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span>Up to 10 teach &amp; 10 learn skills</span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div>
+            <div class="step-number-pill" style="background:var(--cat-languages-bg);color:var(--cat-languages-text);">02</div>
+            <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-main);">Get Smart Matches</h3>
+            <p class="text-small text-muted">
+              Our algorithm identifies mutual swap partners where you teach what they want, and they teach what you want.
+            </p>
+          </div>
+          <div style="margin-top:1.5rem;padding:0.75rem 1rem;background:var(--cat-languages-bg);border-radius:var(--radius-md);font-size:0.84rem;color:var(--cat-languages-text);font-weight:600;display:flex;align-items:center;gap:0.4rem;">
+            <svg style="width:14px;height:14px;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span>Campus &amp; City proximity boost</span>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div>
+            <div class="step-number-pill" style="background:var(--cat-fitness-bg);color:var(--cat-fitness-text);">03</div>
+            <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:0.5rem;color:var(--text-main);">Exchange &amp; Grow</h3>
+            <p class="text-small text-muted">
+              Accept requests to unlock 1-on-1 messaging, schedule study sessions, launch video calls, and rate each other.
+            </p>
+          </div>
+          <div style="margin-top:1.5rem;padding:0.75rem 1rem;background:var(--cat-fitness-bg);border-radius:var(--radius-md);font-size:0.84rem;color:var(--cat-fitness-text);font-weight:600;display:flex;align-items:center;gap:0.4rem;">
+            <svg style="width:14px;height:14px;flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span>1-click Jitsi video calling</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Recommended Skill Categories -->
+    <section class="mb-5">
+      <div class="section-header">
+        <span class="section-tag">Explore Topics</span>
+        <h2 class="section-title">Popular Exchange Categories</h2>
+        <p class="text-muted">Explore categories actively taught by students across campuses.</p>
+      </div>
+
+      <div class="categories-grid">
+        <a href="/browse?category=1" class="category-card">
+          <div class="cat-icon-box" style="background:var(--cat-tech-bg);color:var(--cat-tech-text);">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--text-main);">Coding &amp; Tech</div>
+            <div class="text-xs text-muted">Python, React, C++, DSA, SQL</div>
+          </div>
+        </a>
+
+        <a href="/browse?category=2" class="category-card">
+          <div class="cat-icon-box" style="background:var(--cat-design-bg);color:var(--cat-design-text);">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--text-main);">Design &amp; UI</div>
+            <div class="text-xs text-muted">Figma, UI/UX, Graphic Design, Video</div>
+          </div>
+        </a>
+
+        <a href="/browse?category=3" class="category-card">
+          <div class="cat-icon-box" style="background:var(--cat-music-bg);color:var(--cat-music-text);">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--text-main);">Music &amp; Arts</div>
+            <div class="text-xs text-muted">Acoustic Guitar, Vocals, Beats</div>
+          </div>
+        </a>
+
+        <a href="/browse?category=5" class="category-card">
+          <div class="cat-icon-box" style="background:var(--cat-languages-bg);color:var(--cat-languages-text);">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--text-main);">Languages</div>
+            <div class="text-xs text-muted">English, French, German, Japanese</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. Key SaaS Platform Features -->
+    <section class="mb-5">
+      <div class="section-header">
+        <span class="section-tag">Engineered for Students</span>
+        <h2 class="section-title">Everything You Need to Swap Safely</h2>
+        <p class="text-muted">Built with privacy protection, mutual accountability, and encrypted video meetings.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:1.5rem;">
+        <div class="card card-interactive">
+          <div style="width:44px;height:44px;border-radius:var(--radius-md);background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h3 class="card-title">Reciprocal Smart Match</h3>
+          <p class="card-subtitle">
+            Base-100 scoring prioritizes students with mutual needs, adding bonuses for common colleges and cities.
+          </p>
+        </div>
+
+        <div class="card card-interactive">
+          <div style="width:44px;height:44px;border-radius:var(--radius-md);background:var(--cat-languages-bg);color:var(--cat-languages-text);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 class="card-title">Strict Student Privacy</h3>
+          <p class="card-subtitle">
+            Public profiles never expose student email addresses. Chat unlocks only after mutual request acceptance.
+          </p>
+        </div>
+
+        <div class="card card-interactive">
+          <div style="width:44px;height:44px;border-radius:var(--radius-md);background:var(--cat-tech-bg);color:var(--cat-tech-text);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+          </div>
+          <h3 class="card-title">1-Click HD Video Calls</h3>
+          <p class="card-subtitle">
+            Zero third-party installations. Jump into a browser-based Jitsi call with session time-gating and security tokens.
+          </p>
+        </div>
+
+        <div class="card card-interactive">
+          <div style="width:44px;height:44px;border-radius:var(--radius-md);background:var(--cat-design-bg);color:var(--cat-design-text);display:flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+            <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <h3 class="card-title">Verified Reviews &amp; Dual Exit</h3>
+          <p class="card-subtitle">
+            Sessions are marked completed only when both participants confirm. Authentic ratings fuel campus reputations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Real Student Testimonials -->
+    <section class="mb-5">
+      <div class="section-header">
+        <span class="section-tag">Student Stories</span>
+        <h2 class="section-title">Loved by Campus Learners</h2>
+        <p class="text-muted">Hear how students are mastering new domains without spending a rupee.</p>
+      </div>
+
+      <div class="testimonial-grid">
+        <div class="testimonial-card">
+          <div>
+            <div class="star-rating mb-2">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span class="star-rating-score">5.0</span>
+            </div>
+            <p class="text-small" style="color:var(--text-main);line-height:1.6;">
+              "I taught Python data analysis and learned acoustic guitar from Aman. We had 3 weekend video calls, and I can now play my favorite songs. Game changer for campus life!"
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;border-top:1px solid rgba(0,0,0,0.06);padding-top:0.85rem;">
+            <div class="avatar avatar-sm">RS</div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;color:var(--text-main);">Riya Sharma</div>
+              <div class="text-xs text-muted">IIT Delhi • Computer Science</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div>
+            <div class="star-rating mb-2">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span class="star-rating-score">5.0</span>
+            </div>
+            <p class="text-small" style="color:var(--text-main);line-height:1.6;">
+              "I wanted to build my design portfolio in Figma before placement season. Pooja reviewed my designs while I helped her with conversational French. 10/10 experience!"
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;border-top:1px solid rgba(0,0,0,0.06);padding-top:0.85rem;">
+            <div class="avatar avatar-sm">RS</div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;color:var(--text-main);">Rahul Singh</div>
+              <div class="text-xs text-muted">BITS Pilani • Electronics</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div>
+            <div class="star-rating mb-2">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span class="star-rating-score">5.0</span>
+            </div>
+            <p class="text-small" style="color:var(--text-main);line-height:1.6;">
+              "The smart match algorithm recommended Vikram based in Pune who needed DSA coaching and could teach me React. No money, just pure mutual learning."
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;border-top:1px solid rgba(0,0,0,0.06);padding-top:0.85rem;">
+            <div class="avatar avatar-sm">SJ</div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;color:var(--text-main);">Sneha Joshi</div>
+              <div class="text-xs text-muted">COEP Pune • Information Tech</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Call to Action Banner -->
+    <section class="cta-banner">
+      <div style="max-width:640px;margin:0 auto;position:relative;z-index:2;">
+        <h2 style="font-size:2.4rem;font-weight:800;color:var(--text-main);margin-bottom:1rem;letter-spacing:-0.025em;">
+          Ready to trade knowledge?
+        </h2>
+        <p style="font-size:1.15rem;color:var(--text-muted);margin-bottom:2rem;line-height:1.6;">
+          Join your college community on Swapify today. Free forever, student-verified, and completely reciprocal.
+        </p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+          <a href="/signup" class="btn btn-primary btn-lg">
+            Create Free Account
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="/browse" class="btn btn-secondary btn-lg">
+            Explore Skills First
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Professional Footer -->
+    <footer class="site-footer">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;margin-bottom:2rem;">
+        <div style="display:flex;align-items:center;gap:0.6rem;">
+          <img src="/images/logo.png" alt="Swapify" class="logo-icon-img" style="width:28px;height:28px;object-fit:cover;border-radius:7px;">
+          <span style="font-weight:800;font-size:1.35rem;color:var(--text-main);">Swapify</span>
+          <span class="text-small text-muted">&bull; Peer-to-Peer Campus Skill Barter</span>
+        </div>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+          <a href="/browse" class="text-small">Explore Skills</a>
+          <a href="/matches" class="text-small">Smart Matches</a>
+          <a href="/safety" class="text-small">Safety Tips</a>
+          <a href="/login" class="text-small">Log In</a>
+          <a href="/signup" class="text-small">Sign Up</a>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;border-top:1px solid rgba(0,0,0,0.06);padding-top:1.5rem;">
+        <div class="text-xs text-muted">
+          &copy; 2026 Swapify. Built for university and college students.
+        </div>
+        <div class="text-xs text-muted">
+          Zero Payments &bull; 100% Reciprocal Skill Barter
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/ui.js"></script>
+</body>
+</html>

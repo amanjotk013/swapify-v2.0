@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .notif-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl); /* 22px */
+      padding: 1.15rem 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      cursor: pointer;
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .notif-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    .notif-card.unread {
+      background: linear-gradient(90deg, rgba(10, 132, 255, 0.08) 0%, rgba(255, 255, 255, 0.7) 20%);
+      border-left: 4px solid var(--primary);
+    }
+    .notif-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .time-stamp-mono {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .unread-pill-mono {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--primary);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 2px 6px rgba(10, 132, 255, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="page-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3rem;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10, 132, 255, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          Activity Feed
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Notifications</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Stay updated on your swap proposals, messages, scheduled sessions, and reviews.</p>
+      </div>
+      <div>
+        <button id="mark-all-read-btn" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span>Mark All as Read</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="alert-box" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Notifications List -->
+    <div id="notifications-container" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <div style="text-align:center;padding:3.5rem 1rem;">
+        <div class="spinner" style="border-top-color:var(--primary);width:32px;height:32px;border-width:3px;margin:0 auto;"></div>
+        <p class="text-secondary" style="margin-top:0.85rem;font-size:0.92rem;">Loading your notifications...</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=logo3"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { isAuthenticated } = await checkAuth();
+      if (!isAuthenticated) {
+        window.location.href = '/login?redirect=/notifications';
+        return;
+      }
+
+      await loadNotifications();
+
+      document.getElementById('mark-all-read-btn').addEventListener('click', handleMarkAllRead);
+    });
+
+    // Helper to format timestamps
+    function formatTime(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      return date.toLocaleString('en-IN', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Sanitizes notification text to strip any corrupted unicode mojibake or emojis
+    function sanitizeNotificationText(raw) {
+      if (!raw) return '';
+      return raw
+        .replace(/^[^a-zA-Z0-9"'(<[]+/gu, '')
+        .replace(/[\u{1F300}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{2600}-\u{27BF}]/gu, '')
+        .trim();
+    }
+
+    // Returns an appropriate inline SVG icon based on notification type
+    function getNotificationIcon(type) {
+      switch (type) {
+        case 'new_review':
+          return `<svg style="width:20px;height:20px;color:#FF9500;" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>`;
+        case 'new_message':
+          return `<svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>`;
+        case 'new_request':
+        case 'swap_request':
+          return `<svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>`;
+        case 'request_accepted':
+        case 'swap_accepted':
+          return `<svg style="width:20px;height:20px;color:#34C759;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        case 'request_rejected':
+        case 'swap_rejected':
+          return `<svg style="width:20px;height:20px;color:#FF3B30;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        case 'session_scheduled':
+          return `<svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`;
+        case 'session_confirmed':
+          return `<svg style="width:20px;height:20px;color:var(--secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>`;
+        case 'session_completed':
+        case 'swap_completed':
+          return `<svg style="width:20px;height:20px;color:#34C759;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`;
+        case 'call_started':
+          return `<svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+        default:
+          return `<svg style="width:20px;height:20px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>`;
+      }
+    }
+
+    // Fetches and renders all notifications
+    async function loadNotifications() {
+      const container = document.getElementById('notifications-container');
+      try {
+        const res = await fetch('/api/notifications');
+        const data = await res.json();
+
+        if (!data.success) {
+          container.innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+          return;
+        }
+
+        if (data.notifications.length === 0) {
+          container.innerHTML = `
+            <div class="card-glass text-center" style="padding:4rem 1.5rem;border-radius:var(--radius-xl);">
+              <div style="width:64px;height:64px;border-radius:50%;background:rgba(10, 132, 255, 0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:var(--primary);">
+                <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              </div>
+              <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:0.4rem;color:var(--text-primary);">No Notifications Yet</h3>
+              <p class="text-secondary" style="max-width:380px;margin:0 auto 1.5rem auto;font-size:0.92rem;">
+                When people propose skill swaps, send chat messages, or schedule study sessions, you will be notified here.
+              </p>
+              <a href="/browse" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;">
+                <span>Explore Campus Swaps</span>
+                <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = data.notifications.map((n) => {
+          const icon = getNotificationIcon(n.type);
+          const timeStr = formatTime(n.createdAt);
+
+          return `
+            <div onclick="handleNotificationClick(${n.id}, '${n.link}')" class="notif-card ${!n.isRead ? 'unread' : ''}">
+              <div class="notif-icon-circle" style="background:${!n.isRead ? 'rgba(10, 132, 255, 0.1)' : 'rgba(0, 0, 0, 0.04)'};">
+                ${icon}
+              </div>
+              <div style="flex:1;min-width:0;">
+                <p style="font-size:0.94rem;color:var(--text-primary);margin:0 0 0.35rem 0;font-weight:${!n.isRead ? '700' : '500'};line-height:1.45;">
+                  ${sanitizeNotificationText(n.text)}
+                </p>
+                <span class="time-stamp-mono">
+                  <svg style="width:12px;height:12px;color:var(--text-tertiary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  <span>${timeStr}</span>
+                </span>
+              </div>
+              ${!n.isRead ? `<span class="unread-pill-mono">New</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-error">Unable to fetch notifications.</div>`;
+      }
+    }
+
+    // Handles clicking a notification (marks it read and routes student to target link)
+    async function handleNotificationClick(id, link) {
+      try {
+        await fetch(`/api/notifications/${id}/read`, { method: 'POST' });
+      } catch (e) {
+        // Continue navigation regardless
+      }
+      window.location.href = link || '/dashboard';
+    }
+
+    // Marks all notifications as read
+    async function handleMarkAllRead() {
+      try {
+        const res = await fetch('/api/notifications/read-all', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          await loadNotifications();
+          // Update navbar badge if present
+          const bellBadge = document.querySelector('.unread-bell-badge');
+          if (bellBadge) bellBadge.remove();
+        }
+      } catch (err) {
+        alert('Network error marking notifications as read.');
+      }
+    }
+  </script>
+</body>
+</html>
