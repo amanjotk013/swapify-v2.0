@@ -1,6 +1,17 @@
 // public/js/navbar.js
 // Swapify Design System - Responsive Header & Mobile Navigation
 
+// Universal Navigation Back Handler: returns to previous page, or dashboard/home fallback
+window.goBack = function() {
+  if (window.history.length > 1 && document.referrer && document.referrer !== window.location.href) {
+    window.history.back();
+  } else if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.href = window.location.pathname === '/' ? '/' : '/dashboard';
+  }
+};
+
 document.addEventListener('DOMContentLoaded', async () => {
   const currentPath = window.location.pathname;
   let authData = { isAuthenticated: false, user: null };
@@ -145,10 +156,18 @@ function renderDesktopNavbar(isAuthenticated, user, currentPath, unreadCount = 0
   container.innerHTML = `
     <header class="desktop-navbar">
       <div class="desktop-navbar-inner">
-        <a href="${isAuthenticated ? '/dashboard' : '/'}" class="logo-text">
-          <img src="/images/logo.png" alt="Swapify Logo" class="logo-icon-img" style="width:34px;height:34px;object-fit:cover;border-radius:9px;box-shadow:0 2px 8px rgba(10,132,255,0.25);">
-          Swapify
-        </a>
+        <div style="display:flex;align-items:center;gap:0.85rem;">
+          <button type="button" onclick="goBack()" class="btn-nav-back" title="Go back to previous page" aria-label="Go back">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Back</span>
+          </button>
+          <a href="${isAuthenticated ? '/dashboard' : '/'}" class="logo-text">
+            <img src="/images/logo.png" alt="Swapify Logo" class="logo-icon-img" style="width:34px;height:34px;object-fit:cover;border-radius:9px;box-shadow:0 2px 8px rgba(10,132,255,0.25);">
+            Swapify
+          </a>
+        </div>
         <div style="display:flex;align-items:center;gap:1.5rem;">
           ${linksHtml}
         </div>
@@ -164,10 +183,17 @@ function renderMobileNavbar(isAuthenticated, user, currentPath, unreadCount = 0)
 
   const topHeaderHtml = `
     <header class="mobile-top-header">
-      <a href="${isAuthenticated ? '/dashboard' : '/'}" class="logo-text" style="font-size:1.4rem;">
-        <img src="/images/logo.png" alt="Swapify Logo" class="logo-icon-img" style="width:30px;height:30px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(10,132,255,0.25);">
-        Swapify
-      </a>
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <button type="button" onclick="goBack()" class="btn-nav-back-mobile" title="Go back to previous page" aria-label="Go back">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <a href="${isAuthenticated ? '/dashboard' : '/'}" class="logo-text" style="font-size:1.4rem;">
+          <img src="/images/logo.png" alt="Swapify Logo" class="logo-icon-img" style="width:30px;height:30px;object-fit:cover;border-radius:8px;box-shadow:0 2px 6px rgba(10,132,255,0.25);">
+          Swapify
+        </a>
+      </div>
       ${isAuthenticated && user ? `
         <div style="display:flex;align-items:center;gap:0.75rem;">
           <a href="/notifications" class="nav-bell-link" style="width:36px;height:36px;" title="Notifications">
