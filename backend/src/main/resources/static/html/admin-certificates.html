@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Completion Certificates Governance - Swapify Admin</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .admin-stat-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    .stat-number-mono {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 0.35rem;
+    }
+    .admin-section-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      animation: riseIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @media (max-width: 640px) {
+      .admin-section-card {
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+    }
+    .status-badge-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .badge-valid {
+      background: rgba(52, 199, 89, 0.12);
+      color: #248A3D;
+      border: 1px solid rgba(52, 199, 89, 0.3);
+    }
+    .badge-revoked {
+      background: rgba(255, 59, 48, 0.12);
+      color: #D32F2F;
+      border: 1px solid rgba(255, 59, 48, 0.3);
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+    }
+    .admin-table th {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .admin-table td {
+      padding: 1rem;
+      vertical-align: middle;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      color: var(--text-primary);
+    }
+    .admin-table tr:hover td {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    /* Modal backdrop & card */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-2xl);
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: var(--shadow-xl);
+      animation: riseIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="page-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3.5rem;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(79, 70, 229, 0.12);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          Platform Credentials Governance
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Completion Certificates</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Audit peer-taught completion certificates, revoke fraudulent awards, and correct verified student names with logged justifications.</p>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="/admin" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Admin Home</span>
+        </a>
+        <a href="/admin/users" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <span>Students</span>
+        </a>
+        <a href="/admin/reports" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <span>Reports</span>
+        </a>
+        <a href="/admin/credits" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <span>Credits</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="admin-alert" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- 1. Stats Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:1.15rem;margin-bottom:2.25rem;">
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Total Issued</span>
+        <div id="stat-total" class="stat-number-mono" style="color:var(--primary);">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">All certificates issued on platform</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Valid &amp; Active</span>
+        <div id="stat-valid" class="stat-number-mono" style="color:#34C759;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Authentic peer certificates</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Revoked</span>
+        <div id="stat-revoked" class="stat-number-mono" style="color:#FF3B30;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Nullified by moderation</div>
+      </div>
+
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Total Hours Taught</span>
+        <div id="stat-hours" class="stat-number-mono" style="color:#F59E0B;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Verified peer instruction hours</div>
+      </div>
+    </div>
+
+    <!-- 2. Certificate Table Section -->
+    <div class="admin-section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin:0 0 0.25rem 0;">Issued Certificates Registry</h2>
+          <p class="text-secondary" style="font-size:0.85rem;margin:0;">Search by certificate code, recipient name, teacher, or skill</p>
+        </div>
+
+        <!-- Filters & Search Toolbar -->
+        <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="filter-search" placeholder="Search code, name, skill..." style="padding:0.45rem 0.9rem;border:1px solid rgba(148, 163, 184, 0.3);border-radius:var(--radius-md);font-size:0.86rem;outline:none;background:rgba(255,255,255,0.7);min-width:220px;">
+          <select id="filter-status" style="padding:0.45rem 0.9rem;border:1px solid rgba(148, 163, 184, 0.3);border-radius:var(--radius-md);font-size:0.86rem;outline:none;background:rgba(255,255,255,0.7);">
+            <option value="all">All Statuses</option>
+            <option value="valid">Valid Only</option>
+            <option value="revoked">Revoked Only</option>
+          </select>
+          <button id="btn-filter-refresh" class="btn btn-secondary" style="padding:0.45rem 0.9rem;font-size:0.85rem;">
+            Filter
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Wrapper -->
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Code / ID</th>
+              <th>Recipient</th>
+              <th>Skill</th>
+              <th>Teacher</th>
+              <th>Sessions / Hrs</th>
+              <th>Status</th>
+              <th>Issued</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cert-table-body">
+            <!-- Dynamically populated rows -->
+            <tr>
+              <td colspan="8" style="text-align:center;padding:2.5rem 1rem;">
+                <div class="spinner" style="width:30px;height:30px;margin:0 auto 0.75rem auto;"></div>
+                <div class="text-secondary" style="font-size:0.88rem;">Loading certificates...</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;flex-wrap:wrap;gap:1rem;">
+        <div id="pagination-info" class="text-secondary text-small">Showing 0 of 0 certificates</div>
+        <div style="display:flex;gap:0.5rem;">
+          <button id="btn-page-prev" class="btn btn-secondary" style="padding:0.35rem 0.85rem;font-size:0.82rem;" disabled>Previous</button>
+          <button id="btn-page-next" class="btn btn-secondary" style="padding:0.35rem 0.85rem;font-size:0.82rem;" disabled>Next</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Revoke Modal -->
+  <div id="modal-revoke" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem;">
+        <div style="width:40px;height:40px;border-radius:50%;background:rgba(255, 59, 48, 0.12);color:#FF3B30;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg style="width:20px;height:20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:var(--text-primary);margin:0 0 0.25rem 0;">Revoke Certificate</h3>
+          <p class="text-secondary" style="font-size:0.85rem;margin:0;">Nullify this certificate across Swapify's registry and verify page.</p>
+        </div>
+      </div>
+
+      <div style="background:rgba(248, 250, 252, 0.9);border:1px solid rgba(226, 232, 240, 1);border-radius:var(--radius-lg);padding:0.85rem 1rem;margin-bottom:1.25rem;font-size:0.86rem;">
+        <div><strong>Certificate ID:</strong> <span id="revoke-modal-code" class="font-mono text-primary">--</span></div>
+        <div style="margin-top:0.25rem;"><strong>Recipient:</strong> <span id="revoke-modal-name">--</span></div>
+        <div style="margin-top:0.25rem;"><strong>Skill:</strong> <span id="revoke-modal-skill">--</span></div>
+      </div>
+
+      <div style="margin-bottom:1.25rem;">
+        <label for="revoke-reason-input" style="display:block;font-size:0.82rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.4rem;">
+          Mandatory Reason <span style="color:#FF3B30;">*</span>
+        </label>
+        <textarea id="revoke-reason-input" rows="3" placeholder="Provide reason for revocation (e.g. Session credits reversed due to fraudulent attendance, student requested cancellation)..." style="width:100%;box-sizing:border-box;padding:0.6rem 0.75rem;border:1px solid rgba(148, 163, 184, 0.35);border-radius:var(--radius-md);font-size:0.88rem;outline:none;font-family:inherit;"></textarea>
+      </div>
+
+      <div style="display:flex;gap:0.65rem;justify-content:flex-end;">
+        <button id="btn-cancel-revoke" class="btn btn-secondary" style="padding:0.45rem 1.15rem;font-size:0.88rem;">Cancel</button>
+        <button id="btn-confirm-revoke" class="btn btn-danger" style="padding:0.45rem 1.25rem;font-size:0.88rem;background:#FF3B30;color:#FFFFFF;border:none;">Revoke Certificate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Correct Name Modal -->
+  <div id="modal-correct-name" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-bottom:1rem;">
+        <div style="width:40px;height:40px;border-radius:50%;background:rgba(79, 70, 229, 0.12);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg style="width:20px;height:20px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        </div>
+        <div>
+          <h3 style="font-size:1.15rem;font-weight:800;color:var(--text-primary);margin:0 0 0.25rem 0;">Correct Recipient Name</h3>
+          <p class="text-secondary" style="font-size:0.85rem;margin:0;">Update student name on this issued certificate with audit trail.</p>
+        </div>
+      </div>
+
+      <div style="background:rgba(248, 250, 252, 0.9);border:1px solid rgba(226, 232, 240, 1);border-radius:var(--radius-lg);padding:0.85rem 1rem;margin-bottom:1.25rem;font-size:0.86rem;">
+        <div><strong>Certificate ID:</strong> <span id="correct-modal-code" class="font-mono text-primary">--</span></div>
+        <div style="margin-top:0.25rem;"><strong>Current Name:</strong> <span id="correct-modal-old-name" style="font-weight:600;">--</span></div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label for="correct-new-name-input" style="display:block;font-size:0.82rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.4rem;">
+          Correct Real Name (2–60 chars) <span style="color:#FF3B30;">*</span>
+        </label>
+        <input type="text" id="correct-new-name-input" maxlength="60" placeholder="e.g. Riya Sharma" style="width:100%;box-sizing:border-box;padding:0.6rem 0.75rem;border:1px solid rgba(148, 163, 184, 0.35);border-radius:var(--radius-md);font-size:0.92rem;outline:none;">
+      </div>
+
+      <div style="margin-bottom:1.25rem;">
+        <label for="correct-reason-input" style="display:block;font-size:0.82rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.4rem;">
+          Mandatory Reason <span style="color:#FF3B30;">*</span>
+        </label>
+        <textarea id="correct-reason-input" rows="2" placeholder="Explain the reason for name modification (e.g. Student submitted typo correction request)..." style="width:100%;box-sizing:border-box;padding:0.6rem 0.75rem;border:1px solid rgba(148, 163, 184, 0.35);border-radius:var(--radius-md);font-size:0.88rem;outline:none;font-family:inherit;"></textarea>
+      </div>
+
+      <div style="display:flex;gap:0.65rem;justify-content:flex-end;">
+        <button id="btn-cancel-correct" class="btn btn-secondary" style="padding:0.45rem 1.15rem;font-size:0.88rem;">Cancel</button>
+        <button id="btn-confirm-correct" class="btn btn-primary" style="padding:0.45rem 1.25rem;font-size:0.88rem;">Save Correction</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/navbar.js"></script>
+  <script>
+    let currentPage = 1;
+    const pageSize = 15;
+    let activeCertTarget = null;
+
+    function showAlert(msg, isSuccess) {
+      const el = document.getElementById('admin-alert');
+      el.className = 'alert ' + (isSuccess ? 'alert-success' : 'alert-danger');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 5000);
+    }
+
+    function formatDate(raw) {
+      if (!raw) return 'N/A';
+      try {
+        const d = new Date(raw);
+        if (isNaN(d.getTime())) return String(raw);
+        return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch (e) {
+        return String(raw);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function fetchCertificates() {
+      const search = document.getElementById('filter-search').value.trim();
+      const status = document.getElementById('filter-status').value;
+      const tbody = document.getElementById('cert-table-body');
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align:center;padding:2.5rem 1rem;">
+            <div class="spinner" style="width:30px;height:30px;margin:0 auto 0.75rem auto;"></div>
+            <div class="text-secondary" style="font-size:0.88rem;">Loading certificates...</div>
+          </td>
+        </tr>
+      `;
+
+      try {
+        const query = new URLSearchParams({
+          page: currentPage,
+          limit: pageSize,
+          search: search,
+          status: status
+        });
+        const res = await fetch('/api/admin/certificates?' + query.toString());
+        if (!res.ok) {
+          throw new Error('Failed to load certificates (Status ' + res.status + ')');
+        }
+        const data = await res.json();
+        renderTable(data);
+      } catch (err) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center;padding:2.5rem 1rem;color:#FF3B30;">
+              Error loading certificates: ${escapeHtml(err.message)}
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function renderTable(data) {
+      const certs = data.certificates || [];
+      const tbody = document.getElementById('cert-table-body');
+      const totalCount = data.totalCount || 0;
+      const totalPages = data.totalPages || 1;
+
+      // Update stat counters
+      document.getElementById('stat-total').textContent = totalCount;
+      let validCount = 0;
+      let revokedCount = 0;
+      let totalMins = 0;
+
+      certs.forEach(c => {
+        if (c.status === 'revoked') revokedCount++;
+        else validCount++;
+        totalMins += (c.total_minutes || 0);
+      });
+
+      document.getElementById('stat-valid').textContent = validCount;
+      document.getElementById('stat-revoked').textContent = revokedCount;
+      document.getElementById('stat-hours').textContent = (Math.round((totalMins / 60) * 10) / 10) + 'h';
+
+      // Pagination
+      document.getElementById('pagination-info').textContent =
+        `Showing ${certs.length} of ${totalCount} certificates (Page ${currentPage} of ${Math.max(1, totalPages)})`;
+      document.getElementById('btn-page-prev').disabled = (currentPage <= 1);
+      document.getElementById('btn-page-next').disabled = (currentPage >= totalPages);
+
+      if (certs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center;padding:3rem 1rem;">
+              <div style="font-size:1.1rem;font-weight:600;color:var(--text-secondary);margin-bottom:0.35rem;">No certificates found</div>
+              <div class="text-muted" style="font-size:0.85rem;">Try adjusting your search query or status filter.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = certs.map(c => {
+        const isRevoked = (c.status === 'revoked');
+        const hours = (Math.round(((c.total_minutes || 0) / 60) * 10) / 10);
+        return `
+          <tr>
+            <td>
+              <a href="/certificate/${encodeURIComponent(c.certificate_code)}" target="_blank" class="font-mono" style="font-weight:700;color:var(--primary);text-decoration:none;">
+                ${escapeHtml(c.certificate_code)}
+              </a>
+              <div class="text-xs text-muted" style="margin-top:2px;">
+                <a href="/verify/${encodeURIComponent(c.certificate_code)}" target="_blank" style="color:var(--text-secondary);">verify &nearr;</a>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(c.display_name)}</div>
+              <div class="text-xs text-muted">${escapeHtml(c.learner_email || '')} &bull; ${escapeHtml(c.learner_college || '')}</div>
+            </td>
+            <td>
+              <span class="badge" style="background:rgba(79, 70, 229, 0.08);color:var(--primary);font-weight:600;">
+                ${escapeHtml(c.skill_name)}
+              </span>
+            </td>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(c.teacher_name)}</div>
+              <div class="text-xs text-muted">${escapeHtml(c.teacher_email || '')}</div>
+            </td>
+            <td>
+              <div><strong>${c.sessions_count}</strong> sessions</div>
+              <div class="text-xs text-muted">${hours} hrs (${c.total_minutes || 0}m)</div>
+            </td>
+            <td>
+              ${isRevoked 
+                ? `<span class="status-badge-sm badge-revoked">REVOKED</span><div class="text-xs text-muted" style="margin-top:2px;" title="${escapeHtml(c.revoked_reason || '')}">${escapeHtml((c.revoked_reason || '').substring(0, 20))}...</div>`
+                : `<span class="status-badge-sm badge-valid">VALID</span>`
+              }
+            </td>
+            <td style="font-size:0.82rem;white-space:nowrap;">
+              ${formatDate(c.issued_at)}
+            </td>
+            <td style="text-align:right;white-space:nowrap;">
+              <div style="display:inline-flex;gap:0.35rem;">
+                <button class="btn btn-secondary btn-correct-trigger" data-cert='${JSON.stringify(c).replace(/'/g, '&apos;')}' style="padding:0.25rem 0.65rem;font-size:0.78rem;">
+                  Edit Name
+                </button>
+                ${!isRevoked ? `
+                  <button class="btn btn-secondary btn-revoke-trigger" data-cert='${JSON.stringify(c).replace(/'/g, '&apos;')}' style="padding:0.25rem 0.65rem;font-size:0.78rem;color:#FF3B30;border-color:rgba(255, 59, 48, 0.3);">
+                    Revoke
+                  </button>
+                ` : `
+                  <button class="btn btn-secondary" style="padding:0.25rem 0.65rem;font-size:0.78rem;opacity:0.5;" disabled>
+                    Revoked
+                  </button>
+                `}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Attach button events
+      document.querySelectorAll('.btn-revoke-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const cert = JSON.parse(e.currentTarget.getAttribute('data-cert'));
+          openRevokeModal(cert);
+        });
+      });
+
+      document.querySelectorAll('.btn-correct-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const cert = JSON.parse(e.currentTarget.getAttribute('data-cert'));
+          openCorrectNameModal(cert);
+        });
+      });
+    }
+
+    function openRevokeModal(cert) {
+      activeCertTarget = cert;
+      document.getElementById('revoke-modal-code').textContent = cert.certificate_code;
+      document.getElementById('revoke-modal-name').textContent = cert.display_name;
+      document.getElementById('revoke-modal-skill').textContent = cert.skill_name;
+      document.getElementById('revoke-reason-input').value = '';
+      document.getElementById('modal-revoke').classList.remove('hidden');
+    }
+
+    function openCorrectNameModal(cert) {
+      activeCertTarget = cert;
+      document.getElementById('correct-modal-code').textContent = cert.certificate_code;
+      document.getElementById('correct-modal-old-name').textContent = cert.display_name;
+      document.getElementById('correct-new-name-input').value = cert.display_name;
+      document.getElementById('correct-reason-input').value = '';
+      document.getElementById('modal-correct-name').classList.remove('hidden');
+    }
+
+    // Modal close listeners
+    document.getElementById('btn-cancel-revoke').addEventListener('click', () => {
+      document.getElementById('modal-revoke').classList.add('hidden');
+    });
+
+    document.getElementById('btn-cancel-correct').addEventListener('click', () => {
+      document.getElementById('modal-correct-name').classList.add('hidden');
+    });
+
+    // Revoke action submit
+    document.getElementById('btn-confirm-revoke').addEventListener('click', async () => {
+      if (!activeCertTarget) return;
+      const reason = document.getElementById('revoke-reason-input').value.trim();
+      if (!reason) {
+        alert('A reason is mandatory to revoke this certificate.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/certificates/${activeCertTarget.id}/revoke`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: reason })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Failed to revoke certificate');
+        }
+        document.getElementById('modal-revoke').classList.add('hidden');
+        showAlert('Certificate ' + activeCertTarget.certificate_code + ' revoked successfully.', true);
+        fetchCertificates();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    });
+
+    // Correct name action submit
+    document.getElementById('btn-confirm-correct').addEventListener('click', async () => {
+      if (!activeCertTarget) return;
+      const newName = document.getElementById('correct-new-name-input').value.trim();
+      const reason = document.getElementById('correct-reason-input').value.trim();
+
+      if (!newName || newName.length < 2 || newName.length > 60) {
+        alert('Please enter a valid real name between 2 and 60 characters.');
+        return;
+      }
+      if (!reason) {
+        alert('A reason is mandatory for correcting a certificate name.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/certificates/${activeCertTarget.id}/correct-name`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newName: newName, reason: reason })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Failed to correct name');
+        }
+        document.getElementById('modal-correct-name').classList.add('hidden');
+        showAlert('Recipient name updated to "' + newName + '" successfully.', true);
+        fetchCertificates();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    });
+
+    // Page controls
+    document.getElementById('btn-filter-refresh').addEventListener('click', () => {
+      currentPage = 1;
+      fetchCertificates();
+    });
+
+    document.getElementById('filter-search').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        currentPage = 1;
+        fetchCertificates();
+      }
+    });
+
+    document.getElementById('filter-status').addEventListener('change', () => {
+      currentPage = 1;
+      fetchCertificates();
+    });
+
+    document.getElementById('btn-page-prev').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        fetchCertificates();
+      }
+    });
+
+    document.getElementById('btn-page-next').addEventListener('click', () => {
+      currentPage++;
+      fetchCertificates();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      fetchCertificates();
+    });
+  </script>
+</body>
+</html>

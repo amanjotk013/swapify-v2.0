@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manage Skills &amp; Categories - Swapify Admin</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -210,7 +210,7 @@
   </div>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     let cachedCategories = [];
     let cachedCatalogSkills = [];
@@ -345,9 +345,13 @@
             <strong style="font-size:0.92rem;color:var(--text-primary);">${s.name}</strong>
             <span class="badge badge-primary" style="font-size:0.7rem;padding:0.15rem 0.45rem;">${s.categoryName}</span>
             <span class="badge" style="background:rgba(0,0,0,0.05);font-size:0.7rem;padding:0.15rem 0.45rem;font-family:var(--font-mono);">${s.usageCount} active swaps</span>
+            ${s.isInDemand ? '<span class="badge badge-warning" style="font-size:0.7rem;background:#FFF3E0;color:#B45309;font-weight:700;">🔥 In Demand</span>' : ''}
             ${!s.isApproved ? '<span class="badge badge-warning" style="font-size:0.7rem;">Pending</span>' : ''}
           </div>
-          <div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <button onclick="toggleSkillDemand(${s.id})" class="btn btn-sm ${s.isInDemand ? 'btn-primary' : 'btn-secondary'}" style="min-height:30px;padding:0.2rem 0.65rem;font-size:0.75rem;">
+              ${s.isInDemand ? '🔥 In Demand' : 'Set Demand'}
+            </button>
             <button onclick="openEditSkillModal(${s.id}, '${escapeHtml(s.name)}', ${s.categoryId})" class="btn btn-secondary" style="min-height:30px;padding:0.2rem 0.65rem;font-size:0.78rem;display:inline-flex;align-items:center;gap:0.3rem;">
               <svg style="width:12px;height:12px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
               <span>Edit</span>
@@ -365,6 +369,22 @@
       }
       const filtered = cachedCatalogSkills.filter(s => s.name.toLowerCase().includes(lower) || s.categoryName.toLowerCase().includes(lower));
       renderCatalogSkills(filtered);
+    }
+
+    // Toggle In-Demand Status
+    async function toggleSkillDemand(id) {
+      try {
+        const res = await fetch(`/api/admin/skills/${id}/toggle-demand`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert(data.message || 'Failed to toggle in-demand status.', 'error');
+          return;
+        }
+        showAlert(data.message, 'success');
+        await loadAllSkills();
+      } catch (err) {
+        showAlert('Network error.', 'error');
+      }
     }
 
     // Approve skill handler

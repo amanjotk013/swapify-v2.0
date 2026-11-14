@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Profile - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,6 +30,12 @@
       margin-top: -50px;
       position: relative;
       text-align: center;
+    }
+    .profile-content h1,
+    #profile-name {
+      text-align: center !important;
+      margin: 0 auto 0.25rem auto !important;
+      width: 100% !important;
     }
     .profile-avatar-large {
       width: 100px;
@@ -126,9 +132,9 @@
   <div id="navbar-mobile"></div>
 
   <main class="narrow-container" style="max-width:920px;padding-top:1.5rem;padding-bottom:2.5rem;margin:0 auto;">
-    <div id="loading" class="text-center" style="padding:4rem 1rem;">
-      <div class="spinner" style="width:36px;height:36px;border-color:var(--primary);border-top-color:transparent;margin:0 auto;"></div>
-      <p class="text-muted mt-2" style="font-size:0.92rem;">Loading student profile...</p>
+    <div id="loading" class="text-center" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55vh;width:100%;margin:0 auto;padding:3rem 1rem;">
+      <div class="spinner" style="width:42px;height:42px;border-width:3.5px;border-color:rgba(10,132,255,0.2);border-top-color:var(--primary);margin:0 auto 1.25rem auto;"></div>
+      <p class="text-muted" style="font-size:0.98rem;font-weight:600;margin:0;text-align:center;">Loading student profile...</p>
     </div>
 
     <div id="error-card" class="card text-center" style="display:none;padding:3.5rem 1.5rem;">
@@ -151,14 +157,15 @@
           <div id="profile-avatar-wrap"></div>
 
           <!-- Student Name & College -->
-          <h1 id="profile-name" style="font-size:1.55rem;font-weight:800;color:var(--text-main);margin:0 0 0.25rem 0;letter-spacing:-0.025em;">Student Name</h1>
+          <h1 id="profile-name" style="font-size:1.55rem;font-weight:800;color:var(--text-main);margin:0 auto 0.25rem auto;text-align:center;letter-spacing:-0.025em;width:100%;">Student Name</h1>
           <p id="profile-college-city" class="text-muted text-small" style="margin:0 0 0.85rem 0;display:flex;align-items:center;justify-content:center;gap:0.4rem;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
             <span>College • City</span>
           </p>
 
-          <!-- Meeting Mode Badge & Community Trust -->
+          <!-- Meeting Mode Badge, Level & Community Trust -->
           <div id="profile-badges" style="display:flex;justify-content:center;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <span id="teacher-level-badge" class="badge" style="background:rgba(94,92,230,0.12);color:#5E5CE6;font-weight:700;font-size:0.8rem;border:1px solid rgba(94,92,230,0.25);">Level 1 &bull; Newbie</span>
             <span id="meeting-mode-badge" class="badge category-pill category-tech">Online &amp; In-Person</span>
             <span id="completed-swaps-badge" class="badge status-badge status-accepted">0 Swaps Completed</span>
           </div>
@@ -167,6 +174,19 @@
           <div id="profile-rating-summary" style="display:flex;justify-content:center;align-items:center;gap:0.5rem;margin-bottom:1.5rem;">
             <span id="star-rating-icons" class="star-rating"></span>
             <span id="rating-text" class="text-small font-bold font-mono" style="color:var(--text-main);">5.0 (0 reviews)</span>
+          </div>
+
+          <!-- Achievement Badges Showcase -->
+          <div class="info-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+              <h4 style="font-size:0.78rem;color:var(--primary);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;margin:0;">
+                🏆 Campus Achievement Badges
+              </h4>
+              <span id="badges-earned-count" class="text-xs text-muted" style="font-family:var(--font-mono);font-weight:700;">0/7 Unlocked</span>
+            </div>
+            <div id="badges-showcase-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:0.6rem;">
+              <span class="text-xs text-muted">Loading achievements...</span>
+            </div>
           </div>
 
           <!-- Bio Card Section -->
@@ -262,6 +282,9 @@
           <select id="modal-skill-offered" class="form-select">
             <option value="">-- None (One-way mentorship) --</option>
           </select>
+          <div id="modal-credit-indicator" style="margin-top:0.6rem;padding:0.65rem 0.85rem;border-radius:var(--radius-sm);background:rgba(10, 132, 255, 0.08);border:1px solid rgba(10, 132, 255, 0.2);font-size:0.82rem;color:var(--text-main);line-height:1.4;">
+            <span id="modal-credit-text">Loading credit cost...</span>
+          </div>
         </div>
 
         <div class="form-group">
@@ -331,14 +354,24 @@
   </div>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     (async () => {
       // Determine target user ID from URL path (/profile/:id) or query parameter (?id=X)
-      const pathParts = window.location.pathname.split('/');
+      const pathSegments = window.location.pathname.split('/').filter(Boolean);
       let targetId = null;
-      if (pathParts.length >= 3 && pathParts[2]) {
-        targetId = pathParts[2];
+      if (pathSegments.length >= 2 && pathSegments[0] === 'profile') {
+        targetId = pathSegments[1];
       } else {
         const urlParams = new URLSearchParams(window.location.search);
         targetId = urlParams.get('id');
@@ -350,7 +383,7 @@
         if (auth.isAuthenticated && auth.user) {
           targetId = auth.user.id;
         } else {
-          window.location.href = '/login';
+          window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
           return;
         }
       }
@@ -405,6 +438,54 @@
           }
         }
         document.getElementById('star-rating-icons').innerHTML = starsSvg;
+
+        // Teacher Level Badge
+        if (user.level) {
+          document.getElementById('teacher-level-badge').textContent = user.level.label || `Level ${user.level.level} • ${user.level.title}`;
+        }
+
+        // Achievement Badges
+        const badges = user.badges || [];
+        const earnedBadges = badges.filter(b => b.is_earned);
+        document.getElementById('badges-earned-count').textContent = `${earnedBadges.length}/${badges.length || 7} Unlocked`;
+
+        const badgeIconMap = {
+          'first_step': '🌱',
+          'reliable': '🛡️',
+          'high_five': '⭐',
+          'top_teacher': '🏆',
+          'polymath': '🎨',
+          'demand_crusher': '🔥',
+          'early_bird': '🌅'
+        };
+
+        const badgesGrid = document.getElementById('badges-showcase-grid');
+        if (badges.length > 0) {
+          badgesGrid.innerHTML = badges.map(b => {
+            const icon = badgeIconMap[b.code] || '🏅';
+            if (b.is_earned) {
+              return `
+                <div class="card" style="padding:0.75rem 0.6rem;background:rgba(255,255,255,0.9);border:1px solid rgba(10,132,255,0.25);border-radius:var(--radius-md);text-align:center;box-shadow:var(--shadow-xs);">
+                  <div style="font-size:1.5rem;margin-bottom:0.25rem;">${icon}</div>
+                  <div style="font-size:0.78rem;font-weight:700;color:var(--text-main);margin-bottom:0.15rem;">${escapeHtml(b.name)}</div>
+                  <div class="text-xs text-muted" style="font-size:0.68rem;line-height:1.2;">${escapeHtml(b.description)}</div>
+                  <span class="badge" style="background:rgba(52,199,89,0.12);color:#166534;font-size:0.65rem;font-weight:700;margin-top:0.4rem;padding:0.1rem 0.4rem;border-radius:var(--radius-pill);">Earned</span>
+                </div>
+              `;
+            } else {
+              return `
+                <div class="card" style="padding:0.75rem 0.6rem;background:rgba(0,0,0,0.02);border:1px dashed rgba(0,0,0,0.1);border-radius:var(--radius-md);text-align:center;opacity:0.65;">
+                  <div style="font-size:1.5rem;margin-bottom:0.25rem;filter:grayscale(1);opacity:0.5;">${icon}</div>
+                  <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:0.15rem;">${escapeHtml(b.name)}</div>
+                  <div class="text-xs text-muted" style="font-size:0.68rem;line-height:1.2;">${escapeHtml(b.description)}</div>
+                  <span class="badge" style="background:rgba(0,0,0,0.05);color:var(--text-muted);font-size:0.65rem;margin-top:0.4rem;padding:0.1rem 0.4rem;border-radius:var(--radius-pill);">Locked</span>
+                </div>
+              `;
+            }
+          }).join('');
+        } else {
+          badgesGrid.innerHTML = '<span class="text-xs text-muted">No badges recorded yet.</span>';
+        }
 
         // Bio & Availability
         document.getElementById('profile-bio').textContent = user.bio || 'No bio provided yet.';
@@ -503,7 +584,7 @@
 
     // Swap Request Modal setup
     let targetStudentUser = null;
-    function openSwapModal(targetUser, targetTeachSkills) {
+    async function openSwapModal(targetUser, targetTeachSkills) {
       targetStudentUser = targetUser;
       document.getElementById('modal-title').textContent = `Send Proposal to ${targetUser.name}`;
 
@@ -522,6 +603,7 @@
           (res.teachSkills || []).forEach(s => {
             offeredSelect.innerHTML += `<option value="${s.skill_id}">${s.skill_name} (${s.level})</option>`;
           });
+          updateProfileCreditDisplay();
         })
         .catch(() => {});
 
@@ -530,10 +612,55 @@
       const firstWanted = wantedSelect.options[0] ? wantedSelect.options[0].text.split(' (')[0] : 'skills';
       document.getElementById('modal-message').value = `Hi ${targetUser.name.split(' ')[0]}! I saw your profile and would love to exchange skills and learn ${firstWanted} with you. Let me know if you're interested!`;
 
+      await fetchProfileUserCreditBalance();
+      updateProfileCreditDisplay();
+
       const modal = document.getElementById('swap-modal');
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
     }
+
+    let profileCreditBalance = null;
+
+    async function fetchProfileUserCreditBalance() {
+      try {
+        const res = await fetch('/api/credits/balance');
+        const data = await res.json();
+        if (data.success && data.balance) {
+          profileCreditBalance = data.balance;
+        }
+      } catch (err) {}
+    }
+
+    function updateProfileCreditDisplay() {
+      const offeredVal = document.getElementById('modal-skill-offered').value;
+      const indicator = document.getElementById('modal-credit-indicator');
+      const text = document.getElementById('modal-credit-text');
+      const sendBtn = document.getElementById('send-submit-btn');
+      if (!indicator || !text) return;
+
+      if (offeredVal) {
+        indicator.style.background = 'rgba(52, 199, 89, 0.08)';
+        indicator.style.borderColor = 'rgba(52, 199, 89, 0.25)';
+        text.innerHTML = '<strong>Swap (no credits transferred):</strong> In a 2-way skill swap, transfers cancel out.';
+        if (sendBtn) sendBtn.disabled = false;
+      } else {
+        const avail = profileCreditBalance ? profileCreditBalance.available_balance : 0;
+        if (profileCreditBalance && avail <= 0) {
+          indicator.style.background = 'rgba(255, 59, 48, 0.08)';
+          indicator.style.borderColor = 'rgba(255, 59, 48, 0.3)';
+          text.innerHTML = `⚠️ <strong>You have ${avail} credits.</strong> At 0 or below, you cannot send requests that cost credits. Teach a session to earn credits or propose a 2-way skill swap!`;
+          if (sendBtn) sendBtn.disabled = true;
+        } else {
+          indicator.style.background = 'rgba(10, 132, 255, 0.08)';
+          indicator.style.borderColor = 'rgba(10, 132, 255, 0.2)';
+          text.innerHTML = `⚡ <strong>One-way mentorship:</strong> This will cost 2 credits (for 60 min session). You have <strong>${avail}</strong> available.`;
+          if (sendBtn) sendBtn.disabled = false;
+        }
+      }
+    }
+
+    document.getElementById('modal-skill-offered').addEventListener('change', updateProfileCreditDisplay);
 
     document.getElementById('profile-swap-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -548,6 +675,12 @@
 
       if (!skillWantedId) {
         alertEl.textContent = 'Please select a skill you want to learn.';
+        alertEl.className = 'alert alert-error';
+        alertEl.style.display = 'block';
+        return;
+      }
+      if (!skillOfferedId && profileCreditBalance && profileCreditBalance.available_balance <= 0) {
+        alertEl.textContent = `You have ${profileCreditBalance.available_balance} credits. At 0 or below, you cannot send requests that cost credits. Teach a session to earn credits or propose a 2-way skill swap!`;
         alertEl.className = 'alert alert-error';
         alertEl.style.display = 'block';
         return;
@@ -648,8 +781,7 @@
       btn.disabled = true;
       btn.textContent = 'Submitting...';
 
-      const pathParts = window.location.pathname.split('/');
-      const targetId = pathParts[2] || new URLSearchParams(window.location.search).get('id');
+      const targetId = (targetStudentUser && targetStudentUser.id) || window.location.pathname.split('/').filter(Boolean)[1] || new URLSearchParams(window.location.search).get('id');
 
       try {
         const res = await fetch(`/api/safety/report/${targetId}`, {
@@ -679,8 +811,7 @@
 
     // Block User Logic
     async function handleBlockUser() {
-      const pathParts = window.location.pathname.split('/');
-      const targetId = pathParts[2] || new URLSearchParams(window.location.search).get('id');
+      const targetId = (targetStudentUser && targetStudentUser.id) || window.location.pathname.split('/').filter(Boolean)[1] || new URLSearchParams(window.location.search).get('id');
       const studentName = document.getElementById('profile-name').textContent;
 
       if (!confirm(`Are you sure you want to block ${studentName}? Blocking will hide them from search, matches, requests, and cancel active sessions.`)) {

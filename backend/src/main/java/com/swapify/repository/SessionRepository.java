@@ -55,10 +55,10 @@ public class SessionRepository {
         }
     }
 
-    // Inserts a new learning session.
-    public int createSession(int requestId, int creatorId, Timestamp scheduledAt, String mode, String locationOrLink, String videoRoomToken) {
-        String sql = "INSERT INTO sessions (request_id, creator_id, scheduled_at, mode, location_or_link, video_room_token, status, confirmed_by_other, completed_by_user1, completed_by_user2) " +
-                     "VALUES (?, ?, ?, ?, ?, ?, 'scheduled', FALSE, FALSE, FALSE)";
+    // Inserts a new learning session with duration in minutes.
+    public int createSession(int requestId, int creatorId, Timestamp scheduledAt, int durationMinutes, String mode, String locationOrLink, String videoRoomToken) {
+        String sql = "INSERT INTO sessions (request_id, creator_id, scheduled_at, duration_minutes, mode, location_or_link, video_room_token, status, confirmed_by_other, completed_by_user1, completed_by_user2) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', FALSE, FALSE, FALSE)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         this.jdbcTemplate.update(connection -> {
@@ -66,9 +66,10 @@ public class SessionRepository {
             ps.setInt(1, requestId);
             ps.setInt(2, creatorId);
             ps.setTimestamp(3, scheduledAt);
-            ps.setString(4, mode);
-            ps.setString(5, locationOrLink);
-            ps.setString(6, videoRoomToken);
+            ps.setInt(4, durationMinutes);
+            ps.setString(5, mode);
+            ps.setString(6, locationOrLink);
+            ps.setString(7, videoRoomToken);
             return ps;
         }, keyHolder);
 
@@ -76,10 +77,15 @@ public class SessionRepository {
         return key != null ? key.intValue() : 0;
     }
 
+    // Inserts a new learning session (defaults to 60 minutes).
+    public int createSession(int requestId, int creatorId, Timestamp scheduledAt, String mode, String locationOrLink, String videoRoomToken) {
+        return createSession(requestId, creatorId, scheduledAt, 60, mode, locationOrLink, videoRoomToken);
+    }
+
     // Finds session by its ID with participant and skill names.
     public Map<String, Object> findSessionById(int sessionId) {
         String sql = "SELECT " +
-                     "  s.id, s.request_id, s.creator_id, s.scheduled_at, s.mode, s.location_or_link, " +
+                     "  s.id, s.request_id, s.creator_id, s.scheduled_at, s.duration_minutes, s.mode, s.location_or_link, " +
                      "  s.video_room_token, s.call_started_at, s.status, s.confirmed_by_other, " +
                      "  s.completed_by_user1, s.completed_by_user2, s.created_at, " +
                      "  sr.sender_id, sr.receiver_id, sr.status AS swap_status, " +
@@ -223,7 +229,7 @@ public class SessionRepository {
     // Retrieves all sessions for a user (categorized into upcoming, waiting, completed).
     public List<Map<String, Object>> getUserSessions(int userId) {
         String sql = "SELECT " +
-                     "  s.id, s.request_id, s.creator_id, s.scheduled_at, s.mode, s.location_or_link, " +
+                     "  s.id, s.request_id, s.creator_id, s.scheduled_at, s.duration_minutes, s.mode, s.location_or_link, " +
                      "  (s.video_room_token IS NOT NULL) AS has_video_call, s.call_started_at, " +
                      "  s.status, s.confirmed_by_other, s.completed_by_user1, s.completed_by_user2, s.created_at, " +
                      "  sr.sender_id, sr.receiver_id, " +

@@ -80,28 +80,29 @@ public class SearchRepository {
 
         String whereSql = String.join(" AND ", whereClauses);
 
-        // Sorting logic
-        String orderSql = "u.created_at DESC";
+        // Sorting logic - Active profile boosts rank first, followed by requested sort criterion
+        String orderSql = "is_boosted DESC, u.created_at DESC";
         String bestMatchSelect = "0 AS match_score";
         List<Object> selectParams = new ArrayList<>();
 
         if ("best_match".equalsIgnoreCase(sort) && currentUserId > 0) {
             bestMatchSelect = "SUM(CASE WHEN us.skill_id IN (SELECT skill_id FROM user_skills WHERE user_id = ? AND type = 'learn') THEN 1 ELSE 0 END) AS match_score";
             selectParams.add(currentUserId);
-            orderSql = "match_score DESC, u.created_at DESC";
+            orderSql = "is_boosted DESC, match_score DESC, u.created_at DESC";
         } else if ("highest_rated".equalsIgnoreCase(sort)) {
-            orderSql = "avg_rating DESC, review_count DESC, u.created_at DESC";
+            orderSql = "is_boosted DESC, avg_rating DESC, review_count DESC, u.created_at DESC";
         } else {
-            orderSql = "u.created_at DESC";
+            orderSql = "is_boosted DESC, u.created_at DESC";
         }
 
         // Data query
         String dataSql = "SELECT " +
                 "u.id, u.name, u.college, u.city, u.photo_url, u.meeting_mode, u.created_at, " +
+                "EXISTS (SELECT 1 FROM profile_boosts pb WHERE pb.user_id = u.id AND pb.is_active = TRUE AND pb.ends_at > NOW()) AS is_boosted, " +
                 "COALESCE((SELECT ROUND(AVG(rating), 1) FROM reviews WHERE reviewee_id = u.id), 0) AS avg_rating, " +
                 "COALESCE((SELECT COUNT(*) FROM reviews WHERE reviewee_id = u.id), 0) AS review_count, " +
                 bestMatchSelect + ", " +
-                "GROUP_CONCAT(DISTINCT CONCAT(s.name, '::', us.level) ORDER BY us.id ASC SEPARATOR '||') AS teach_skills_raw " +
+                "GROUP_CONCAT(DISTINCT CONCAT(s.name, '::', us.level, '::', s.is_in_demand) ORDER BY us.id ASC SEPARATOR '||') AS teach_skills_raw " +
                 "FROM users u " +
                 "JOIN user_skills us ON u.id = us.user_id AND us.type = 'teach' " +
                 "JOIN skills s ON us.skill_id = s.id " +
@@ -138,10 +139,11 @@ public class SearchRepository {
             userMap.put("photo_url", rs.getString("photo_url"));
             userMap.put("meeting_mode", rs.getString("meeting_mode"));
             userMap.put("created_at", rs.getTimestamp("created_at"));
+            userMap.put("is_boosted", rs.getBoolean("is_boosted"));
 
             // Parse concatenated teach skills
             String rawSkills = rs.getString("teach_skills_raw");
-            List<Map<String, String>> teachSkills = new ArrayList<>();
+            List<Map<String, Object>> teachSkills = new ArrayList<>();
             if (rawSkills != null && !rawSkills.trim().isEmpty()) {
                 String[] items = rawSkills.split("\\|\\|");
                 int count = 0;
@@ -149,9 +151,11 @@ public class SearchRepository {
                     if (count >= 3) break;
                     String[] parts = item.split("::");
                     if (parts.length >= 2) {
-                        Map<String, String> skillMap = new LinkedHashMap<>();
+                        Map<String, Object> skillMap = new LinkedHashMap<>();
                         skillMap.put("skill_name", parts[0]);
                         skillMap.put("level", parts[1]);
+                        boolean isInDemand = parts.length >= 3 && ("1".equals(parts[2]) || "true".equalsIgnoreCase(parts[2]));
+                        skillMap.put("is_in_demand", isInDemand);
                         teachSkills.add(skillMap);
                         count++;
                     }

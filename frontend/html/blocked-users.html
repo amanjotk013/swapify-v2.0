@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blocked Users - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -61,8 +61,7 @@
           <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
           Privacy &amp; Boundaries
         </div>
-        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Blocked Accounts</h1>
-        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Students you block cannot search for you, match with you, or send you messages.</p>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0;letter-spacing:-0.03em;">Blocked Accounts</h1>
       </div>
       <div>
         <a href="/safety" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.15rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
@@ -84,7 +83,7 @@
   </main>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const { isAuthenticated } = await checkAuth();
@@ -110,15 +109,15 @@
 
         if (data.blockedUsers.length === 0) {
           container.innerHTML = `
-            <div class="card-glass text-center" style="padding:4rem 1.5rem;border-radius:var(--radius-xl);">
-              <div style="width:64px;height:64px;border-radius:50%;background:rgba(25, 181, 165, 0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:#0E9F90;">
+            <div class="empty-state card-glass text-center" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 1.5rem;border-radius:var(--radius-xl);margin:0 auto;width:100%;">
+              <div class="empty-state-icon" style="width:64px;height:64px;border-radius:50%;background:rgba(25, 181, 165, 0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:#0E9F90;">
                 <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
               </div>
-              <h3 style="font-size:1.25rem;font-weight:700;margin-bottom:0.4rem;color:var(--text-primary);">No Blocked Users</h3>
-              <p class="text-secondary" style="max-width:400px;margin:0 auto 1.5rem auto;font-size:0.92rem;">
+              <h3 class="empty-state-title" style="font-size:1.25rem;font-weight:700;margin:0 auto 0.5rem auto;color:var(--text-primary);text-align:center;width:100%;">No Blocked Users</h3>
+              <p class="empty-state-message text-secondary" style="max-width:440px;margin:0 auto 1.5rem auto;font-size:0.92rem;text-align:center;">
                 You haven't blocked any campus peers. If someone ever makes you feel uncomfortable, you can block them directly from their public profile.
               </p>
-              <a href="/browse" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;">
+              <a href="/explore" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.6rem 1.4rem;margin:0 auto;text-decoration:none;">
                 <span>Explore Swap Partners</span>
                 <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
               </a>

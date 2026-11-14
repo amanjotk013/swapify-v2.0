@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Learning Sessions - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -221,6 +221,18 @@
           <span class="text-small text-muted" style="margin-top:0.35rem;display:block;font-size:0.78rem;">Must be in the future (sessions cannot be scheduled in the past).</span>
         </div>
 
+        <!-- Duration (Credit Cost) -->
+        <div class="form-group" style="margin-bottom:1.15rem;">
+          <label class="form-label" for="modal-duration" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Session Duration *</label>
+          <select id="modal-duration" class="form-control" required style="height:44px;border-radius:var(--radius-md);">
+            <option value="30">30 minutes (1 credit)</option>
+            <option value="60" selected>60 minutes (2 credits) - Recommended</option>
+            <option value="90">90 minutes (3 credits)</option>
+            <option value="120">120 minutes (4 credits - Max)</option>
+          </select>
+          <span class="text-small text-muted" style="margin-top:0.35rem;display:block;font-size:0.78rem;">1 credit = 30 mins session time. 1-way sessions transfer credits to the teacher.</span>
+        </div>
+
         <!-- Meeting Mode -->
         <div class="form-group" style="margin-bottom:1.15rem;">
           <label class="form-label" for="modal-mode" style="font-weight:600;font-size:0.88rem;color:var(--text-primary);margin-bottom:0.4rem;display:block;">Meeting Mode *</label>
@@ -308,7 +320,7 @@
   </div>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script src="/js/ui.js"></script>
   <script>
     let currentTab = 'upcoming';
@@ -570,6 +582,10 @@
                 <svg style="width:15px;height:15px;color:var(--text-tertiary);flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 <span><strong>Location / Link:</strong> ${isLink ? `<a href="${s.locationOrLink}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:600;text-decoration:underline;">${s.locationOrLink}</a>` : `<span>${s.locationOrLink}</span>`}</span>
               </div>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <svg style="width:15px;height:15px;color:var(--text-tertiary);flex-shrink:0;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span><strong>Duration:</strong> ${s.durationMinutes || 60} mins (${Math.min(4, Math.max(1, Math.floor((s.durationMinutes || 60) / 30)))} credits)</span>
+              </div>
               <div class="text-small text-muted" style="margin-top:0.15rem;font-size:0.8rem;">
                 <span>Proposed by: <strong>${s.creatorName}</strong></span>
               </div>
@@ -700,6 +716,7 @@
           body: JSON.stringify({
             request_id: requestId,
             scheduled_at: scheduledAt,
+            duration_minutes: parseInt(document.getElementById('modal-duration').value, 10),
             mode,
             location_or_link: location
           })

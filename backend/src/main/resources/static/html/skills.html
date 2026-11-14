@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manage My Skills - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -154,15 +154,13 @@
           <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
           Skill Inventory
         </div>
-        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">My Skills</h1>
-        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Organize the skills you can mentor others in, and the skills you want to master.</p>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">My Knowledge Stack</h1>
       </div>
       <button onclick="openAddSkillModal()" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.6rem 1.25rem;font-weight:600;box-shadow:var(--shadow-sm);">
         <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         <span>Add New Skill</span>
       </button>
     </div>
-
     <div id="alert-banner" class="alert" style="margin-bottom:1.5rem;"></div>
 
     <!-- Segmented Tab Toggle -->
@@ -182,13 +180,13 @@
     <!-- Teaching Skills Section -->
     <div id="teach-section">
       <div id="teach-list"></div>
-      <div id="teach-empty" class="card-glass text-center" style="display:none;padding:3.5rem 1.5rem;border-radius:var(--radius-xl);">
+      <div id="teach-empty" class="card-glass empty-state text-center" style="display:none;padding:3.5rem 1.5rem;border-radius:var(--radius-xl);text-align:center;align-items:center;justify-content:center;margin:0 auto;">
         <div style="width:64px;height:64px;border-radius:50%;background:rgba(10, 132, 255, 0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:var(--primary);">
           <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
         </div>
-        <h3 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin-bottom:0.4rem;">No teaching skills listed yet</h3>
-        <p class="text-secondary" style="max-width:420px;margin:0 auto 1.5rem auto;font-size:0.92rem;">Share your talents, coding knowledge, languages, or hobbies to match with fellow students eager to learn from you.</p>
-        <button onclick="openAddSkillModal('teach')" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;">
+        <h3 class="empty-state-title" style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin:0 auto 0.4rem auto;text-align:center;width:100%;">No teaching skills listed yet</h3>
+        <p class="empty-state-message" style="max-width:420px;margin:0 auto 1.5rem auto;font-size:0.92rem;text-align:center;">Share your talents, coding knowledge, languages, or hobbies to match with fellow students eager to learn from you.</p>
+        <button onclick="openAddSkillModal('teach')" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;margin:0 auto;">
           <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           <span>Add Your First Teaching Skill</span>
         </button>
@@ -198,13 +196,13 @@
     <!-- Learning Skills Section -->
     <div id="learn-section" style="display:none;">
       <div id="learn-list"></div>
-      <div id="learn-empty" class="card-glass text-center" style="display:none;padding:3.5rem 1.5rem;border-radius:var(--radius-xl);">
+      <div id="learn-empty" class="card-glass empty-state text-center" style="display:none;padding:3.5rem 1.5rem;border-radius:var(--radius-xl);text-align:center;align-items:center;justify-content:center;margin:0 auto;">
         <div style="width:64px;height:64px;border-radius:50%;background:rgba(255, 149, 0, 0.12);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;color:#FF9500;">
           <svg style="width:32px;height:32px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </div>
-        <h3 style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin-bottom:0.4rem;">No learning goals added yet</h3>
-        <p class="text-secondary" style="max-width:420px;margin:0 auto 1.5rem auto;font-size:0.92rem;">Tell us what you want to master so our Smart Match engine can find experienced campus peers who teach it.</p>
-        <button onclick="openAddSkillModal('learn')" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;">
+        <h3 class="empty-state-title" style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin:0 auto 0.4rem auto;text-align:center;width:100%;">No learning goals added yet</h3>
+        <p class="empty-state-message" style="max-width:420px;margin:0 auto 1.5rem auto;font-size:0.92rem;text-align:center;">Tell us what you want to master so our Smart Match engine can find experienced campus peers who teach it.</p>
+        <button onclick="openAddSkillModal('learn')" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.25rem;margin:0 auto;">
           <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           <span>Add a Learning Goal</span>
         </button>
@@ -345,7 +343,7 @@
   </div>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     let activeTab = 'teach';
     let masterCategories = [];
@@ -420,7 +418,8 @@
       skillSelect.innerHTML = '<option value="">-- Select a skill --</option>';
       skillsList.forEach(s => {
         const pendingNote = s.is_approved ? '' : ' (Pending Admin Approval)';
-        skillSelect.innerHTML += `<option value="${s.id}">${s.name} [${s.category_name}]${pendingNote}</option>`;
+        const demandNote = s.is_in_demand ? ' 🔥 In Demand (+1 Bonus)' : '';
+        skillSelect.innerHTML += `<option value="${s.id}">${s.name} [${s.category_name}]${demandNote}${pendingNote}</option>`;
       });
     }
 
@@ -467,7 +466,7 @@
 
       if (list.length === 0) {
         container.innerHTML = '';
-        emptyBox.style.display = 'block';
+        emptyBox.style.display = 'flex';
         return;
       }
 
@@ -478,6 +477,7 @@
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.4rem;">
               <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin:0;">${item.skill_name}</h3>
               <span class="skill-level-badge level-${item.level}">&bull; ${item.level}</span>
+              ${item.is_in_demand ? '<span class="badge" style="background:#FFF3E0;color:#B45309;border:1px solid #FCD34D;font-size:0.7rem;padding:0.15rem 0.55rem;font-weight:700;border-radius:var(--radius-pill);">In demand (+1 bonus)</span>' : ''}
               ${!item.is_approved ? '<span class="badge badge-warning" style="font-size:0.7rem;padding:0.15rem 0.55rem;display:inline-flex;align-items:center;gap:0.25rem;"><svg style="width:11px;height:11px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Pending Approval</span></span>' : ''}
             </div>
             <p class="text-small text-secondary" style="margin-bottom:0.45rem;display:flex;align-items:center;gap:0.4rem;">

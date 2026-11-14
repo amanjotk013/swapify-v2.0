@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log In - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -65,15 +65,14 @@
         <div style="width:48px;height:48px;border-radius:var(--radius-md);background-color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem auto;box-shadow:0 4px 14px rgba(10,132,255,0.3);color:#FFFFFF;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         </div>
-        <h1 style="font-size:1.65rem;font-weight:800;color:var(--text-main);margin:0 0 0.35rem 0;letter-spacing:-0.025em;text-align:center;">Welcome Back</h1>
-        <p class="text-muted" style="font-size:0.92rem;margin:0;text-align:center;">Log in to access your campus skills, matches, and chats</p>
+        <h1 style="font-size:1.65rem;font-weight:800;color:var(--text-main);margin:0 0 0.35rem 0;letter-spacing:-0.025em;text-align:center;">Come on in!</h1>
       </div>
 
       <div id="alert-banner" class="alert" style="margin-bottom:1.25rem;"></div>
 
       <form id="login-form" novalidate>
         <div class="form-group">
-          <label class="form-label" for="email">College Email</label>
+          <label class="form-label" for="email">Email</label>
           <input type="email" id="email" name="email" class="form-control" placeholder="e.g. riya@example.com" required autocomplete="email">
         </div>
 
@@ -88,37 +87,26 @@
         </button>
       </form>
 
-      <!-- Demo Credentials Sunken Box -->
-      <div class="demo-credentials-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
-          <span style="font-size:0.78rem;font-weight:700;color:#00468D;text-transform:uppercase;letter-spacing:0.04em;display:flex;align-items:center;gap:0.35rem;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
-            Demo Credentials
-          </span>
-          <button type="button" onclick="fillDemoCredentials()" style="background:none;border:none;color:var(--primary);font-size:0.8rem;font-weight:700;cursor:pointer;text-decoration:underline;">Auto Fill</button>
-        </div>
-        <p class="text-small text-muted" style="margin:0;font-size:0.82rem;line-height:1.6;">
-          Email: <span class="demo-code">riya@example.com</span><br>
-          Password: <span class="demo-code">Password123!</span>
-        </p>
-      </div>
-
       <p class="text-center text-small text-muted" style="margin:1.75rem 0 0 0;">
-        Don't have an account yet? <a href="/signup" style="color:var(--primary);font-weight:700;text-decoration:none;">Sign up for free</a>
+        You new here? Oh! <a href="/signup" style="color:var(--primary);font-weight:700;text-decoration:none;">Sign up for free</a>
       </p>
+
+      <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid rgba(0,0,0,0.06);text-align:center;">
+        <p class="text-xs text-muted" style="margin:0 0 0.35rem 0;font-weight:600;">Need assistance? Contact support:</p>
+        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;font-size:0.75rem;">
+          <a href="mailto:amanjotkaur.87270@gmail.com" style="color:var(--primary);text-decoration:none;font-weight:600;">amanjotkaur.87270@gmail.com</a>
+          <span class="text-muted">&bull;</span>
+          <a href="mailto:ahsanarshiyan2@gmail.com" style="color:var(--primary);text-decoration:none;font-weight:600;">ahsanarshiyan2@gmail.com</a>
+        </div>
+      </div>
     </div>
   </main>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     // Redirect if already logged in
     redirectIfLoggedIn();
-
-    function fillDemoCredentials() {
-      document.getElementById('email').value = 'riya@example.com';
-      document.getElementById('password').value = 'Password123!';
-    }
 
     const form = document.getElementById('login-form');
     const submitBtn = document.getElementById('submit-btn');

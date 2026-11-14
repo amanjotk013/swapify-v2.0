@@ -21,6 +21,12 @@ public class Skill {
     @JsonProperty("category_name")
     private String categoryName;
 
+    @JsonProperty("is_in_demand")
+    private Boolean isInDemand = false;
+
+    @JsonProperty("wanted_count")
+    private Integer wantedCount;
+
     // Default constructor
     public Skill() {
     }
@@ -72,5 +78,21 @@ public class Skill {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
+    }
+
+    public Boolean getIsInDemand() {
+        return isInDemand;
+    }
+
+    public void setIsInDemand(Boolean isInDemand) {
+        this.isInDemand = isInDemand;
+    }
+
+    public Integer getWantedCount() {
+        return wantedCount;
+    }
+
+    public void setWantedCount(Integer wantedCount) {
+        this.wantedCount = wantedCount;
     }
 }

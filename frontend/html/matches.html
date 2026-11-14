@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Matches - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -148,10 +148,6 @@
     <!-- Header Banner (Frosted Glass Panel) -->
     <header class="match-hero">
       <div style="position:relative;z-index:2;">
-        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:var(--primary-soft);color:#00468D;border-radius:var(--radius-pill);font-size:0.78rem;font-weight:700;margin-bottom:0.75rem;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Intelligent Peer Algorithm
-        </div>
         <h1 style="font-size:2.1rem;font-weight:800;color:var(--text-main);margin-bottom:0.35rem;letter-spacing:-0.025em;">
           Smart Match Recommendations
         </h1>
@@ -172,16 +168,16 @@
     </div>
 
     <!-- Empty State -->
-    <div id="empty-state" class="empty-state" style="display:none;margin-top:2rem;">
-      <div class="empty-state-icon">
+    <div id="empty-state" class="empty-state card-glass text-center" style="display:none;margin-top:2rem;text-align:center;align-items:center;justify-content:center;flex-direction:column;padding:3.5rem 2rem;border-radius:var(--radius-xl);margin-left:auto;margin-right:auto;">
+      <div class="empty-state-icon" style="width:64px;height:64px;border-radius:50%;background:rgba(10, 132, 255, 0.1);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;">
         <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </div>
-      <h2 id="empty-title" class="empty-state-title">No matches yet. Add more skills!</h2>
-      <p id="empty-subtitle" class="empty-state-message">
+      <h2 id="empty-title" class="empty-state-title" style="font-size:1.35rem;font-weight:700;color:var(--text-primary);margin:0 auto 0.5rem auto;text-align:center;width:100%;">No matches yet. Add more skills!</h2>
+      <p id="empty-subtitle" class="empty-state-message text-secondary" style="font-size:0.95rem;max-width:460px;margin:0 auto 1.5rem auto;text-align:center;">
         Add skills you want to learn so our matching algorithm can recommend peer tutors.
       </p>
-      <a href="/skills" class="btn btn-primary btn-sm">
-        Go to My Skills
+      <a href="/skills" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.6rem 1.4rem;margin:0 auto;text-decoration:none;">
+        <span>Go to My Skills</span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </a>
     </div>
@@ -194,10 +190,10 @@
           <h2 style="font-size:1.45rem;font-weight:800;color:var(--text-main);margin:0;display:flex;align-items:center;gap:0.5rem;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             Perfect Mutual Matches
+            
           </h2>
           <span id="perfect-count" class="status-badge status-accepted" style="font-family:var(--font-mono);font-size:0.85rem;padding:0.25rem 0.65rem;">0</span>
         </div>
-        <p class="text-muted text-small mb-3">They teach what you want to learn, AND you teach what they want to learn!</p>
         <div id="perfect-grid" class="match-grid"></div>
       </section>
 
@@ -210,7 +206,6 @@
           </h2>
           <span id="oneway-count" class="status-badge status-pending" style="font-family:var(--font-mono);font-size:0.85rem;padding:0.25rem 0.65rem;">0</span>
         </div>
-        <p class="text-muted text-small mb-3">Students teaching skills currently on your learning wish-list.</p>
         <div id="oneway-grid" class="match-grid"></div>
       </section>
     </div>
@@ -241,6 +236,9 @@
           <select id="modal-skill-offered" class="form-select">
             <option value="">-- None (One-way mentorship) --</option>
           </select>
+          <div id="modal-credit-indicator" style="margin-top:0.6rem;padding:0.65rem 0.85rem;border-radius:var(--radius-sm);background:rgba(10, 132, 255, 0.08);border:1px solid rgba(10, 132, 255, 0.2);font-size:0.82rem;color:var(--text-main);line-height:1.4;">
+            <span id="modal-credit-text">Loading credit cost...</span>
+          </div>
         </div>
 
         <div class="form-group">
@@ -272,11 +270,11 @@
   </div>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     let myTeachSkillsList = [];
 
-    (async () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const auth = await requireAuth();
       if (!auth) return;
 
@@ -289,7 +287,7 @@
       }
 
       await loadSmartMatches();
-    })();
+    });
 
     async function loadSmartMatches() {
       try {
@@ -404,7 +402,7 @@
       }).join('');
     }
 
-    function openSwapModal(candidate) {
+    async function openSwapModal(candidate) {
       hideAlert('swap-modal-alert');
       document.getElementById('modal-receiver-id').value = candidate.id;
       document.getElementById('swap-modal-title').textContent = `Send Proposal to ${candidate.name}`;
@@ -429,8 +427,54 @@
       document.getElementById('modal-message').value = `Hi ${candidate.name.split(' ')[0]}! I'd love to swap skills and learn ${firstWanted} with you. Let me know if you're interested!`;
       updateMessageCounter();
 
+      await fetchUserCreditBalance();
+      updateCreditCostDisplay();
+
       document.getElementById('swap-modal').classList.add('open');
     }
+
+    let userCreditBalance = null;
+
+    async function fetchUserCreditBalance() {
+      try {
+        const res = await fetch('/api/credits/balance');
+        const data = await res.json();
+        if (data.success && data.balance) {
+          userCreditBalance = data.balance;
+        }
+      } catch (err) {
+        console.warn('Could not fetch credit balance', err);
+      }
+    }
+
+    function updateCreditCostDisplay() {
+      const offeredVal = document.getElementById('modal-skill-offered').value;
+      const indicator = document.getElementById('modal-credit-indicator');
+      const text = document.getElementById('modal-credit-text');
+      const sendBtn = document.getElementById('modal-send-btn');
+
+      if (offeredVal) {
+        indicator.style.background = 'rgba(52, 199, 89, 0.08)';
+        indicator.style.borderColor = 'rgba(52, 199, 89, 0.25)';
+        text.innerHTML = '<strong>Swap (no credits transferred):</strong> In a 2-way skill swap, transfers cancel out.';
+        sendBtn.disabled = false;
+      } else {
+        const avail = userCreditBalance ? userCreditBalance.available_balance : 0;
+        if (userCreditBalance && avail <= 0) {
+          indicator.style.background = 'rgba(255, 59, 48, 0.08)';
+          indicator.style.borderColor = 'rgba(255, 59, 48, 0.3)';
+          text.innerHTML = `⚠️ <strong>You have ${avail} credits.</strong> At 0 or below, you cannot send requests that cost credits. Teach a session to earn credits or propose a 2-way skill swap!`;
+          sendBtn.disabled = true;
+        } else {
+          indicator.style.background = 'rgba(10, 132, 255, 0.08)';
+          indicator.style.borderColor = 'rgba(10, 132, 255, 0.2)';
+          text.innerHTML = `⚡ <strong>One-way mentorship:</strong> This will cost 2 credits (for 60 min session). You have <strong>${avail}</strong> available.`;
+          sendBtn.disabled = false;
+        }
+      }
+    }
+
+    document.getElementById('modal-skill-offered').addEventListener('change', updateCreditCostDisplay);
 
     function closeSwapModal() {
       document.getElementById('swap-modal').classList.remove('open');
@@ -454,6 +498,9 @@
 
       if (!skill_wanted_id) {
         return showAlert('swap-modal-alert', 'Please select a skill to learn.');
+      }
+      if (!skill_offered_id && userCreditBalance && userCreditBalance.available_balance <= 0) {
+        return showAlert('swap-modal-alert', `You have ${userCreditBalance.available_balance} credits. At 0 or below, you cannot send requests that cost credits. Teach a session to earn credits or propose a 2-way skill swap!`);
       }
       if (!message) {
         return showAlert('swap-modal-alert', 'Please write a brief introduction message.');

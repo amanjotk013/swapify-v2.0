@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Teaching Leaderboard - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .leaderboard-hero-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 2.25rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      position: relative;
+      text-align: left;
+    }
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .podium-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      position: relative;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: all 0.3s var(--apple-ease);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .podium-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+    }
+    .podium-gold {
+      border: 2px solid #F59E0B;
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.5) 0%, rgba(255, 255, 255, 0.8) 100%);
+    }
+    .podium-silver {
+      border: 2px solid #9CA3AF;
+      background: linear-gradient(180deg, rgba(243, 244, 246, 0.5) 0%, rgba(255, 255, 255, 0.8) 100%);
+    }
+    .podium-bronze {
+      border: 2px solid #D97706;
+      background: linear-gradient(180deg, rgba(254, 237, 216, 0.5) 0%, rgba(255, 255, 255, 0.8) 100%);
+    }
+    .podium-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 0.75rem auto;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    .podium-avatar-placeholder {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 0.75rem auto;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    .rank-table-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+      text-align: left;
+    }
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .rank-table th {
+      padding: 0.85rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      text-align: left;
+    }
+    .rank-table td {
+      padding: 1rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+    .rank-table tr:last-child td {
+      border-bottom: none;
+    }
+    .rank-table tr:hover td {
+      background: rgba(10, 132, 255, 0.03);
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container">
+    <!-- Hero Banner -->
+    <section class="leaderboard-hero-card">
+      <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(245, 158, 11, 0.12);border-radius:var(--radius-pill);font-size:0.78rem;font-weight:700;color:#B45309;margin-bottom:0.75rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Monthly Teaching Honors
+      </div>
+      <h1 style="font-size:2rem;font-weight:800;color:var(--text-main);margin-bottom:0.4rem;letter-spacing:-0.025em;">
+        Campus Teaching Leaderboard
+      </h1>
+      <p class="text-secondary" style="max-width:680px;margin:0 0 1rem 0;font-size:0.95rem;line-height:1.5;">
+        Recognizing the top 20 verified student teachers for <strong id="leaderboard-month-label">this month</strong>. Rankings are determined purely by confirmed completed sessions taught, verified peer reviews, and campus community contribution.
+      </p>
+
+      <div class="card" style="background:rgba(10,132,255,0.05);border:1px solid rgba(10,132,255,0.15);border-radius:var(--radius-md);padding:0.75rem 1rem;max-width:680px;">
+        <p class="text-xs text-muted" style="margin:0;line-height:1.4;">
+          <strong>🛡️ Fair Play &amp; Anti-Gaming:</strong> Credits are <em>never</em> displayed or ranked on the leaderboard. Teaching ranks are earned exclusively through genuine confirmed session time.
+        </p>
+      </div>
+    </section>
+
+    <!-- Loading Skeleton -->
+    <div id="leaderboard-loading" style="display:none;margin-top:1.5rem;">
+      <div class="podium-grid">
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="leaderboard-empty" class="empty-state mt-3" style="display:none;">
+      <div class="empty-state-icon">
+        <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <h3 class="empty-state-title">No teaching sessions recorded yet this month</h3>
+      <p class="empty-state-message">Teach a session or accept a swap proposal to appear on this month's campus leaderboard!</p>
+      <a href="/browse" class="btn btn-primary btn-sm">Find Students to Teach</a>
+    </div>
+
+    <!-- Podium Section (Top 3) -->
+    <div id="podium-section" class="podium-grid" style="display:none;"></div>
+
+    <!-- Full Rankings Table (Ranks 4-20) -->
+    <div id="table-section" class="rank-table-card" style="display:none;">
+      <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-main);margin:0 0 1rem 0;">
+        Top Campus Teachers
+      </h3>
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th style="width:70px;">Rank</th>
+            <th>Student Teacher</th>
+            <th>College</th>
+            <th>Teaching Level</th>
+            <th style="text-align:center;">Sessions Taught</th>
+            <th style="text-align:center;">Rating</th>
+            <th style="text-align:center;">Badges</th>
+            <th style="text-align:right;">Profile</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-table-body"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadLeaderboard();
+    });
+
+    async function loadLeaderboard() {
+      const loading = document.getElementById('leaderboard-loading');
+      const emptyBox = document.getElementById('leaderboard-empty');
+      const podium = document.getElementById('podium-section');
+      const tableWrap = document.getElementById('table-section');
+
+      loading.style.display = 'block';
+      emptyBox.style.display = 'none';
+      podium.style.display = 'none';
+      tableWrap.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/leaderboard');
+        const data = await res.json();
+        loading.style.display = 'none';
+
+        if (!data.success || !data.leaderboard || data.leaderboard.length === 0) {
+          emptyBox.style.display = 'flex';
+          return;
+        }
+
+        if (data.month && data.year) {
+          const monthNames = {
+            'JANUARY': 'January', 'FEBRUARY': 'February', 'MARCH': 'March',
+            'APRIL': 'April', 'MAY': 'May', 'JUNE': 'June',
+            'JULY': 'July', 'AUGUST': 'August', 'SEPTEMBER': 'September',
+            'OCTOBER': 'October', 'NOVEMBER': 'November', 'DECEMBER': 'December'
+          };
+          const monthStr = monthNames[data.month] || data.month;
+          document.getElementById('leaderboard-month-label').textContent = `${monthStr} ${data.year}`;
+        }
+
+        renderPodium(data.leaderboard.slice(0, 3));
+        renderTable(data.leaderboard);
+      } catch (err) {
+        loading.style.display = 'none';
+        emptyBox.style.display = 'flex';
+      }
+    }
+
+    function renderPodium(top3) {
+      const podium = document.getElementById('podium-section');
+      if (top3.length === 0) {
+        podium.style.display = 'none';
+        return;
+      }
+
+      const medalStyles = [
+        { class: 'podium-gold', medal: '🥇 1st Place', color: '#B45309' },
+        { class: 'podium-silver', medal: '🥈 2nd Place', color: '#4B5563' },
+        { class: 'podium-bronze', medal: '🥉 3rd Place', color: '#92400E' }
+      ];
+
+      podium.innerHTML = top3.map((teacher, index) => {
+        const style = medalStyles[index] || medalStyles[0];
+        const avatarHtml = teacher.photo_url
+          ? `<img src="${teacher.photo_url}" alt="${escapeHtml(teacher.name)}" class="podium-avatar">`
+          : `<div class="podium-avatar-placeholder">${teacher.name.charAt(0).toUpperCase()}</div>`;
+
+        const levelTitle = teacher.level ? teacher.level.title : 'Newbie';
+        const levelNum = teacher.level ? teacher.level.level : 1;
+
+        return `
+          <div class="podium-card ${style.class}">
+            <div>
+              <div style="font-weight:800;font-size:0.85rem;color:${style.color};margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.05em;">
+                ${style.medal}
+              </div>
+              ${avatarHtml}
+              <h3 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin:0 0 0.2rem 0;">${escapeHtml(teacher.name)}</h3>
+              <p class="text-xs text-muted" style="margin:0 0 0.85rem 0;">${escapeHtml(teacher.college || 'Student')}</p>
+
+              <div style="display:flex;justify-content:center;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem;">
+                <span class="badge" style="background:rgba(94,92,230,0.12);color:#5E5CE6;font-weight:700;font-size:0.75rem;padding:0.25rem 0.65rem;border-radius:var(--radius-pill);">
+                  Level ${levelNum} &bull; ${levelTitle}
+                </span>
+                <span class="badge" style="background:rgba(245,158,11,0.12);color:#B45309;font-weight:700;font-size:0.75rem;padding:0.25rem 0.65rem;border-radius:var(--radius-pill);">
+                  ★ ${Number(teacher.avg_rating || 5.0).toFixed(1)} (${teacher.review_count || 0})
+                </span>
+              </div>
+
+              <div class="sunken-tray" style="background:rgba(255,255,255,0.7);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:0.85rem;margin-bottom:1.25rem;">
+                <div style="font-size:1.6rem;font-weight:800;color:var(--text-main);font-family:var(--font-mono);">${teacher.sessions_taught_month}</div>
+                <div class="text-xs text-muted" style="font-weight:600;text-transform:uppercase;">Confirmed Sessions Taught</div>
+              </div>
+            </div>
+
+            <a href="/profile/${teacher.id}" class="btn btn-secondary btn-sm" style="font-weight:600;">
+              View Profile
+            </a>
+          </div>
+        `;
+      }).join('');
+
+      podium.style.display = 'grid';
+    }
+
+    function renderTable(allTeachers) {
+      const tableBody = document.getElementById('leaderboard-table-body');
+      const tableWrap = document.getElementById('table-section');
+
+      tableBody.innerHTML = allTeachers.map((teacher, idx) => {
+        const rank = idx + 1;
+        const avatarHtml = teacher.photo_url
+          ? `<img src="${teacher.photo_url}" alt="${escapeHtml(teacher.name)}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;">`
+          : `<div style="width:34px;height:34px;border-radius:50%;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;">${teacher.name.charAt(0).toUpperCase()}</div>`;
+
+        const levelTitle = teacher.level ? teacher.level.title : 'Newbie';
+        const levelNum = teacher.level ? teacher.level.level : 1;
+
+        let rankBadge = `<span style="font-family:var(--font-mono);font-weight:700;color:var(--text-muted);font-size:0.95rem;">#${rank}</span>`;
+        if (rank === 1) rankBadge = '<span style="font-size:1.2rem;">🥇</span>';
+        if (rank === 2) rankBadge = '<span style="font-size:1.2rem;">🥈</span>';
+        if (rank === 3) rankBadge = '<span style="font-size:1.2rem;">🥉</span>';
+
+        return `
+          <tr>
+            <td>${rankBadge}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.75rem;">
+                ${avatarHtml}
+                <div>
+                  <a href="/profile/${teacher.id}" style="font-weight:700;color:var(--text-main);text-decoration:none;">
+                    ${escapeHtml(teacher.name)}
+                  </a>
+                  <div class="text-xs text-muted">${escapeHtml(teacher.city || 'India')}</div>
+                </div>
+              </div>
+            </td>
+            <td>${escapeHtml(teacher.college || 'College Student')}</td>
+            <td>
+              <span class="badge" style="background:rgba(94,92,230,0.1);color:#5E5CE6;font-weight:700;font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:var(--radius-pill);">
+                Level ${levelNum} &bull; ${levelTitle}
+              </span>
+            </td>
+            <td style="text-align:center;font-family:var(--font-mono);font-weight:700;">
+              ${teacher.sessions_taught_month}
+            </td>
+            <td style="text-align:center;font-family:var(--font-mono);font-weight:600;">
+              ★ ${Number(teacher.avg_rating || 5.0).toFixed(1)}
+            </td>
+            <td style="text-align:center;">
+              <span class="badge" style="background:rgba(0,0,0,0.06);color:var(--text-main);font-family:var(--font-mono);font-size:0.75rem;font-weight:700;">
+                ${teacher.badges_count || 0}
+              </span>
+            </td>
+            <td style="text-align:right;">
+              <a href="/profile/${teacher.id}" class="btn btn-secondary btn-sm" style="font-size:0.78rem;padding:0.25rem 0.65rem;">
+                View
+              </a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tableWrap.style.display = 'block';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

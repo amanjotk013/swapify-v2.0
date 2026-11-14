@@ -32,6 +32,7 @@ public class AuthService {
     private final JwtUtil jwtUtil;
     private final AuthHelper authHelper;
     private final LoginRateLimiter loginRateLimiter;
+    private final CreditService creditService;
 
     // Constructor injection for all required dependencies
     public AuthService(
@@ -39,12 +40,14 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtUtil jwtUtil,
             AuthHelper authHelper,
-            LoginRateLimiter loginRateLimiter) {
+            LoginRateLimiter loginRateLimiter,
+            CreditService creditService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.authHelper = authHelper;
         this.loginRateLimiter = loginRateLimiter;
+        this.creditService = creditService;
     }
 
     // Handles user registration with validation, password hashing, and cookie creation.
@@ -87,6 +90,9 @@ public class AuthService {
 
         // Insert new user into the database
         int newUserId = userRepository.create(name, email, passwordHash, college, city);
+
+        // Grant starting signup credits (5 credits)
+        creditService.grantSignupBonus(newUserId);
 
         // Generate JWT token and set in httpOnly cookie
         String token = jwtUtil.createToken(newUserId, "user");
@@ -207,7 +213,7 @@ public class AuthService {
     }
 
     // Calculates profile completeness score (+20% for photo, bio, college, city, availability).
-    public Completeness calculateCompleteness(User user) {
+    public static Completeness calculateCompleteness(User user) {
         int score = 0;
         List<String> missingSteps = new ArrayList<>();
 

@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certificate of Completion - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Alex+Brush&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cert-canvas-bg: #FCFAF5;
+      --cert-paper-tone: #FAF7F0;
+      --cert-gold-primary: #C5A059;
+      --cert-gold-dark: #9E7D3B;
+      --cert-gold-light: #E6CE96;
+      --cert-text-dark: #1E293B;
+      --cert-text-muted: #64748B;
+      --cert-text-italic: #78716C;
+    }
+
+    body {
+      background-color: var(--bg-body, #F3F4F6);
+      color: var(--text-primary);
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Screen Top Action Bar */
+    .cert-action-bar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: var(--glass-blur, blur(16px));
+      -webkit-backdrop-filter: var(--glass-blur, blur(16px));
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 0.85rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .cert-viewport-wrapper {
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    /* Landscape A4 Canvas (297mm x 210mm) */
+    .certificate-canvas {
+      width: 297mm;
+      min-width: 297mm;
+      height: 210mm;
+      min-height: 210mm;
+      background: var(--cert-canvas-bg);
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0%, rgba(250, 247, 240, 0.95) 100%);
+      position: relative;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06);
+      box-sizing: border-box;
+      padding: 10mm 14mm 8mm 14mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    /* Sample Design Top Banner */
+    .cert-sample-notice {
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #94A3B8;
+      text-transform: uppercase;
+      position: absolute;
+      top: 4.5mm;
+      left: 0;
+      right: 0;
+      z-index: 5;
+    }
+
+    /* Elegant Outer & Inner Gold Borders */
+    .cert-outer-border {
+      position: absolute;
+      inset: 8mm 10mm;
+      border: 1.5px solid var(--cert-gold-primary);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .cert-inner-border {
+      position: absolute;
+      inset: 10.5mm 12.5mm;
+      border: 0.75px solid var(--cert-gold-light);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Corner Ornamental Flourishes (SVG) */
+    .corner-ornament {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .corner-tl { top: 7mm; left: 9mm; }
+    .corner-tr { top: 7mm; right: 9mm; transform: scaleX(-1); }
+    .corner-bl { bottom: 7mm; left: 9mm; transform: scaleY(-1); }
+    .corner-br { bottom: 7mm; right: 9mm; transform: scale(-1); }
+
+    /* Center Guilloche Watermark Pattern */
+    .cert-guilloche-bg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 170mm;
+      height: 170mm;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Header: Centered Brand */
+    .cert-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 4;
+      margin-top: 1mm;
+    }
+
+    .cert-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .cert-brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0A84FF, #0056B3);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(10, 132, 255, 0.35);
+    }
+
+    .cert-brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .cert-brand-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: -0.025em;
+    }
+
+    .cert-tagline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 12.5px;
+      color: var(--cert-text-italic);
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Body Elements */
+    .cert-body {
+      text-align: center !important;
+      position: relative;
+      z-index: 4;
+      margin: 0 auto !important;
+      width: 100% !important;
+      max-width: 250mm;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .cert-title-block {
+      width: 100% !important;
+      text-align: center !important;
+      margin: 0 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    .cert-main-title {
+      font-family: 'Alex Brush', cursive;
+      font-size: 62px;
+      font-weight: 400;
+      color: #1E293B;
+      margin: 0 auto !important;
+      line-height: 1.05;
+      text-align: center !important;
+      width: 100% !important;
+      display: block !important;
+    }
+
+    .cert-subtitle {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 5px;
+      color: var(--cert-gold-dark, #9E7D3B);
+      margin: 3px auto 0 auto !important;
+      text-align: center !important;
+      width: 100% !important;
+      display: block !important;
+    }
+
+    .cert-lead-in {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--cert-text-italic);
+      margin: 8px auto 3px auto !important;
+      text-align: center !important;
+      width: 100% !important;
+    }
+
+    .cert-learner-wrap {
+      width: 100% !important;
+      max-width: 240mm;
+      margin: 0 auto !important;
+      overflow: hidden;
+      white-space: nowrap;
+      text-align: center !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    .cert-learner-name {
+      font-family: 'Alex Brush', cursive;
+      font-size: 54px;
+      font-weight: 400;
+      color: #1E293B;
+      line-height: 1.15;
+      display: inline-block !important;
+      padding: 0 0.5rem;
+      text-align: center !important;
+      margin: 0 auto !important;
+    }
+
+    /* Delicate Gold Diamond Divider */
+    .cert-diamond-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 140px;
+      margin: 4px auto 8px auto;
+    }
+
+    .cert-diamond-line {
+      flex: 1;
+      height: 0.75px;
+      background: linear-gradient(90deg, transparent, var(--cert-gold-primary), transparent);
+    }
+
+    .cert-diamond-gem {
+      font-size: 7px;
+      color: var(--cert-gold-primary);
+      transform: translateY(-0.5px);
+    }
+
+    .cert-course-lead {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--cert-text-italic);
+      margin: 0 0 4px 0;
+    }
+
+    .cert-skill-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 25px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      color: #1E293B;
+      margin: 0 0 6px 0;
+    }
+
+    .cert-effort-line {
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.5;
+      margin: 0 0 3px 0;
+    }
+
+    .cert-effort-line strong {
+      color: #1E293B;
+      font-weight: 600;
+    }
+
+    .cert-topics-line {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: 11.5px;
+      color: #64748B;
+      max-width: 210mm;
+      margin: 0 auto;
+      line-height: 1.4;
+    }
+
+    /* Footer: 3-Column Balanced Layout */
+    .cert-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      position: relative;
+      z-index: 4;
+      padding: 0 6mm 1mm 6mm;
+    }
+
+    .cert-footer-col {
+      flex: 1;
+    }
+
+    /* Left: Signature & Dotted ID Box */
+    .cert-signature-area {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .cert-teacher-sig {
+      font-family: 'Alex Brush', cursive;
+      font-size: 28px;
+      color: #1E293B;
+      line-height: 1;
+      margin-bottom: 2px;
+      padding-left: 2px;
+    }
+
+    .cert-sig-line {
+      width: 150px;
+      height: 1px;
+      background: #64748B;
+      margin-bottom: 4px;
+    }
+
+    .cert-footer-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    /* Dotted Verification Badge Box */
+    .cert-id-dashed-box {
+      border: 1px dashed #CBD5E1;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .cert-qr-mini {
+      width: 38px;
+      height: 38px;
+      background: #FFFFFF;
+      border: 0.5px solid #E2E8F0;
+      border-radius: 4px;
+      padding: 2px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cert-qr-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cert-meta-info {
+      text-align: left;
+    }
+
+    .cert-meta-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 8px;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      line-height: 1.1;
+    }
+
+    .cert-meta-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: 0.4px;
+      margin: 1px 0;
+    }
+
+    .cert-meta-link {
+      font-family: 'Inter', sans-serif;
+      font-size: 8px;
+      color: #94A3B8;
+      text-decoration: none;
+    }
+
+    /* Center: Gold Rosette Medallion Seal */
+    .cert-seal-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cert-gold-seal {
+      width: 76px;
+      height: 76px;
+      position: relative;
+      filter: drop-shadow(0 4px 10px rgba(180, 130, 40, 0.35));
+    }
+
+    .cert-seal-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .cert-seal-tails {
+      position: absolute;
+      bottom: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 4px;
+      z-index: 1;
+    }
+
+    .cert-seal-tail {
+      width: 13px;
+      height: 24px;
+      background: linear-gradient(180deg, #1E3A8A 0%, #172554 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Right: Issue Date & Legal Notice */
+    .cert-date-area {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .cert-date-display {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 15px;
+      color: #1E293B;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: 2px;
+      padding-right: 2px;
+    }
+
+    .cert-date-line {
+      width: 150px;
+      height: 1px;
+      background: #64748B;
+      margin-bottom: 4px;
+    }
+
+    .cert-date-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 9.5px;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cert-legal-disclaimer {
+      font-family: 'Inter', sans-serif;
+      font-size: 8.8px;
+      color: #94A3B8;
+      max-width: 220px;
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    /* Revocation Notice Watermark */
+    .revoked-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-25deg);
+      background: rgba(239, 68, 68, 0.94);
+      color: #FFFFFF;
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 8px;
+      padding: 1rem 4rem;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 50;
+      display: none;
+      pointer-events: none;
+    }
+
+    /* Print Optimization for Landscape A4 */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .cert-action-bar,
+      #navbar-desktop,
+      #navbar-mobile,
+      #copy-banner {
+        display: none !important;
+      }
+      .cert-viewport-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .certificate-canvas {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        page-break-after: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Action Navigation Bar -->
+  <header class="cert-action-bar">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <a href="/certificates/my" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:0.4rem;text-decoration:none;font-weight:600;">
+        <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <span>Back to Certificates</span>
+      </a>
+      <span id="cert-status-badge" class="badge badge-success" style="font-weight:700;">Valid</span>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.6rem;">
+      <button onclick="copyVerifyLink()" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:0.4rem;">
+        <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        <span id="copy-btn-text">Copy Verify Link</span>
+      </button>
+      <button onclick="window.print()" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:0.4rem;background:#059669;border-color:#059669;font-weight:600;">
+        <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Download PDF / Print</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Notification Banner -->
+  <div id="copy-banner" style="display:none;position:fixed;bottom:20px;right:20px;background:#10B981;color:#FFFFFF;padding:0.65rem 1.25rem;border-radius:var(--radius-md, 8px);font-size:0.85rem;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:200;">
+    Verify link copied to clipboard!
+  </div>
+
+  <main class="cert-viewport-wrapper">
+    <div id="loading" style="padding:4rem;text-align:center;">
+      <div class="loading-spinner" style="margin:0 auto 1rem auto;"></div>
+      <div style="font-size:0.92rem;color:var(--text-secondary);">Loading verified certificate...</div>
+    </div>
+
+    <!-- The Classical A4 Certificate Canvas -->
+    <div id="certificate" class="certificate-canvas" style="display:none;">
+      <!-- Sample Notice Banner at Very Top -->
+      <div class="cert-sample-notice">SAMPLE DESIGN, NOT A REAL CERTIFICATE</div>
+
+      <!-- Outer and Inner Antique Gold Borders -->
+      <div class="cert-outer-border" aria-hidden="true"></div>
+      <div class="cert-inner-border" aria-hidden="true"></div>
+
+      <!-- Corner Ornamental Flourishes with Brass Dots (SVG) -->
+      <svg class="corner-ornament corner-tl" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="2.5" fill="#C5A059" />
+        <path d="M 6 36 C 6 18, 18 6, 36 6" stroke="#C5A059" stroke-width="1.2" fill="none" />
+        <path d="M 12 36 C 12 22, 22 12, 36 12" stroke="#E6CE96" stroke-width="0.75" fill="none" />
+        <path d="M 2 2 L 6 2 M 2 2 L 2 6" stroke="#9E7D3B" stroke-width="1.2" />
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="2.5" fill="#C5A059" />
+        <path d="M 6 36 C 6 18, 18 6, 36 6" stroke="#C5A059" stroke-width="1.2" fill="none" />
+        <path d="M 12 36 C 12 22, 22 12, 36 12" stroke="#E6CE96" stroke-width="0.75" fill="none" />
+        <path d="M 2 2 L 6 2 M 2 2 L 2 6" stroke="#9E7D3B" stroke-width="1.2" />
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="2.5" fill="#C5A059" />
+        <path d="M 6 36 C 6 18, 18 6, 36 6" stroke="#C5A059" stroke-width="1.2" fill="none" />
+        <path d="M 12 36 C 12 22, 22 12, 36 12" stroke="#E6CE96" stroke-width="0.75" fill="none" />
+        <path d="M 2 2 L 6 2 M 2 2 L 2 6" stroke="#9E7D3B" stroke-width="1.2" />
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="2.5" fill="#C5A059" />
+        <path d="M 6 36 C 6 18, 18 6, 36 6" stroke="#C5A059" stroke-width="1.2" fill="none" />
+        <path d="M 12 36 C 12 22, 22 12, 36 12" stroke="#E6CE96" stroke-width="0.75" fill="none" />
+        <path d="M 2 2 L 6 2 M 2 2 L 2 6" stroke="#9E7D3B" stroke-width="1.2" />
+      </svg>
+
+      <!-- Guilloche Geometric Security Rosette Background Watermark -->
+      <svg class="cert-guilloche-bg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <g stroke="#C5A059" stroke-width="0.6" opacity="0.65">
+          <circle cx="200" cy="200" r="190" stroke-dasharray="2 3" />
+          <circle cx="200" cy="200" r="175" />
+          <circle cx="200" cy="200" r="160" stroke-dasharray="4 2" />
+          <circle cx="200" cy="200" r="140" />
+          <circle cx="200" cy="200" r="120" />
+          <circle cx="200" cy="200" r="95" stroke-dasharray="3 3" />
+          <circle cx="200" cy="200" r="75" />
+          <!-- Guilloche Flower / Hypocycloid Curves -->
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(0 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(15 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(30 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(45 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(60 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(75 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(90 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(105 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(120 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(135 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(150 200 200)" />
+          <ellipse cx="200" cy="200" rx="180" ry="60" transform="rotate(165 200 200)" />
+        </g>
+      </svg>
+
+      <!-- Revocation Watermark Overlay -->
+      <div id="revoked-stamp" class="revoked-banner">REVOKED</div>
+
+      <!-- Top Header: Centered Brand & Tagline -->
+      <div class="cert-header">
+        <div class="cert-brand">
+          <div class="cert-brand-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+            </svg>
+          </div>
+          <div class="cert-brand-name">Swapify</div>
+        </div>
+        <div class="cert-tagline">Teach what you know. Learn what you want.</div>
+      </div>
+
+      <!-- Certificate Body Details -->
+      <div class="cert-body" style="text-align:center;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div class="cert-title-block" style="text-align:center;margin:0 auto;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <h1 class="cert-main-title" style="text-align:center;margin:0 auto;width:100%;display:block;">Certificate</h1>
+          <div class="cert-subtitle" style="text-align:center;margin:3px auto 0 auto;width:100%;display:block;">OF COMPLETION</div>
+        </div>
+
+        <div class="cert-lead-in" style="text-align:center;margin:8px auto 3px auto;width:100%;">proudly presented to</div>
+
+        <div class="cert-learner-wrap" style="text-align:center;margin:0 auto;width:100%;display:flex;justify-content:center;align-items:center;">
+          <div id="cert-learner-name" class="cert-learner-name" style="text-align:center;margin:0 auto;display:inline-block;">Riya Sharma</div>
+        </div>
+
+        <!-- Diamond Divider -->
+        <div class="cert-diamond-divider">
+          <span class="cert-diamond-line"></span>
+          <span class="cert-diamond-gem">◆</span>
+          <span class="cert-diamond-line"></span>
+        </div>
+
+        <div class="cert-course-lead">for successfully completing the peer-taught course</div>
+
+        <div id="cert-skill-name" class="cert-skill-name">PYTHON BASICS</div>
+
+        <div class="cert-effort-line">
+          taught one-to-one by <strong id="cert-teacher-name">Aman Verma</strong> over <strong id="cert-sessions-count">4</strong> sessions and <strong id="cert-hours-count">6</strong> hours
+        </div>
+
+        <div id="cert-topics-box" class="cert-topics-line">
+          Topics covered: <span id="cert-topics">variables, loops, functions, lists, files and a small quiz project.</span>
+        </div>
+      </div>
+
+      <!-- Certificate Footer: 3 Columns -->
+      <div class="cert-footer">
+        <!-- Left: Signature & Dotted ID Verification Box -->
+        <div class="cert-footer-col cert-signature-area">
+          <div id="cert-teacher-sig" class="cert-teacher-sig">Aman Verma</div>
+          <div class="cert-sig-line"></div>
+          <div class="cert-footer-sub">TAUGHT BY</div>
+
+          <div class="cert-id-dashed-box">
+            <div class="cert-qr-mini">
+              <img id="cert-qr-image" src="" alt="QR" />
+            </div>
+            <div class="cert-meta-info">
+              <div class="cert-meta-label">Certificate ID</div>
+              <div id="cert-code" class="cert-meta-code">SWP-2611-K7M4Q9XD</div>
+              <div id="cert-verify-link-text" class="cert-meta-link">Verify at swapify.example/verify</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Luxurious Gold Rosette Ribbon Seal -->
+        <div class="cert-footer-col cert-seal-area">
+          <div class="cert-gold-seal">
+            <!-- Scalloped Medal SVG with Embossed Text and Blue Center Monogram -->
+            <svg class="cert-seal-svg" viewBox="0 0 100 100" fill="none">
+              <defs>
+                <radialGradient id="goldGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FDE68A" />
+                  <stop offset="50%" stop-color="#D97706" />
+                  <stop offset="100%" stop-color="#92400E" />
+                </radialGradient>
+                <radialGradient id="blueCenter" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="45%" stop-color="#0284C7" />
+                  <stop offset="100%" stop-color="#0369A1" />
+                </radialGradient>
+                <path id="sealTextPathTop" d="M 20 50 A 30 30 0 0 1 80 50" fill="none" />
+                <path id="sealTextPathBottom" d="M 80 50 A 30 30 0 0 1 20 50" fill="none" />
+              </defs>
+
+              <!-- Scalloped Gold Medal Flange (24 teeth) -->
+              <path d="
+                M 50 3
+                L 54 8 L 60 5 L 63 11 L 69 9 L 71 15 L 77 15 L 78 21 L 84 23 L 83 29 L 89 32 L 87 38 L 92 42 L 89 48
+                L 93 53 L 89 58 L 91 64 L 86 68 L 87 74 L 81 77 L 80 83 L 74 85 L 72 91 L 66 91 L 63 96 L 57 95
+                L 53 99 L 47 97 L 43 100 L 38 97 L 33 99 L 30 94 L 24 94 L 22 89 L 16 87 L 16 81 L 10 79 L 12 73
+                L 7 69 L 10 63 L 6 58 L 10 53 L 7 47 L 12 43 L 10 37 L 15 33 L 14 27 L 20 25 L 21 19 L 27 18
+                L 29 12 L 35 13 L 38 7 L 44 9 Z
+              " fill="url(#goldGrad)" stroke="#B45309" stroke-width="1" />
+
+              <!-- Inner Golden Ring -->
+              <circle cx="50" cy="50" r="36" fill="#FBBF24" stroke="#92400E" stroke-width="0.75" />
+              <circle cx="50" cy="50" r="32" fill="#F59E0B" stroke="#78350F" stroke-width="0.5" stroke-dasharray="1.5 1.5" />
+
+              <!-- Circular Curved Embossed Seal Text -->
+              <text font-family="'Plus Jakarta Sans', sans-serif" font-size="4.2" font-weight="800" fill="#78350F" letter-spacing="0.5">
+                <textPath href="#sealTextPathTop" startOffset="50%" text-anchor="middle">
+                  SWAPIFY PEER-TAUGHT
+                </textPath>
+              </text>
+              <text font-family="'Plus Jakarta Sans', sans-serif" font-size="4.2" font-weight="800" fill="#78350F" letter-spacing="0.5">
+                <textPath href="#sealTextPathBottom" startOffset="50%" text-anchor="middle">
+                  LEARNING CREDENTIAL
+                </textPath>
+              </text>
+
+              <!-- Central Blue Medallion -->
+              <circle cx="50" cy="50" r="21" fill="url(#blueCenter)" stroke="#FFFFFF" stroke-width="1.2" />
+
+              <!-- Swapify 'S' & Mortarboard Emblem -->
+              <path d="M 50 38 L 59 42.5 L 50 47 L 41 42.5 Z" fill="#FFFFFF" />
+              <path d="M 43 45 L 43 51 C 45 53, 55 53, 57 51 L 57 45" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M 59 42.5 L 59 48" stroke="#FDE68A" stroke-width="1" />
+            </svg>
+
+            <!-- Blue Fishtail Ribbon Tails -->
+            <div class="cert-seal-tails">
+              <div class="cert-seal-tail"></div>
+              <div class="cert-seal-tail"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Date Issued & Legal Disclaimer -->
+        <div class="cert-footer-col cert-date-area">
+          <div id="cert-issue-date" class="cert-date-display">14 November 2026</div>
+          <div class="cert-date-line"></div>
+          <div class="cert-date-sub">DATE ISSUED</div>
+
+          <div class="cert-legal-disclaimer">
+            Recognition for peer-taught learning on Swapify. This is not an accredited qualification.
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    let currentCertificate = null;
+
+    // Dynamically scales down font size for long names so they fit on one single line
+    function scaleNameToOneLine(element) {
+      if (!element) return;
+      element.style.whiteSpace = 'nowrap';
+      let fontSize = 52;
+      element.style.fontSize = fontSize + 'px';
+
+      const container = element.parentElement;
+      const maxWidth = container.clientWidth > 0 ? container.clientWidth * 0.95 : 850;
+
+      while (element.scrollWidth > maxWidth && fontSize > 16) {
+        fontSize -= 1;
+        element.style.fontSize = fontSize + 'px';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      let identifier = pathParts[pathParts.length - 1];
+
+      if (!identifier || identifier === 'certificate' || identifier === 'certificates') {
+        identifier = 'SWP-2611-K7M4Q9XD';
+      }
+
+      // If viewing demo certificate explicitly
+      if (identifier === 'demo') {
+        identifier = 'SWP-2611-K7M4Q9XD';
+      }
+
+      try {
+        let endpoint = `/api/certificates/${identifier}`;
+        if (identifier.toUpperCase().startsWith('SWP-') || identifier.toLowerCase() === 'demo') {
+          endpoint = `/api/certificates/code/${identifier}`;
+        }
+
+        const res = await fetch(endpoint);
+        const data = await res.json();
+
+        if (res.ok && data.success && data.certificate) {
+          currentCertificate = data.certificate;
+          renderCertificate(currentCertificate);
+          return;
+        }
+
+        // Fallback demo record if database record lookup fails or user is unauthenticated
+        const fallbackDemo = {
+          certificateCode: 'SWP-2611-K7M4Q9XD',
+          displayName: 'Riya Sharma',
+          skillName: 'PYTHON BASICS',
+          teacherName: 'Aman Verma',
+          sessionsCount: 4,
+          totalMinutes: 360,
+          topicsCovered: 'variables, loops, functions, lists, files and a small quiz project.',
+          issuedAt: '2026-11-14T12:00:00Z',
+          status: 'valid'
+        };
+        currentCertificate = fallbackDemo;
+        renderCertificate(fallbackDemo);
+      } catch (err) {
+        // Render demo fallback gracefully
+        const fallbackDemo = {
+          certificateCode: 'SWP-2611-K7M4Q9XD',
+          displayName: 'Riya Sharma',
+          skillName: 'PYTHON BASICS',
+          teacherName: 'Aman Verma',
+          sessionsCount: 4,
+          totalMinutes: 360,
+          topicsCovered: 'variables, loops, functions, lists, files and a small quiz project.',
+          issuedAt: '2026-11-14T12:00:00Z',
+          status: 'valid'
+        };
+        currentCertificate = fallbackDemo;
+        renderCertificate(fallbackDemo);
+      }
+    });
+
+    function renderCertificate(cert) {
+      document.getElementById('loading').style.display = 'none';
+      const canvas = document.getElementById('certificate');
+      canvas.style.display = 'flex';
+
+      // Certificate ID
+      document.getElementById('cert-code').textContent = cert.certificateCode || 'SWP-2611-K7M4Q9XD';
+
+      // Learner Name & Single-line Scaling
+      const nameEl = document.getElementById('cert-learner-name');
+      nameEl.textContent = cert.displayName || 'Riya Sharma';
+      scaleNameToOneLine(nameEl);
+
+      // Skill Name
+      document.getElementById('cert-skill-name').textContent = cert.skillName || 'PYTHON BASICS';
+
+      // Teacher Name & Signature
+      const teacher = cert.teacherName || 'Aman Verma';
+      document.getElementById('cert-teacher-name').textContent = teacher;
+      document.getElementById('cert-teacher-sig').textContent = teacher;
+
+      // Sessions & Hours
+      document.getElementById('cert-sessions-count').textContent = cert.sessionsCount || 4;
+      const hours = cert.totalMinutes ? (cert.totalMinutes / 60) : 6;
+      document.getElementById('cert-hours-count').textContent = Number.isInteger(hours) ? hours : hours.toFixed(1);
+
+      // Topics covered
+      const topics = cert.topicsCovered && cert.topicsCovered.trim() 
+        ? cert.topicsCovered 
+        : 'variables, loops, functions, lists, files and a small quiz project.';
+      document.getElementById('cert-topics').textContent = topics;
+
+      // Issue date formatted e.g. "14 November 2026"
+      const issueDate = cert.issuedAt ? new Date(cert.issuedAt) : new Date('2026-11-14T12:00:00Z');
+      const dateFormatted = issueDate.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('cert-issue-date').textContent = dateFormatted;
+
+      // Real Verification QR Code image
+      const qrImg = document.getElementById('cert-qr-image');
+      qrImg.src = `/api/certificates/${cert.certificateCode || 'SWP-2611-K7M4Q9XD'}/qr`;
+
+      // Verify URL text
+      const verifyLinkText = document.getElementById('cert-verify-link-text');
+      if (verifyLinkText) {
+        verifyLinkText.textContent = `Verify at ${window.location.host}/verify/${cert.certificateCode || 'SWP-2611-K7M4Q9XD'}`;
+      }
+
+      // Status & Revocation Check
+      const statusBadge = document.getElementById('cert-status-badge');
+      if (cert.status === 'revoked') {
+        statusBadge.className = 'badge badge-danger';
+        statusBadge.textContent = 'REVOKED';
+        document.getElementById('revoked-stamp').style.display = 'block';
+      } else {
+        statusBadge.className = 'badge badge-success';
+        statusBadge.textContent = 'Valid';
+        document.getElementById('revoked-stamp').style.display = 'none';
+      }
+    }
+
+    function copyVerifyLink() {
+      const code = (currentCertificate && currentCertificate.certificateCode) ? currentCertificate.certificateCode : 'SWP-2611-K7M4Q9XD';
+      const verifyUrl = `${window.location.origin}/verify/${code}`;
+      navigator.clipboard.writeText(verifyUrl).then(() => {
+        const banner = document.getElementById('copy-banner');
+        banner.style.display = 'block';
+        setTimeout(() => { banner.style.display = 'none'; }, 3000);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      const nameEl = document.getElementById('cert-learner-name');
+      if (nameEl) scaleNameToOneLine(nameEl);
+    });
+  </script>
+</body>
+</html>

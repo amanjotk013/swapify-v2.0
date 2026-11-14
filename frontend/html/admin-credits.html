@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credit Economy &amp; Ledger Governance - Swapify Admin</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .admin-stat-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.35rem 1.45rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      animation: riseIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md), var(--glass-specular);
+    }
+    .stat-number-mono {
+      font-family: var(--font-mono);
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 0.35rem;
+    }
+    .admin-section-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      animation: riseIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @media (max-width: 640px) {
+      .admin-section-card {
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+      }
+    }
+    .credit-amount-pos {
+      color: #34C759;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .credit-amount-neg {
+      color: #FF3B30;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .credit-amount-pending {
+      color: #FF9500;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .flagged-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 59, 48, 0.1);
+      color: #FF3B30;
+      border: 1px solid rgba(255, 59, 48, 0.25);
+      border-radius: var(--radius-pill);
+      padding: 0.2rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating pastel blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="page-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3.5rem;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(255, 149, 0, 0.12);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:#D97706;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Credit Economy &amp; Anti-Cheating
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;letter-spacing:-0.03em;">Credits &amp; Ledger Governance</h1>
+        <p class="text-secondary" style="font-size:0.95rem;margin:0;">Circulation metrics, suspicious pair detection, manual balance adjustments, and immutable transaction reversal.</p>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="/admin" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Admin Home</span>
+        </a>
+        <a href="/admin/users" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <span>Students</span>
+        </a>
+        <a href="/admin/reports" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <span>Reports</span>
+        </a>
+        <a href="/admin/skills" class="btn btn-secondary" style="min-height:38px;padding:0.45rem 1.1rem;font-size:0.86rem;display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+          <span>Skills</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Box -->
+    <div id="alert-box" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- 1. Stats Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:1.15rem;margin-bottom:2.25rem;">
+      <!-- Total Circulation -->
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">In Circulation</span>
+        <div id="stat-total-circulation" class="stat-number-mono" style="color:var(--primary);">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Available + Pending hold</div>
+      </div>
+
+      <!-- Available Credits -->
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Available Credits</span>
+        <div id="stat-available" class="stat-number-mono" style="color:#34C759;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Spendable by students</div>
+      </div>
+
+      <!-- Pending Verification -->
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Pending Hold (24h)</span>
+        <div id="stat-pending" class="stat-number-mono" style="color:#FF9500;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Awaiting 24h verification</div>
+      </div>
+
+      <!-- Active Boosts -->
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Active Boosts</span>
+        <div id="stat-boosts" class="stat-number-mono" style="color:#FF6B6B;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Active 7-day profile boosts</div>
+      </div>
+
+      <!-- Frozen Transactions -->
+      <div class="admin-stat-card">
+        <span class="text-small text-secondary font-bold" style="text-transform:uppercase;letter-spacing:0.5px;">Frozen Hold</span>
+        <div id="stat-frozen" class="stat-number-mono" style="color:#FF3B30;">--</div>
+        <div class="text-xs text-muted" style="margin-top:0.35rem;">Blocked by report disputes</div>
+      </div>
+    </div>
+
+    <!-- 2. Management Action Cards (Adjust & Reverse) -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:1.5rem;margin-bottom:2.25rem;">
+      <!-- Manual Adjustment Form -->
+      <div class="admin-section-card" style="margin:0;border-top:4px solid var(--primary);">
+        <h2 style="font-size:1.2rem;font-weight:700;margin:0 0 0.35rem 0;color:var(--text-primary);display:flex;align-items:center;gap:0.4rem;">
+          <svg style="width:18px;height:18px;color:var(--primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          Manual Balance Adjustment
+        </h2>
+        <p class="text-secondary text-small" style="margin:0 0 1.25rem 0;">Directly adjust a student's balance. Mandatory reason is permanently logged in the immutable ledger.</p>
+
+        <form id="adjust-form" onsubmit="handleAdjustSubmit(event)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="adjust-user-id" style="font-size:0.8rem;">Student User ID *</label>
+              <input type="number" id="adjust-user-id" class="form-control" placeholder="e.g. 42" required style="min-height:40px;font-family:var(--font-mono);">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label" for="adjust-amount" style="font-size:0.8rem;">Amount (+ or -) *</label>
+              <input type="number" id="adjust-amount" class="form-control" placeholder="e.g. 5 or -2" required style="min-height:40px;font-family:var(--font-mono);">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="adjust-reason" style="font-size:0.8rem;">Mandatory Audit Reason *</label>
+            <input type="text" id="adjust-reason" class="form-control" placeholder="e.g. Good faith compensation for canceled session" required style="min-height:40px;">
+          </div>
+          <button type="submit" id="btn-adjust-submit" class="btn btn-primary" style="width:100%;min-height:42px;font-weight:700;">
+            Apply Credit Adjustment
+          </button>
+        </form>
+      </div>
+
+      <!-- Transaction Reversal Form -->
+      <div class="admin-section-card" style="margin:0;border-top:4px solid #FF3B30;">
+        <h2 style="font-size:1.2rem;font-weight:700;margin:0 0 0.35rem 0;color:var(--text-primary);display:flex;align-items:center;gap:0.4rem;">
+          <svg style="width:18px;height:18px;color:#FF3B30;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+          Reverse Transaction
+        </h2>
+        <p class="text-secondary text-small" style="margin:0 0 1.25rem 0;">Reverses a transaction by appending an opposite signed entry to the immutable ledger.</p>
+
+        <form id="reverse-form" onsubmit="handleReverseSubmit(event)">
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label class="form-label" for="reverse-tx-id" style="font-size:0.8rem;">Transaction ID *</label>
+            <input type="number" id="reverse-tx-id" class="form-control" placeholder="e.g. 158" required style="min-height:40px;font-family:var(--font-mono);">
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="reverse-reason" style="font-size:0.8rem;">Mandatory Reversal Reason *</label>
+            <input type="text" id="reverse-reason" class="form-control" placeholder="e.g. Fraudulent attendance confirmation detected" required style="min-height:40px;">
+          </div>
+          <button type="submit" id="btn-reverse-submit" class="btn btn-danger" style="width:100%;min-height:42px;font-weight:700;">
+            Reverse Transaction
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. Flagged Suspicious Pairs (Anti-Cheating Oversight) -->
+    <div class="admin-section-card" style="border-top:4px solid #FF9500;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;margin:0 0 0.25rem 0;display:flex;align-items:center;gap:0.5rem;">
+            <span>Flagged Trading Pairs</span>
+            <span id="flagged-count" class="badge badge-warning" style="font-size:0.75rem;font-family:var(--font-mono);">0</span>
+          </h2>
+          <p class="text-secondary text-small" style="margin:0;">
+            Auto-flagged under Rule 9: Pairs trading credits &gt; 3 times in 7 days or accounts earning exclusively from a single user.
+          </p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadFlaggedPairs()" style="display:inline-flex;align-items:center;gap:0.35rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Refresh Flags
+        </button>
+      </div>
+
+      <div class="table-responsive" style="overflow-x:auto;">
+        <table class="table" style="width:100%;min-width:640px;font-size:0.88rem;">
+          <thead>
+            <tr>
+              <th>Student A</th>
+              <th>Student B</th>
+              <th style="text-align:center;">Sessions</th>
+              <th>Suspicion Trigger</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="flagged-tbody">
+            <tr>
+              <td colspan="5" style="text-align:center;padding:2rem;color:var(--text-secondary);">
+                Loading flagged pairs...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. System-Wide Immutable Ledger Search -->
+    <div class="admin-section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:700;margin:0 0 0.25rem 0;">System Transaction Ledger</h2>
+          <p class="text-secondary text-small" style="margin:0;">Search, filter, and audit every credit change across all student accounts.</p>
+        </div>
+        <span id="ledger-total-count" class="badge badge-neutral" style="font-family:var(--font-mono);">0 records</span>
+      </div>
+
+      <!-- Filters Bar -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:0.75rem;margin-bottom:1.25rem;">
+        <div>
+          <label class="form-label" style="font-size:0.75rem;margin-bottom:0.25rem;">User ID</label>
+          <input type="number" id="filter-user-id" class="form-control" placeholder="All users" onchange="loadLedger(1)" style="min-height:36px;font-size:0.84rem;">
+        </div>
+        <div>
+          <label class="form-label" style="font-size:0.75rem;margin-bottom:0.25rem;">Type</label>
+          <select id="filter-type" class="form-select" onchange="loadLedger(1)" style="min-height:36px;font-size:0.84rem;">
+            <option value="all">All Types</option>
+            <option value="signup_bonus">Signup Bonus</option>
+            <option value="profile_bonus">Profile Bonus</option>
+            <option value="session_earn">Session Earn</option>
+            <option value="session_spend">Session Spend</option>
+            <option value="demand_bonus">Demand Bonus</option>
+            <option value="review_bonus">Review Bonus</option>
+            <option value="first_session_bonus">First Lesson Bonus</option>
+            <option value="boost_spend">Boost Spend</option>
+            <option value="admin_adjustment">Admin Adjustment</option>
+            <option value="reversal">Reversal</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" style="font-size:0.75rem;margin-bottom:0.25rem;">Status</label>
+          <select id="filter-status" class="form-select" onchange="loadLedger(1)" style="min-height:36px;font-size:0.84rem;">
+            <option value="all">All Statuses</option>
+            <option value="available">Available</option>
+            <option value="pending">Pending</option>
+            <option value="frozen">Frozen</option>
+            <option value="reversed">Reversed</option>
+          </select>
+        </div>
+        <div style="grid-column:span 2;">
+          <label class="form-label" style="font-size:0.75rem;margin-bottom:0.25rem;">Search Reason or User</label>
+          <input type="text" id="filter-search" class="form-control" placeholder="Keywords..." onkeyup="debounceLedgerSearch()" style="min-height:36px;font-size:0.84rem;">
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="table-responsive" style="overflow-x:auto;">
+        <table class="table" style="width:100%;min-width:760px;font-size:0.88rem;">
+          <thead>
+            <tr>
+              <th style="width:70px;">Tx ID</th>
+              <th>Student</th>
+              <th>Type</th>
+              <th>Audit Reason</th>
+              <th style="text-align:right;width:90px;">Amount</th>
+              <th style="text-align:center;width:95px;">Status</th>
+              <th style="width:150px;">Created At</th>
+              <th style="text-align:center;width:80px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody">
+            <tr>
+              <td colspan="8" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">
+                Loading ledger transactions...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;flex-wrap:wrap;gap:0.75rem;">
+        <button id="btn-prev-page" class="btn btn-secondary btn-sm" onclick="changeLedgerPage(-1)" disabled>&larr; Previous</button>
+        <span id="ledger-page-info" class="text-small text-secondary" style="font-family:var(--font-mono);">Page 1 of 1</span>
+        <button id="btn-next-page" class="btn btn-secondary btn-sm" onclick="changeLedgerPage(1)" disabled>Next &rarr;</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
+  <script>
+    let currentLedgerPage = 1;
+    let totalLedgerPages = 1;
+    let searchTimer = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { isAuthenticated, user } = await checkAuth();
+      if (!isAuthenticated || !user || user.role !== 'admin') {
+        window.location.href = '/403';
+        return;
+      }
+
+      await loadOverview();
+      await loadFlaggedPairs();
+      await loadLedger(1);
+    });
+
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById('alert-box');
+      box.textContent = msg;
+      box.className = isError ? 'alert alert-error' : 'alert alert-success';
+      box.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => box.classList.add('hidden'), 5000);
+    }
+
+    async function loadOverview() {
+      try {
+        const res = await fetch('/api/admin/credits/overview');
+        const data = await res.json();
+        if (!res.ok || !data.success) return;
+
+        const ov = data.overview;
+        document.getElementById('stat-total-circulation').textContent = ov.totalCreditsInCirculation;
+        document.getElementById('stat-available').textContent = ov.totalAvailableCredits;
+        document.getElementById('stat-pending').textContent = ov.totalPendingCredits;
+        document.getElementById('stat-boosts').textContent = ov.activeBoosts;
+        document.getElementById('stat-frozen').textContent = ov.frozenTransactions;
+      } catch (err) {
+        console.error('Failed to load overview:', err);
+      }
+    }
+
+    async function loadFlaggedPairs() {
+      const tbody = document.getElementById('flagged-tbody');
+      try {
+        const res = await fetch('/api/admin/credits/flagged-pairs');
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to load flagged pairs');
+
+        const pairs = data.flaggedPairs || [];
+        document.getElementById('flagged-count').textContent = pairs.length;
+
+        if (pairs.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align:center;padding:2rem;color:var(--text-secondary);">
+                <div style="display:inline-flex;align-items:center;gap:0.4rem;color:#34C759;font-weight:600;">
+                  <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  No suspicious trading pairs detected. Fair play verified!
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = pairs.map(p => `
+          <tr>
+            <td>
+              <a href="/admin/users/${p.user_a_id}" style="font-weight:700;color:var(--text-primary);text-decoration:none;">${escapeHtml(p.user_a_name)}</a>
+              <div class="text-xs text-muted" style="font-family:var(--font-mono);">ID #${p.user_a_id} &bull; ${escapeHtml(p.user_a_email)}</div>
+            </td>
+            <td>
+              <a href="/admin/users/${p.user_b_id}" style="font-weight:700;color:var(--text-primary);text-decoration:none;">${escapeHtml(p.user_b_name)}</a>
+              <div class="text-xs text-muted" style="font-family:var(--font-mono);">ID #${p.user_b_id} &bull; ${escapeHtml(p.user_b_email)}</div>
+            </td>
+            <td style="text-align:center;font-weight:800;font-family:var(--font-mono);">${p.session_count}</td>
+            <td>
+              <span class="flagged-badge">
+                <svg style="width:12px;height:12px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                ${escapeHtml(p.flag_reason)}
+              </span>
+            </td>
+            <td style="text-align:right;">
+              <a href="/admin/users/${p.user_a_id}" class="btn btn-secondary btn-sm" style="font-size:0.75rem;padding:0.25rem 0.6rem;">Investigate</a>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--status-rejected-text);">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    async function loadLedger(page = 1) {
+      currentLedgerPage = page;
+      const tbody = document.getElementById('ledger-tbody');
+
+      const userId = document.getElementById('filter-user-id').value.trim();
+      const type = document.getElementById('filter-type').value;
+      const status = document.getElementById('filter-status').value;
+      const search = document.getElementById('filter-search').value.trim();
+
+      const params = new URLSearchParams({
+        page,
+        limit: 20
+      });
+      if (userId) params.set('user_id', userId);
+      if (type !== 'all') params.set('type', type);
+      if (status !== 'all') params.set('status', status);
+      if (search) params.set('search', search);
+
+      try {
+        const res = await fetch(`/api/admin/credits/ledger?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to load ledger');
+
+        const txs = data.transactions || [];
+        totalLedgerPages = data.totalPages || 1;
+        document.getElementById('ledger-total-count').textContent = `${data.total || 0} record${data.total === 1 ? '' : 's'}`;
+
+        if (txs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-secondary);">No ledger records matching current filters.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = txs.map(t => {
+          const isPos = t.amount > 0;
+          const sign = isPos ? '+' : '';
+          let amtClass = isPos ? 'credit-amount-pos' : 'credit-amount-neg';
+          if (t.status === 'pending') amtClass = 'credit-amount-pending';
+
+          let statusBadge = `<span class="badge badge-neutral" style="font-size:0.72rem;">${t.status}</span>`;
+          if (t.status === 'available') statusBadge = `<span class="badge badge-success" style="font-size:0.72rem;">Available</span>`;
+          else if (t.status === 'pending') statusBadge = `<span class="badge badge-warning" style="font-size:0.72rem;">Pending</span>`;
+          else if (t.status === 'frozen') statusBadge = `<span class="badge badge-danger" style="font-size:0.72rem;">Frozen</span>`;
+          else if (t.status === 'reversed') statusBadge = `<span class="badge" style="background:#6B7280;color:#FFF;font-size:0.72rem;">Reversed</span>`;
+
+          const canReverse = t.status !== 'reversed' && t.type !== 'reversal';
+
+          return `
+            <tr>
+              <td style="font-family:var(--font-mono);font-weight:700;">#${t.id}</td>
+              <td>
+                <div style="font-weight:600;color:var(--text-primary);">${escapeHtml(t.user_name || 'Student')}</div>
+                <div class="text-xs text-muted" style="font-family:var(--font-mono);">ID #${t.user_id} &bull; ${escapeHtml(t.user_email || '')}</div>
+              </td>
+              <td style="font-weight:600;font-size:0.82rem;">${escapeHtml(t.type)}</td>
+              <td style="font-size:0.83rem;color:var(--text-secondary);max-width:260px;word-break:break-word;">
+                ${escapeHtml(t.reason || '')}
+                ${t.session_id ? `<div class="text-xs text-muted" style="font-family:var(--font-mono);">Session #${t.session_id}</div>` : ''}
+              </td>
+              <td style="text-align:right;" class="${amtClass}">${sign}${t.amount}</td>
+              <td style="text-align:center;">${statusBadge}</td>
+              <td style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);">${formatDateTime(t.created_at)}</td>
+              <td style="text-align:center;">
+                ${canReverse ? `
+                  <button class="btn btn-secondary btn-sm" onclick="prefillReverse(${t.id})" style="font-size:0.72rem;padding:0.2rem 0.5rem;" title="Prefill reversal form">
+                    Reverse
+                  </button>
+                ` : '<span class="text-xs text-muted">--</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('ledger-page-info').textContent = `Page ${currentLedgerPage} of ${Math.max(1, totalLedgerPages)}`;
+        document.getElementById('btn-prev-page').disabled = currentLedgerPage <= 1;
+        document.getElementById('btn-next-page').disabled = currentLedgerPage >= totalLedgerPages;
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:1.5rem;color:var(--status-rejected-text);">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function changeLedgerPage(delta) {
+      const target = currentLedgerPage + delta;
+      if (target >= 1 && target <= totalLedgerPages) {
+        loadLedger(target);
+      }
+    }
+
+    function debounceLedgerSearch() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadLedger(1), 350);
+    }
+
+    function prefillReverse(txId) {
+      document.getElementById('reverse-tx-id').value = txId;
+      document.getElementById('reverse-reason').focus();
+      window.scrollTo({ top: document.getElementById('reverse-form').offsetTop - 80, behavior: 'smooth' });
+    }
+
+    async function handleAdjustSubmit(e) {
+      e.preventDefault();
+      const userId = parseInt(document.getElementById('adjust-user-id').value, 10);
+      const amount = parseInt(document.getElementById('adjust-amount').value, 10);
+      const reason = document.getElementById('adjust-reason').value.trim();
+
+      if (!userId || isNaN(amount) || amount === 0 || !reason) {
+        showAlert('Please provide a valid user ID, non-zero amount, and reason.', true);
+        return;
+      }
+
+      const btn = document.getElementById('btn-adjust-submit');
+      btn.disabled = true;
+      btn.textContent = 'Applying Adjustment...';
+
+      try {
+        const res = await fetch('/api/admin/credits/adjust', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: userId, amount, reason })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to adjust balance');
+
+        showAlert(data.message || 'Adjustment applied successfully.');
+        document.getElementById('adjust-form').reset();
+        await loadOverview();
+        await loadLedger(1);
+      } catch (err) {
+        showAlert(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Apply Credit Adjustment';
+      }
+    }
+
+    async function handleReverseSubmit(e) {
+      e.preventDefault();
+      const txId = parseInt(document.getElementById('reverse-tx-id').value, 10);
+      const reason = document.getElementById('reverse-reason').value.trim();
+
+      if (!txId || !reason) {
+        showAlert('Please provide a valid transaction ID and reason.', true);
+        return;
+      }
+
+      if (!confirm(`Are you sure you want to reverse transaction #${txId}? This will record a reversal entry in the ledger.`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-reverse-submit');
+      btn.disabled = true;
+      btn.textContent = 'Reversing...';
+
+      try {
+        const res = await fetch('/api/admin/credits/reverse', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ transaction_id: txId, reason })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Failed to reverse transaction');
+
+        showAlert(data.message || 'Transaction reversed successfully.');
+        document.getElementById('reverse-form').reset();
+        await loadOverview();
+        await loadLedger(1);
+      } catch (err) {
+        showAlert(err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Reverse Transaction';
+      }
+    }
+
+    function formatDateTime(isoString) {
+      if (!isoString) return '--';
+      const d = new Date(isoString);
+      return d.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

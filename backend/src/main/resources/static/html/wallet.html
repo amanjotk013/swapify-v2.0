@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Credit Wallet &amp; Ledger - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-pattern">
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="container" style="max-width:var(--container-max-width);margin:1.5rem auto 4rem auto;padding:0 clamp(1rem, 2.5vw, 2.5rem);box-sizing:border-box;">
+    <!-- Page Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem;">
+      <div>
+        <h1 style="font-size:1.85rem;font-weight:800;color:var(--text-primary);margin:0 0 0.35rem 0;">Student Credit Wallet</h1>
+        <p class="text-secondary" style="margin:0;font-size:0.95rem;">Confirmed balances and immutable transaction ledger for your campus skill exchanges.</p>
+      </div>
+      <a href="/rules" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:600;">
+        <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>How to Earn Credits</span>
+      </a>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="wallet-alert" class="alert hidden" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Wallet Hero Card -->
+    <div class="wallet-hero-card">
+      <div>
+        <span class="text-small text-secondary" style="text-transform:uppercase;letter-spacing:0.05em;font-weight:700;">Available to Spend</span>
+        <div style="display:flex;align-items:baseline;gap:0.6rem;margin-top:0.35rem;">
+          <div class="wallet-balance-big" id="balance-available">--</div>
+          <span style="font-weight:700;color:var(--text-secondary);font-size:1.15rem;">credits</span>
+        </div>
+        <div id="balance-pending-text" class="text-small text-secondary" style="margin-top:0.6rem;display:flex;align-items:center;gap:0.4rem;">
+          <svg style="width:14px;height:14px;color:var(--highlight);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="pending-count">0 credits pending</span> &bull; <span>available after 24 hours</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:0.6rem;align-items:flex-end;">
+        <div class="badge badge-primary" style="padding:0.4rem 0.85rem;font-size:0.8rem;">
+          1 credit = 30 mins session time
+        </div>
+        <div class="text-small text-muted" style="font-size:0.78rem;max-width:280px;text-align:right;">
+          Capped at 4 credits per session. Non-monetary campus token.
+        </div>
+      </div>
+    </div>
+
+    <!-- Low Balance Assistance Card (Hidden by default, shown when balance <= 2) -->
+    <div id="low-balance-card" class="wallet-low-balance-banner hidden">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(255, 149, 0, 0.15);display:flex;align-items:center;justify-content:center;color:#FF9500;flex-shrink:0;">
+          <svg style="width:22px;height:22px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <strong style="color:var(--text-primary);display:block;margin-bottom:0.15rem;">Running low on credits?</strong>
+          <span class="text-small text-secondary">Teach a skill to earn credits, check campus wanted requests, or propose a 2-way skill swap where transfers cancel out!</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <a href="/skills" class="btn btn-secondary btn-sm" style="font-weight:600;">+ Teach a Skill</a>
+        <a href="/browse" class="btn btn-primary btn-sm" style="font-weight:600;">Propose 2-Way Swap</a>
+      </div>
+    </div>
+
+    <!-- Profile Boost Card (Rule 10: Boost my profile costs 5 credits, 7 days higher rank in Browse, max 1 active) -->
+    <div class="card" style="padding:1.25rem 1.5rem;margin-bottom:1.5rem;border-radius:var(--radius-lg);border:1px solid rgba(255,107,107,0.3);background:linear-gradient(135deg, rgba(255,107,107,0.04), rgba(255,142,83,0.04));box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.25rem;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg, #FF6B6B, #FF8E53);display:flex;align-items:center;justify-content:center;color:#FFF;flex-shrink:0;box-shadow:0 4px 12px rgba(255,107,107,0.3);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+              <h2 style="font-size:1.15rem;font-weight:700;margin:0;color:var(--text-primary);">Profile Boost</h2>
+              <span id="boost-status-badge" class="badge" style="display:none;background:linear-gradient(135deg, #FF6B6B, #FF8E53);color:#FFF;font-weight:800;font-size:0.75rem;padding:0.25rem 0.65rem;border-radius:var(--radius-pill);">⚡ Boost Active</span>
+            </div>
+            <p id="boost-status-desc" class="text-small text-secondary" style="margin:0.25rem 0 0 0;">
+              Cost: <strong>5 credits</strong> for <strong>7 days</strong>. Ranks your profile higher in Browse with an eye-catching "Boosted" label. Max 1 active boost at a time.
+            </p>
+          </div>
+        </div>
+        <div id="boost-action-wrap" style="display:flex;align-items:center;gap:0.75rem;">
+          <button id="btn-buy-boost" class="btn btn-primary btn-sm" onclick="buyProfileBoost()" style="background:linear-gradient(135deg, #FF6B6B, #FF8E53);border:none;box-shadow:0 4px 12px rgba(255,107,107,0.25);font-weight:700;padding:0.6rem 1.25rem;">
+            ⚡ Boost Profile (5 Credits)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction Ledger Section -->
+    <div class="card" style="padding:0;overflow:hidden;border:1px solid var(--border-color);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);">
+      <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;background:var(--bg-surface);">
+        <div>
+          <h2 style="font-size:1.15rem;font-weight:700;color:var(--text-primary);margin:0 0 0.2rem 0;">Transaction Ledger</h2>
+          <p class="text-small text-muted" style="margin:0;">Append-only record of confirmed earnings, deductions, and bonuses.</p>
+        </div>
+        <span id="ledger-total-count" class="badge badge-neutral" style="font-family:var(--font-mono);">0 records</span>
+      </div>
+
+      <!-- Ledger Table (Desktop) -->
+      <div class="table-responsive" style="overflow-x:auto;">
+        <table class="credit-tx-table" id="transactions-table">
+          <thead>
+            <tr>
+              <th style="width:170px;">Date &amp; Time</th>
+              <th style="width:190px;">Type</th>
+              <th>Description &amp; Reason</th>
+              <th style="width:110px;text-align:right;">Amount</th>
+              <th style="width:110px;text-align:center;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody">
+            <tr>
+              <td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">
+                <div class="spinner" style="margin:0 auto 0.75rem auto;"></div>
+                Loading transaction history...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div id="pagination-container" style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.5rem;background:var(--bg-surface);border-top:1px solid var(--border-color);">
+        <button id="btn-prev-page" class="btn btn-secondary btn-sm" onclick="changePage(-1)" disabled>&larr; Previous</button>
+        <span id="pagination-info" class="text-small text-secondary" style="font-family:var(--font-mono);">Page 1 of 1</span>
+        <button id="btn-next-page" class="btn btn-secondary btn-sm" onclick="changePage(1)" disabled>Next &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Rule 1 Disclaimer Footer -->
+    <div style="margin-top:2rem;text-align:center;color:var(--text-tertiary);font-size:0.82rem;line-height:1.5;">
+      <p id="rules-disclaimer-text">Credits are NOT money. They cannot be bought, sold, gifted or cashed out. Every skill is valued equally per confirmed minute.</p>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
+  <script src="/js/ui.js"></script>
+  <script>
+    let currentPage = 1;
+    const pageSize = 20;
+    let totalPages = 1;
+    let currentBalance = 0;
+    let boostData = null;
+
+    // Friendly display mappings for transaction types
+    const TYPE_LABELS = {
+      'signup_bonus': 'Signup Bonus',
+      'profile_bonus': 'Profile Complete Bonus',
+      'session_earn': 'Session Teaching',
+      'session_spend': 'Session Learning',
+      'demand_bonus': 'In-Demand Skill Bonus',
+      'review_bonus': '5-Star Review Bonus',
+      'first_session_bonus': 'First Lesson Bonus',
+      'boost_spend': 'Profile Boost',
+      'admin_adjustment': 'Admin Adjustment',
+      'reversal': 'Transaction Reversal'
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadWalletData();
+      await loadTransactions(1);
+      await loadBoostStatus();
+    });
+
+    async function loadWalletData() {
+      try {
+        const res = await fetch('/api/credits/balance');
+        if (res.status === 401) {
+          window.location.href = '/login?redirect=/wallet';
+          return;
+        }
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Failed to load wallet');
+
+        const bal = data.balance;
+        currentBalance = bal.availableBalance;
+        document.getElementById('balance-available').textContent = bal.availableBalance;
+        document.getElementById('pending-count').textContent = `${bal.pendingBalance} credit${bal.pendingBalance === 1 ? '' : 's'} pending`;
+
+        // Low balance banner trigger (balance <= 2)
+        const lowBalanceCard = document.getElementById('low-balance-card');
+        if (data.isLowBalance || bal.availableBalance <= 2) {
+          lowBalanceCard.classList.remove('hidden');
+        } else {
+          lowBalanceCard.classList.add('hidden');
+        }
+
+        if (data.disclaimer) {
+          document.getElementById('rules-disclaimer-text').textContent = data.disclaimer;
+        }
+      } catch (err) {
+        console.error(err);
+        const alertEl = document.getElementById('wallet-alert');
+        alertEl.textContent = 'Could not retrieve your credit balances. Please try again.';
+        alertEl.className = 'alert alert-error';
+        alertEl.classList.remove('hidden');
+      }
+    }
+
+    async function loadBoostStatus() {
+      try {
+        const res = await fetch('/api/credits/boost');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+
+        boostData = data;
+        const badge = document.getElementById('boost-status-badge');
+        const desc = document.getElementById('boost-status-desc');
+        const btn = document.getElementById('btn-buy-boost');
+
+        if (data.hasActiveBoost && data.boost) {
+          badge.style.display = 'inline-flex';
+          const endsAtDate = formatDateTime(data.boost.ends_at);
+          desc.innerHTML = `Your profile is currently <strong>boosted</strong> and ranking at the top in Browse! Active until <strong>${endsAtDate}</strong>.`;
+          btn.disabled = true;
+          btn.style.opacity = '0.65';
+          btn.style.cursor = 'not-allowed';
+          btn.textContent = '⚡ Boost Active';
+        } else {
+          badge.style.display = 'none';
+          const cost = data.cost || 5;
+          const days = data.days || 7;
+          desc.innerHTML = `Cost: <strong>${cost} credits</strong> for <strong>${days} days</strong>. Ranks your profile higher in Browse with an eye-catching "Boosted" label. Max 1 active boost at a time.`;
+          const canAfford = currentBalance >= cost;
+          btn.disabled = false;
+          btn.style.opacity = canAfford ? '1' : '0.85';
+          btn.style.cursor = 'pointer';
+          btn.textContent = `⚡ Boost Profile (${cost} Credits)`;
+          btn.title = canAfford ? 'Click to boost profile for 7 days' : `You have ${currentBalance} credits. You need ${cost} credits to boost.`;
+        }
+      } catch (err) {
+        console.error('Failed to load boost status:', err);
+      }
+    }
+
+    async function buyProfileBoost() {
+      if (boostData && boostData.hasActiveBoost) {
+        alert('You already have an active profile boost.');
+        return;
+      }
+      const cost = (boostData && boostData.cost) || 5;
+      if (currentBalance < cost) {
+        alert(`Insufficient credits. A profile boost requires ${cost} available credits.\n\nYou currently have ${currentBalance} credits. You can earn credits by teaching a skill session or proposing a 2-way swap!`);
+        return;
+      }
+
+      if (!confirm(`Boost your profile for 7 days for ${cost} credits? Your profile will rank at the top in Browse with a "Boosted" badge.`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-buy-boost');
+      btn.disabled = true;
+      btn.textContent = 'Activating Boost...';
+
+      try {
+        const res = await fetch('/api/credits/boost', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Failed to activate profile boost.');
+        }
+
+        const alertEl = document.getElementById('wallet-alert');
+        alertEl.textContent = data.message || '⚡ Profile boosted for 7 days!';
+        alertEl.className = 'alert alert-success';
+        alertEl.classList.remove('hidden');
+
+        await loadWalletData();
+        await loadTransactions(1);
+        await loadBoostStatus();
+      } catch (err) {
+        alert(err.message || 'Failed to activate profile boost');
+        await loadBoostStatus();
+      }
+    }
+
+    async function loadTransactions(page) {
+      currentPage = page;
+      const tbody = document.getElementById('transactions-tbody');
+
+      try {
+        const res = await fetch(`/api/credits/transactions?page=${page}&limit=${pageSize}`);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || 'Failed to load transactions');
+
+        const txs = data.transactions || [];
+        totalPages = data.totalPages || 1;
+        document.getElementById('ledger-total-count').textContent = `${data.total || 0} record${data.total === 1 ? '' : 's'}`;
+
+        if (txs.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align:center;padding:2.5rem;color:var(--text-secondary);">
+                <svg style="width:36px;height:36px;margin:0 auto 0.5rem auto;color:var(--text-tertiary);display:block;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+                No credit transactions recorded yet. Complete a session to see your ledger activity!
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = txs.map(tx => {
+            const dateStr = formatDateTime(tx.createdAt);
+            const friendlyType = TYPE_LABELS[tx.type] || tx.type.replace(/_/g, ' ');
+            const isPending = tx.status === 'pending';
+            const isPos = tx.amount > 0;
+            const amountPrefix = isPos ? '+' : '';
+            
+            let amountClass = 'credit-amount-pos';
+            if (isPending) {
+              amountClass = 'credit-amount-pending';
+            } else if (!isPos) {
+              amountClass = 'credit-amount-neg';
+            }
+
+            let statusBadge = '';
+            if (tx.status === 'available') {
+              statusBadge = '<span class="badge badge-success" style="font-size:0.72rem;padding:0.2rem 0.6rem;">Available</span>';
+            } else if (tx.status === 'pending') {
+              statusBadge = '<span class="badge badge-warning" style="font-size:0.72rem;padding:0.2rem 0.6rem;" title="Hold period: 24 hours">Pending</span>';
+            } else if (tx.status === 'frozen') {
+              statusBadge = '<span class="badge badge-danger" style="font-size:0.72rem;padding:0.2rem 0.6rem;" title="Frozen pending admin review">Frozen</span>';
+            } else {
+              statusBadge = `<span class="badge badge-neutral" style="font-size:0.72rem;padding:0.2rem 0.6rem;">${tx.status}</span>`;
+            }
+
+            return `
+              <tr>
+                <td style="font-family:var(--font-mono);font-size:0.83rem;color:var(--text-secondary);">${dateStr}</td>
+                <td style="font-weight:600;color:var(--text-primary);">${escapeHtml(friendlyType)}</td>
+                <td style="color:var(--text-secondary);font-size:0.87rem;">
+                  <div>${escapeHtml(tx.reason || '')}</div>
+                  ${tx.sessionId ? `<span class="text-small text-muted" style="font-family:var(--font-mono);font-size:0.75rem;">Session #${tx.sessionId}</span>` : ''}
+                </td>
+                <td style="text-align:right;font-size:1rem;" class="${amountClass}">
+                  ${amountPrefix}${tx.amount}
+                </td>
+                <td style="text-align:center;">
+                  ${statusBadge}
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Update pagination controls
+        document.getElementById('pagination-info').textContent = `Page ${currentPage} of ${Math.max(1, totalPages)}`;
+        document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+        document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align:center;padding:2rem;color:var(--status-rejected-text);">
+              Error loading transactions. Please refresh the page.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    function changePage(direction) {
+      const target = currentPage + direction;
+      if (target >= 1 && target <= totalPages) {
+        loadTransactions(target);
+      }
+    }
+
+    function formatDateTime(isoString) {
+      if (!isoString) return '--';
+      const d = new Date(isoString);
+      return d.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

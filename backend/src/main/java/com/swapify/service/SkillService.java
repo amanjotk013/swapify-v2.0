@@ -26,11 +26,13 @@ public class SkillService {
 
     private final SkillRepository skillRepository;
     private final AuthHelper authHelper;
+    private final CreditService creditService;
 
     // Constructor injection
-    public SkillService(SkillRepository skillRepository, AuthHelper authHelper) {
+    public SkillService(SkillRepository skillRepository, AuthHelper authHelper, CreditService creditService) {
         this.skillRepository = skillRepository;
         this.authHelper = authHelper;
+        this.creditService = creditService;
     }
 
     // Retrieves all categories for selection dropdowns.
@@ -152,6 +154,11 @@ public class SkillService {
         // Insert skill entry
         int newEntryId = skillRepository.addUserSkill(user.getId(), targetSkillId, type, level, description);
 
+        // Evaluate profile completion bonus (+3 credits) if user just added a teach skill
+        if ("teach".equals(type)) {
+            creditService.grantProfileBonus(user.getId());
+        }
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
         result.put("message", "Skill added to your " + ("teach".equals(type) ? "teaching" : "learning") + " list!");
@@ -207,6 +214,15 @@ public class SkillService {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
         result.put("message", "Skill removed from your list.");
+        return result;
+    }
+
+    // Retrieves top 5 most wanted skills on campus based on demand counts
+    public Map<String, Object> getTopDemandSkills() {
+        List<Map<String, Object>> skills = skillRepository.getTopDemandSkills();
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("success", true);
+        result.put("skills", skills);
         return result;
     }
 }

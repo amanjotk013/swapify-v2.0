@@ -28,11 +28,13 @@ public class SafetyService {
 
     private final SafetyRepository safetyRepository;
     private final UserRepository userRepository;
+    private final CreditService creditService;
 
     // Constructor injection
-    public SafetyService(SafetyRepository safetyRepository, UserRepository userRepository) {
+    public SafetyService(SafetyRepository safetyRepository, UserRepository userRepository, CreditService creditService) {
         this.safetyRepository = safetyRepository;
         this.userRepository = userRepository;
+        this.creditService = creditService;
     }
 
     // Submits a safety report against another student.
@@ -69,6 +71,9 @@ public class SafetyService {
         }
 
         safetyRepository.createReport(reporter.getId(), reportedUserId, reason.trim(), trimmedDetails);
+
+        // Rule 7: Freezes pending session credits between these users until admin resolution
+        creditService.freezeForReportBetween(reporter.getId(), reportedUserId);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);

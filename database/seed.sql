@@ -1,4 +1,3 @@
--- ==============================================================
 -- Swapify Rich Demo Seed Data (Phase 7 Final Delivery)
 -- 9 Categories, 21 Skills (including 1 pending), 10 Students + 1 Admin,
 -- 6 Swap Requests, 3 Active Chats with Messages,
@@ -6,7 +5,7 @@
 -- 1 Open Safety Report for Admin Moderation, Sample Notifications.
 -- Default student password: Password123!
 -- Administrator password:   AdminPassword123! (admin@swapify.in)
--- ==============================================================
+
 
 USE swapify_db;
 
@@ -24,11 +23,11 @@ TRUNCATE TABLE skills;
 TRUNCATE TABLE categories;
 TRUNCATE TABLE users;
 
--- ==============================================================
+
 -- 1. Users (10 Students + 1 Platform Administrator)
 -- Password for students (1-10): Password123!
 -- Password for admin (99):      AdminPassword123!
--- ==============================================================
+
 INSERT INTO users (id, name, email, password_hash, role, college, city, bio, photo_url, availability, meeting_mode, status) VALUES
   (1, 'Riya Sharma', 'riya@example.com', '$2b$10$/uLOY/isgttruVOdTmMto.vHpmwD.xUno2dlDjIqD4OR1RfDPXpyC', 'user', 'Delhi University', 'New Delhi', 'CS 3rd year student who loves building backend tools. Always wanted to learn acoustic guitar chords for college fest!', NULL, 'Weekdays after 6 PM, Saturdays anytime', 'both', 'active'),
   (2, 'Aman Verma', 'aman@example.com', '$2b$10$/uLOY/isgttruVOdTmMto.vHpmwD.xUno2dlDjIqD4OR1RfDPXpyC', 'user', 'IIT Delhi', 'New Delhi', 'Guitarist in the college band. Looking to learn Python for automation scripts and data analysis.', NULL, 'Weekends 10 AM - 4 PM', 'both', 'active'),
@@ -43,9 +42,9 @@ INSERT INTO users (id, name, email, password_hash, role, college, city, bio, pho
   -- Platform Administrator Account
   (99, 'Swapify Admin', 'admin@swapify.in', '$2b$10$oFmeDKtDnipSJ.4ta6n6GuCPZ.rQuit3pnjz6WCco5USUrQGxSawS', 'admin', 'Swapify HQ', 'New Delhi', 'Platform Administrator & Community Safety Lead', NULL, 'Full-time', 'both', 'active');
 
--- ==============================================================
+
 -- 2. Categories
--- ==============================================================
+
 INSERT INTO categories (id, name) VALUES
   (1, 'Programming & Tech'),
   (2, 'Music & Instruments'),
@@ -57,9 +56,8 @@ INSERT INTO categories (id, name) VALUES
   (8, 'Business & Marketing'),
   (9, 'Culinary & Cooking');
 
--- ==============================================================
 -- 3. Skills
--- ==============================================================
+
 INSERT INTO skills (id, name, category_id, is_approved, suggested_by) VALUES
   (1, 'Python Programming', 1, TRUE, NULL),
   (2, 'Web Development (HTML/CSS/JS)', 1, TRUE, NULL),
@@ -84,9 +82,9 @@ INSERT INTO skills (id, name, category_id, is_approved, suggested_by) VALUES
   -- 21: Pending skill suggested by student (Neha) for Admin Approval demonstration
   (21, 'Generative AI & Prompt Engineering', 1, FALSE, 9);
 
--- ==============================================================
+
 -- 4. User Skills (Teaches and Learns)
--- ==============================================================
+
 INSERT INTO user_skills (user_id, skill_id, type, level, description) VALUES
   -- Riya (1): Teaches Python, Learns Guitar
   (1, 1, 'teach', 'advanced', 'Proficient in Python basics, OOP, scripting, Pandas, and clean code.'),
@@ -119,10 +117,9 @@ INSERT INTO user_skills (user_id, skill_id, type, level, description) VALUES
   (10, 16, 'teach', 'advanced', 'Hatha yoga asanas, breath control, guided meditation, and posture alignment.'),
   (10, 14, 'learn', 'beginner', 'Aperture, shutter speed, ISO exposure triangle, and portrait composition.');
 
--- ==============================================================
 -- 5. Swap Requests
 -- 2 Completed, 2 Accepted, 2 Pending
--- ==============================================================
+
 INSERT INTO swap_requests (id, sender_id, receiver_id, skill_wanted_id, skill_offered_id, message, meeting_mode, status, created_at) VALUES
   -- Request 1: Riya & Aman (Completed Swap)
   (1, 1, 2, 5, 1, 'Hey Aman! Saw you play guitar in the college band. Would love to swap Python lessons for acoustic guitar basics!', 'both', 'completed', DATE_SUB(NOW(), INTERVAL 10 DAY)),
@@ -137,9 +134,9 @@ INSERT INTO swap_requests (id, sender_id, receiver_id, skill_wanted_id, skill_of
   -- Request 6: Kabir -> Rohan (Pending Request)
   (6, 10, 8, 19, 16, 'Hello Rohan! I want to prepare a public talk on mindfulness. Happy to teach you yoga relaxation in exchange.', 'in_person', 'pending', DATE_SUB(NOW(), INTERVAL 5 HOUR));
 
--- ==============================================================
+
 -- 6. Chat Messages (3 Active Accepted Conversations)
--- ==============================================================
+
 -- Conversation 1: Riya & Aman (Request 1)
 INSERT INTO messages (id, request_id, sender_id, body, is_read, created_at) VALUES
   (1, 1, 1, 'Hi Aman! Excited to get started. Do you have an acoustic guitar ready?', TRUE, DATE_SUB(NOW(), INTERVAL 10 DAY)),
@@ -160,10 +157,10 @@ INSERT INTO messages (id, request_id, sender_id, body, is_read, created_at) VALU
   (10, 3, 6, 'De rien Sneha! We will practice greetings, ordering food in a cafe, and asking for directions.', TRUE, DATE_SUB(NOW(), INTERVAL 2 DAY)),
   (11, 3, 5, 'Perfect. I also scheduled an online video call for our session on Saturday. See you then!', FALSE, DATE_SUB(NOW(), INTERVAL 1 DAY));
 
--- ==============================================================
+
 -- 7. Sessions
 -- 2 Completed, 1 Upcoming
--- ==============================================================
+
 INSERT INTO sessions (id, request_id, creator_id, scheduled_at, mode, location_or_link, video_room_token, call_started_at, status, confirmed_by_other, completed_by_user1, completed_by_user2, created_at) VALUES
   -- Session 1: Riya & Aman (Completed Online Session with Jitsi video call)
   (1, 1, 1, DATE_SUB(NOW(), INTERVAL 8 DAY), 'online', 'https://meet.jit.si/swapify-a1b2c3d4e5f67890', 'a1b2c3d4e5f67890', DATE_SUB(NOW(), INTERVAL 8 DAY), 'completed', TRUE, TRUE, TRUE, DATE_SUB(NOW(), INTERVAL 9 DAY)),
@@ -172,9 +169,9 @@ INSERT INTO sessions (id, request_id, creator_id, scheduled_at, mode, location_o
   -- Session 3: Sneha & Vikram (Upcoming Confirmed Online Session in 2 Days)
   (3, 3, 5, DATE_ADD(NOW(), INTERVAL 2 DAY), 'online', 'Swapify In-Browser Video Call (Jitsi)', 'f9e8d7c6b5a43210', NULL, 'confirmed', TRUE, FALSE, FALSE, DATE_SUB(NOW(), INTERVAL 1 DAY));
 
--- ==============================================================
+
 -- 8. Reviews (Left for Completed Sessions)
--- ==============================================================
+
 INSERT INTO reviews (id, session_id, reviewer_id, reviewee_id, rating, comment, created_at) VALUES
   -- Session 1 Reviews:
   (1, 1, 1, 2, 5, 'Aman is a fantastic guitar tutor! He patiently guided me through finger placements and rhythm strumming. Highly recommended!', DATE_SUB(NOW(), INTERVAL 8 DAY)),
@@ -183,15 +180,15 @@ INSERT INTO reviews (id, session_id, reviewer_id, reviewee_id, rating, comment, 
   (3, 2, 3, 4, 5, 'Rahul is an excellent coding mentor. Walked me through CSS Flexbox and media queries step by step!', DATE_SUB(NOW(), INTERVAL 4 DAY)),
   (4, 2, 4, 3, 5, 'Pooja gave me great insights into Figma typography, auto-layout, and color contrast. Amazing swap!', DATE_SUB(NOW(), INTERVAL 4 DAY));
 
--- ==============================================================
+
 -- 9. Safety Reports (1 Sample Report for Admin Moderation Demo)
--- ==============================================================
+
 INSERT INTO reports (id, reporter_id, reported_user_id, reason, details, status, admin_note, created_at) VALUES
   (1, 7, 8, 'spam', 'Student posted repetitive promotional links for a paid third-party test series in introductory messages.', 'pending', NULL, DATE_SUB(NOW(), INTERVAL 12 HOUR));
 
--- ==============================================================
+
 -- 10. Notifications (Sample In-App Activity)
--- ==============================================================
+
 INSERT INTO notifications (user_id, type, text, link, is_read, created_at) VALUES
   (1, 'new_review', '⭐ Aman Verma left you a 5-star review: "Riya explained Python functions and data structures with..."', '/profile/1', TRUE, DATE_SUB(NOW(), INTERVAL 8 DAY)),
   (1, 'session_completed', '🎉 Both partners confirmed completion of the swap!', '/sessions?tab=completed', TRUE, DATE_SUB(NOW(), INTERVAL 8 DAY)),

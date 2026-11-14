@@ -28,12 +28,20 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final AuthService authService;
     private final AuthHelper authHelper;
+    private final CreditService creditService;
+    private final RewardService rewardService;
 
     // Constructor injection for dependencies
-    public ProfileService(UserRepository userRepository, AuthService authService, AuthHelper authHelper) {
+    public ProfileService(UserRepository userRepository,
+                          AuthService authService,
+                          AuthHelper authHelper,
+                          CreditService creditService,
+                          RewardService rewardService) {
         this.userRepository = userRepository;
         this.authService = authService;
         this.authHelper = authHelper;
+        this.creditService = creditService;
+        this.rewardService = rewardService;
     }
 
     // Retrieves the private profile of the currently logged-in user.
@@ -45,6 +53,8 @@ public class ProfileService {
         result.put("success", true);
         result.put("profile", user);
         result.put("completeness", completeness);
+        result.put("level", rewardService.getUserLevel(user.getId()));
+        result.put("badges", rewardService.getUserBadgesWithStatus(user.getId()));
         return result;
     }
 
@@ -80,6 +90,11 @@ public class ProfileService {
         // Fetch updated record and recalculate completeness
         User updatedUser = userRepository.findById(user.getId());
         Completeness completeness = authService.calculateCompleteness(updatedUser);
+
+        // Evaluate profile completion bonus (+3 credits)
+        if (completeness.getPercentage() >= 100) {
+            creditService.grantProfileBonus(user.getId());
+        }
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
@@ -142,6 +157,11 @@ public class ProfileService {
         User updatedUser = userRepository.findById(user.getId());
         Completeness completeness = authService.calculateCompleteness(updatedUser);
 
+        // Evaluate profile completion bonus (+3 credits)
+        if (completeness.getPercentage() >= 100) {
+            creditService.grantProfileBonus(user.getId());
+        }
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);
         result.put("message", "Profile photo uploaded successfully!");
@@ -192,6 +212,8 @@ public class ProfileService {
         userMap.put("rating", ratingStats);
         userMap.put("completedSwaps", completedSwaps);
         userMap.put("reviews", reviews);
+        userMap.put("level", rewardService.getUserLevel(targetUserId));
+        userMap.put("badges", rewardService.getUserBadgesWithStatus(targetUserId));
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("success", true);

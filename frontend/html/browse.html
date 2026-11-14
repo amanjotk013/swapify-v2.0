@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Explore Skills &amp; Partners - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -57,6 +57,11 @@
       transform: translateY(-4px);
       box-shadow: var(--shadow-lg), var(--glass-specular);
       border-color: rgba(255, 255, 255, 0.95);
+    }
+    .partner-card-boosted {
+      border: 1.5px solid rgba(255, 107, 107, 0.45) !important;
+      background: linear-gradient(180deg, rgba(255, 245, 242, 0.75) 0%, rgba(255, 255, 255, 0.9) 100%) !important;
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.15), var(--glass-specular);
     }
     .partner-avatar {
       width: 54px;
@@ -114,6 +119,27 @@
   <div id="navbar-mobile"></div>
 
   <main class="app-container">
+    <!-- Most Wanted on Campus (Top High-Demand Skills) -->
+    <section class="card card-glass mb-3" style="padding:1.25rem 1.6rem;border-radius:var(--radius-xl);text-align:left;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:0.85rem;">
+        <div style="display:inline-flex;align-items:center;gap:0.5rem;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#FFF3E0;color:#B45309;font-size:0.85rem;">🔥</span>
+          <h2 style="font-size:1.05rem;font-weight:800;color:var(--text-main);margin:0;letter-spacing:-0.01em;">Most Wanted on Campus</h2>
+          <span class="badge" style="background:rgba(10,132,255,0.08);color:var(--primary);font-size:0.72rem;font-weight:700;">Top 5 in demand</span>
+        </div>
+        <a href="/wanted" class="btn btn-secondary btn-sm" style="font-size:0.8rem;padding:0.3rem 0.75rem;display:inline-flex;align-items:center;gap:0.35rem;">
+          <span>Open Wanted Board</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+      <p class="text-small text-muted" style="margin:0 0 0.85rem 0;">
+        Teach one of these in-demand skills to earn an extra <strong>+1 demand bonus credit</strong>! Click any skill to find students or filter partners.
+      </p>
+      <div id="top-demand-skills-row" style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+        <span class="text-small text-muted">Loading high-demand skills...</span>
+      </div>
+    </section>
+
     <!-- Search and Filter Header (Frosted Glass Panel) -->
     <section class="browse-hero-card">
       <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:var(--primary-soft);border-radius:var(--radius-pill);font-size:0.78rem;font-weight:700;color:#00468D;margin-bottom:0.75rem;">
@@ -123,9 +149,6 @@
       <h1 style="font-size:2rem;font-weight:800;color:var(--text-main);margin-bottom:0.35rem;letter-spacing:-0.025em;">
         Find Skill Swap Partners
       </h1>
-      <p class="text-muted" style="max-width:560px;margin-bottom:0;">
-        Search college peers teaching what you want to learn. Trade your expertise for free.
-      </p>
 
       <!-- Search Input -->
       <form id="search-form" onsubmit="event.preventDefault(); triggerSearch(1);">
@@ -220,13 +243,14 @@
   </main>
 
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     let currentPage = 1;
     let debounceTimer = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await loadCategories();
+      await loadTopDemandSkills();
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('q')) document.getElementById('search-box').value = urlParams.get('q');
       if (urlParams.get('category_id')) document.getElementById('filter-category').value = urlParams.get('category_id');
@@ -236,6 +260,43 @@
 
       await triggerSearch(1);
     });
+
+    async function loadTopDemandSkills() {
+      const container = document.getElementById('top-demand-skills-row');
+      try {
+        const res = await fetch('/api/skills/demand');
+        const data = await res.json();
+        if (!data.success || !data.skills || data.skills.length === 0) {
+          container.innerHTML = '<span class="text-small text-muted">No high-demand skills recorded yet.</span>';
+          return;
+        }
+
+        container.innerHTML = data.skills.map(skill => `
+          <button type="button" onclick="filterByDemandSkill('${escapeHtml(skill.name)}')" class="skill-tag" style="cursor:pointer;border:1px solid rgba(10,132,255,0.2);background:rgba(255,255,255,0.8);display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 0.75rem;border-radius:var(--radius-pill);transition:all 0.2s ease;">
+            <span style="font-weight:700;color:var(--text-main);font-size:0.85rem;">${escapeHtml(skill.name)}</span>
+            ${skill.is_in_demand ? `<span class="badge" style="background:#FFF3E0;color:#B45309;border:1px solid #FCD34D;font-size:0.68rem;padding:0.1rem 0.45rem;font-weight:700;border-radius:var(--radius-pill);">In demand (+1 bonus)</span>` : ''}
+            <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">(${skill.wanted_count || 0} wanted)</span>
+          </button>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = '<span class="text-small text-muted">Could not load campus demand tags.</span>';
+      }
+    }
+
+    function filterByDemandSkill(skillName) {
+      document.getElementById('search-box').value = skillName;
+      triggerSearch(1);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     async function loadCategories() {
       try {
@@ -318,9 +379,11 @@
 
         const skillsHtml = user.teachSkills && user.teachSkills.length > 0
           ? user.teachSkills.map(s => `
-              <span class="skill-tag">
-                <span class="skill-level-dot ${s.level.toLowerCase()}"></span>
-                ${s.skill_name} <span style="font-size:0.72rem;color:var(--text-muted);">&bull; ${s.level}</span>
+              <span class="skill-tag" style="display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+                <span class="skill-level-dot ${s.level ? s.level.toLowerCase() : 'beginner'}"></span>
+                <span>${escapeHtml(s.skill_name)}</span>
+                <span style="font-size:0.72rem;color:var(--text-muted);">&bull; ${escapeHtml(s.level)}</span>
+                ${s.is_in_demand ? `<span class="badge" style="background:#FFF3E0;color:#B45309;border:1px solid #FCD34D;font-size:0.68rem;padding:0.1rem 0.45rem;font-weight:700;border-radius:var(--radius-pill);">In demand (+1 bonus)</span>` : ''}
               </span>
             `).join('')
           : '<p class="text-small text-muted" style="margin:0;">No teaching skills listed yet.</p>';
@@ -333,9 +396,14 @@
 
         const modeClass = user.meeting_mode === 'online' ? 'category-pill category-tech' : 'category-pill category-design';
 
+        const boostedBadgeHtml = user.is_boosted
+          ? `<span class="badge" style="background:linear-gradient(135deg, #FF6B6B, #FF8E53);color:#FFF;font-weight:800;font-size:0.72rem;padding:0.2rem 0.65rem;border-radius:var(--radius-pill);display:inline-flex;align-items:center;gap:0.3rem;box-shadow:0 2px 6px rgba(255,107,107,0.3);"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Boosted</span>`
+          : '';
+
         return `
-          <div class="partner-card">
+          <div class="partner-card ${user.is_boosted ? 'partner-card-boosted' : ''}">
             <div>
+              ${user.is_boosted ? `<div style="display:flex;justify-content:flex-end;margin-bottom:0.4rem;">${boostedBadgeHtml}</div>` : ''}
               <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
                 ${avatarHtml}
                 <div>

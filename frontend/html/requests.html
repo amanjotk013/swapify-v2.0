@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Swap Proposals - Swapify</title>
-  <link rel="stylesheet" href="/css/style.css?v=logo3">
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -110,6 +110,80 @@
       font-size: 0.75rem;
       color: var(--text-tertiary);
     }
+
+    /* Learning Plan Container Styles */
+    .plan-card-box {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(10, 132, 255, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.25rem;
+      margin-top: 1.2rem;
+      box-shadow: 0 2px 10px rgba(10, 132, 255, 0.04);
+    }
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .plan-badge-proposed {
+      background: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .plan-badge-active {
+      background: rgba(10, 132, 255, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(10, 132, 255, 0.25);
+    }
+    .plan-badge-completed {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .plan-progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.06);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .plan-progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0a84ff, #6366f1);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+
+    /* Modal Backdrop and Card */
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .custom-modal-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      animation: riseIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
   </style>
 </head>
 <body>
@@ -133,9 +207,6 @@
       <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin-bottom:0.35rem;letter-spacing:-0.03em;">
         Swap Proposals
       </h1>
-      <p class="text-secondary" style="margin:0;font-size:0.95rem;">
-        Review incoming peer skill swap requests and track the proposals you have sent.
-      </p>
     </div>
 
     <div id="alert-banner" class="alert" style="margin-bottom:1.5rem;"></div>
@@ -167,17 +238,6 @@
         <div class="skeleton skeleton-box" style="height:70px;margin-bottom:1rem;border-radius:var(--radius-md);"></div>
         <div class="skeleton skeleton-text" style="width:60%;height:16px;"></div>
       </div>
-      <div class="request-card" style="margin-bottom:1.25rem;">
-        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
-          <div class="skeleton" style="width:48px;height:48px;border-radius:50%;"></div>
-          <div style="flex:1;">
-            <div class="skeleton skeleton-title" style="width:35%;height:18px;margin-bottom:0.4rem;"></div>
-            <div class="skeleton skeleton-text" style="width:30%;height:14px;"></div>
-          </div>
-        </div>
-        <div class="skeleton skeleton-box" style="height:70px;margin-bottom:1rem;border-radius:var(--radius-md);"></div>
-        <div class="skeleton skeleton-text" style="width:50%;height:16px;"></div>
-      </div>
     </div>
 
     <!-- Request Cards List -->
@@ -197,14 +257,218 @@
     </div>
   </main>
 
+  <!-- Modal: Create Learning Plan -->
+  <div id="modal-plan" class="custom-modal-backdrop" style="display:none;" onclick="if(event.target===this)closePlanModal()">
+    <div class="custom-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(10,132,255,0.1);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">📋</div>
+          <div>
+            <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--text-primary);">Set Up Learning Plan</h3>
+            <p style="margin:0.15rem 0 0 0;font-size:0.8rem;color:var(--text-secondary);">Target 3 to 10 sessions to earn a peer completion certificate</p>
+          </div>
+        </div>
+        <button type="button" onclick="closePlanModal()" style="border:none;background:transparent;cursor:pointer;color:var(--text-tertiary);font-size:1.2rem;line-height:1;">✕</button>
+      </div>
+
+      <div id="modal-plan-alert" class="alert" style="display:none;margin-bottom:1rem;"></div>
+
+      <form id="create-plan-form" onsubmit="submitCreatePlan(event)">
+        <input type="hidden" id="plan-modal-request-id" value="">
+        
+        <div class="form-group" style="margin-bottom:1.1rem;">
+          <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:0.4rem;color:var(--text-primary);">Skill to Learn & Certify *</label>
+          <select id="plan-modal-skill-id" class="input" style="width:100%;height:42px;border-radius:var(--radius-md);" required>
+            <!-- dynamically filled -->
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.1rem;">
+          <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:0.4rem;color:var(--text-primary);">
+            Planned Sessions *
+            <span style="font-weight:400;color:var(--text-secondary);font-size:0.8rem;">(3 to 10 sessions)</span>
+          </label>
+          <input type="number" id="plan-modal-sessions" min="3" max="10" value="4" class="input" style="width:100%;height:42px;border-radius:var(--radius-md);" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+            <label style="font-size:0.85rem;font-weight:600;color:var(--text-primary);margin:0;">Short Learning Goal *</label>
+            <span id="plan-goal-counter" style="font-size:0.75rem;color:var(--text-tertiary);font-family:var(--font-mono);">0 / 150</span>
+          </div>
+          <input type="text" id="plan-modal-goal" maxlength="150" placeholder="e.g. Master React Hooks and component lifecycle" class="input" style="width:100%;height:42px;border-radius:var(--radius-md);" required oninput="updateGoalCounter(this)">
+          <div style="font-size:0.78rem;color:var(--text-tertiary);margin-top:0.35rem;">Max 150 characters. Keep it clear and measurable.</div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+          <button type="button" onclick="closePlanModal()" class="btn btn-secondary" style="min-height:40px;">Cancel</button>
+          <button type="submit" id="plan-modal-submit-btn" class="btn btn-primary" style="min-height:40px;">Propose Plan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Mark Complete (Teacher) -->
+  <div id="modal-complete" class="custom-modal-backdrop" style="display:none;" onclick="if(event.target===this)closeCompleteModal()">
+    <div class="custom-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);color:#059669;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🎓</div>
+          <div>
+            <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--text-primary);">Mark Course Complete</h3>
+            <p style="margin:0.15rem 0 0 0;font-size:0.8rem;color:var(--text-secondary);">Summarize syllabus and topics covered</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCompleteModal()" style="border:none;background:transparent;cursor:pointer;color:var(--text-tertiary);font-size:1.2rem;line-height:1;">✕</button>
+      </div>
+
+      <div id="modal-complete-alert" class="alert" style="display:none;margin-bottom:1rem;"></div>
+
+      <form id="mark-complete-form" onsubmit="submitMarkComplete(event)">
+        <input type="hidden" id="complete-modal-plan-id" value="">
+
+        <div class="form-group" style="margin-bottom:1.25rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+            <label style="font-size:0.85rem;font-weight:600;color:var(--text-primary);margin:0;">Topics Covered *</label>
+            <span id="complete-topics-counter" style="font-size:0.75rem;color:var(--text-tertiary);font-family:var(--font-mono);">0 / 200</span>
+          </div>
+          <textarea id="complete-modal-topics" maxlength="200" rows="3" placeholder="e.g. Variables, functions, loops, DOM manipulation and a practical weather app project." class="input" style="width:100%;height:auto;padding:0.6rem 0.8rem;border-radius:var(--radius-md);resize:vertical;" required oninput="updateTopicsCounter(this)"></textarea>
+          <div style="font-size:0.78rem;color:var(--text-tertiary);margin-top:0.35rem;">Printed directly on the certificate (max 200 characters).</div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.03);border-radius:var(--radius-md);padding:0.75rem 1rem;font-size:0.8rem;color:var(--text-secondary);margin-bottom:1.25rem;">
+          ℹ️ Server criteria: Minimum 3 completed sessions and 120 total minutes are verified on server.
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+          <button type="button" onclick="closeCompleteModal()" class="btn btn-secondary" style="min-height:40px;">Cancel</button>
+          <button type="submit" id="complete-modal-submit-btn" class="btn btn-primary" style="min-height:40px;">Submit Completion</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Claim Certificate -->
+  <div id="modal-claim" class="custom-modal-backdrop" style="display:none;" onclick="if(event.target===this)closeClaimModal()">
+    <div class="custom-modal-card" style="max-width:580px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div style="width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.1);color:#059669;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">📜</div>
+          <div>
+            <h3 style="margin:0;font-size:1.15rem;font-weight:700;color:var(--text-primary);">Claim Completion Certificate</h3>
+            <p style="margin:0.15rem 0 0 0;font-size:0.8rem;color:var(--text-secondary);">Verify recipient name before permanent generation</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeClaimModal()" style="border:none;background:transparent;cursor:pointer;color:var(--text-tertiary);font-size:1.2rem;line-height:1;">✕</button>
+      </div>
+
+      <!-- Warning Callout -->
+      <div style="background:#fffbeb;border:1px solid #fef3c7;border-left:4px solid #f59e0b;padding:0.75rem 0.9rem;border-radius:var(--radius-md);margin-bottom:1rem;display:flex;align-items:flex-start;gap:0.5rem;">
+        <span style="font-size:1.1rem;line-height:1.2;">⚠️</span>
+        <div style="font-size:0.82rem;color:#92400e;line-height:1.45;">
+          <strong>Warning:</strong> Use your real name. You cannot change it after the certificate is issued. Name corrections can only be made by an administrator with a recorded reason.
+        </div>
+      </div>
+
+      <div id="modal-claim-alert" class="alert" style="display:none;margin-bottom:1rem;"></div>
+
+      <form id="claim-certificate-form" onsubmit="submitClaimCertificate(event)">
+        <input type="hidden" id="claim-modal-plan-id" value="">
+
+        <!-- Name Choice Selection -->
+        <div style="margin-bottom:1rem;">
+          <label style="display:block;font-size:0.85rem;font-weight:700;color:var(--text-primary);margin-bottom:0.5rem;">
+            Which name should appear on your certificate?
+          </label>
+
+          <label style="display:flex;align-items:center;gap:0.6rem;padding:0.65rem 0.85rem;border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-md);margin-bottom:0.5rem;cursor:pointer;background:rgba(255,255,255,0.7);">
+            <input type="radio" name="claimNameOption" value="profile" id="radio-name-profile" checked onchange="toggleNameChoice()">
+            <span style="font-size:0.88rem;color:var(--text-primary);">
+              Use my profile name (<strong id="claim-profile-name-display">Student</strong>)
+            </span>
+          </label>
+
+          <label style="display:flex;align-items:center;gap:0.6rem;padding:0.65rem 0.85rem;border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-md);cursor:pointer;background:rgba(255,255,255,0.7);">
+            <input type="radio" name="claimNameOption" value="custom" id="radio-name-custom" onchange="toggleNameChoice()">
+            <span style="font-size:0.88rem;color:var(--text-primary);">
+              Use a different name (e.g. Full Legal / College Name)
+            </span>
+          </label>
+
+          <div id="custom-name-field-group" style="display:none;margin-top:0.75rem;padding-left:1.75rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;">
+              <span style="font-size:0.8rem;font-weight:600;color:var(--text-primary);">Enter Real Name:</span>
+              <span id="claim-custom-counter" style="font-size:0.75rem;color:var(--text-tertiary);font-family:var(--font-mono);">0 / 60</span>
+            </div>
+            <input type="text" id="claim-custom-name-input" maxlength="60" placeholder="e.g. Riya Sharma or रिया शर्मा" class="input" style="width:100%;height:40px;border-radius:var(--radius-md);" oninput="updateClaimLivePreview()">
+            <div style="font-size:0.76rem;color:var(--text-tertiary);margin-top:0.25rem;">
+              2 to 60 characters. Unicode letters, spaces, dots, hyphens, and apostrophes only.
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Certificate Preview Card -->
+        <div style="margin-bottom:1.25rem;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:0.4rem;">
+            Live Certificate Preview
+          </div>
+          <div style="background:linear-gradient(135deg, #f8fafc, #f1f5f9);border:2px double rgba(10,132,255,0.25);border-radius:var(--radius-lg);padding:1.25rem;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,0.04);">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+              <span style="font-weight:700;color:var(--primary);">Swapify</span>
+              <span style="font-family:var(--font-mono);">ID: SWP-2611-XXXXXXXX</span>
+            </div>
+            <div style="text-align:center;padding:0.4rem 0;">
+              <div style="font-size:0.72rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;font-weight:600;">Certificate of Completion</div>
+              <div style="font-size:0.75rem;color:var(--text-tertiary);margin-bottom:0.35rem;">This certifies that</div>
+              <div id="claim-preview-name" style="font-family:Georgia, serif;font-style:italic;font-size:1.4rem;font-weight:700;color:#0f172a;text-decoration:underline;text-underline-offset:4px;margin-bottom:0.4rem;word-break:break-word;">
+                Riya Sharma
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-tertiary);">has completed learning</div>
+              <div id="claim-preview-skill" style="font-size:1.1rem;font-weight:800;color:var(--primary);letter-spacing:0.5px;margin:0.25rem 0;">
+                Python Basics
+              </div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.3rem;">
+                Taught one-to-one by <span id="claim-preview-teacher" style="font-weight:600;">Aman Verma</span> over <span id="claim-preview-sessions" style="font-weight:600;">4 sessions</span> and <span id="claim-preview-hours" style="font-weight:600;">4.0 hours</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+          <button type="button" onclick="closeClaimModal()" class="btn btn-secondary" style="min-height:40px;">Cancel</button>
+          <button type="submit" id="claim-modal-submit-btn" class="btn btn-primary" style="min-height:40px;background:#059669;border-color:#059669;font-weight:600;">
+            Confirm &amp; Generate Certificate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/js/auth.js"></script>
-  <script src="/js/navbar.js?v=logo3"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
   <script>
     let currentTab = 'received';
+    let currentUserId = null;
+    let currentUserProfile = null;
+    const requestCache = {};
+    const planCache = {};
+    const certCache = {};
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
 
     document.addEventListener('DOMContentLoaded', async () => {
       const auth = await requireAuth();
       if (!auth) return;
+      currentUserId = auth.user.id;
+      currentUserProfile = auth.user;
 
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('tab') === 'sent') {
@@ -258,8 +522,14 @@
           return;
         }
 
+        // Cache requests for modal access
+        list.forEach(r => { requestCache[r.id] = r; });
+
         renderRequests(tab, list);
         document.getElementById('requests-list').style.display = 'block';
+
+        // Load learning plan widgets for accepted requests
+        loadAcceptedPlans(list);
       } catch (err) {
         document.getElementById('loading').style.display = 'none';
         showAlert('alert-banner', 'Network error while loading requests.');
@@ -289,14 +559,14 @@
         const partnerId = isReceived ? req.sender_id : req.receiver_id;
 
         const avatarHtml = partnerPhoto
-          ? `<img src="${partnerPhoto}" alt="${partnerName}" class="avatar avatar-md" style="width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow-sm);border:2px solid #FFFFFF;">`
-          : `<div class="avatar-placeholder" style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#FFFFFF;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);border:2px solid #FFFFFF;">${partnerName.charAt(0).toUpperCase()}</div>`;
+          ? `<img src="${escapeHtml(partnerPhoto)}" alt="${escapeHtml(partnerName)}" class="avatar avatar-md" style="width:48px;height:48px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow-sm);border:2px solid #FFFFFF;">`
+          : `<div class="avatar-placeholder" style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#FFFFFF;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);border:2px solid #FFFFFF;">${escapeHtml(partnerName.charAt(0).toUpperCase())}</div>`;
 
         const wantsLabel = isReceived ? 'Wants to learn your' : 'You asked to learn';
         const offersLabel = isReceived ? 'Offers to teach you' : 'You offered to teach';
 
         const offersText = req.skill_offered_name
-          ? `<span style="font-weight:700;color:var(--text-primary);">${req.skill_offered_name}</span>`
+          ? `<span style="font-weight:700;color:var(--text-primary);">${escapeHtml(req.skill_offered_name)}</span>`
           : '<span style="font-style:italic;color:var(--text-tertiary);">One-way mentorship (no skill offered in return)</span>';
 
         let modeIcon = '';
@@ -377,6 +647,11 @@
           ? new Date(req.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
           : '';
 
+        // Container placeholder for Learning Plan when accepted
+        const planMountHtml = req.status === 'accepted'
+          ? `<div id="plan-container-${req.id}" class="plan-mount" style="margin-top:1rem;"></div>`
+          : '';
+
         return `
           <div class="request-card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
@@ -384,58 +659,519 @@
                 <a href="/profile/${partnerId}" style="text-decoration:none;">${avatarHtml}</a>
                 <div>
                   <h3 style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin:0 0 0.2rem 0;">
-                    <a href="/profile/${partnerId}" style="color:inherit;text-decoration:none;">${partnerName}</a>
+                    <a href="/profile/${partnerId}" style="color:inherit;text-decoration:none;">${escapeHtml(partnerName)}</a>
                   </h3>
                   <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--text-secondary);">
                     <svg style="width:13px;height:13px;color:var(--text-tertiary);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span>${partnerCollege || 'College Student'} &bull; ${partnerCity || 'India'}</span>
+                    <span>${escapeHtml(partnerCollege || 'College Student')} &bull; ${escapeHtml(partnerCity || 'India')}</span>
                   </div>
                 </div>
               </div>
-              <div style="text-align:right;">
-                <span class="badge ${statusBadgeClass}" style="text-transform:uppercase;font-weight:700;letter-spacing:0.5px;font-size:0.72rem;">
-                  ${req.status}
-                </span>
-                <div class="date-stamp-mono" style="margin-top:0.35rem;">
-                  ${dateFormatted}
-                </div>
+              <div style="display:flex;align-items:center;gap:0.6rem;">
+                <span class="badge ${statusBadgeClass}">${escapeHtml(req.status)}</span>
+                <span class="date-stamp-mono">${dateFormatted}</span>
               </div>
             </div>
 
-            <!-- Swap Trade Details Box -->
             <div class="trade-details-box">
-              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
-                <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(10, 132, 255, 0.1);color:var(--primary);flex-shrink:0;">
-                  <svg style="width:13px;height:13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
-                </span>
-                <span>${wantsLabel}: <strong style="color:var(--primary);">${req.skill_wanted_name}</strong></span>
+              <div style="margin-bottom:0.4rem;">
+                <span style="color:var(--text-secondary);font-size:0.84rem;">${wantsLabel}: </span>
+                <span style="font-weight:700;color:var(--primary);">${escapeHtml(req.skill_wanted_name || '')}</span>
               </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
-                <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:rgba(94, 92, 230, 0.1);color:var(--secondary);flex-shrink:0;">
-                  <svg style="width:13px;height:13px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
-                </span>
-                <span>${offersLabel}: ${offersText}</span>
+              <div style="margin-bottom:0.4rem;">
+                <span style="color:var(--text-secondary);font-size:0.84rem;">${offersLabel}: </span>
+                ${offersText}
               </div>
-              <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--text-secondary);padding-top:0.45rem;border-top:1px dashed rgba(0, 0, 0, 0.08);">
-                <span>Preferred Format:</span>
-                <span style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.15rem 0.55rem;background:rgba(0, 0, 0, 0.04);border-radius:var(--radius-full);font-weight:600;color:var(--text-primary);">
-                  ${modeIcon}
-                  <span>${modeLabel}</span>
-                </span>
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:var(--text-tertiary);margin-top:0.4rem;">
+                ${modeIcon}
+                <span>${modeLabel}</span>
               </div>
             </div>
 
-            <!-- Message Quote -->
             ${req.message ? `
               <div class="proposal-message-quote">
-                "${req.message}"
+                "${escapeHtml(req.message)}"
               </div>
             ` : ''}
+
+            ${planMountHtml}
 
             ${actionButtonsHtml}
           </div>
         `;
       }).join('');
+    }
+
+    // Fetches and renders learning plan for accepted swap proposals
+    async function loadAcceptedPlans(list) {
+      const accepted = list.filter(r => r.status === 'accepted');
+      for (const req of accepted) {
+        const mount = document.getElementById(`plan-container-${req.id}`);
+        if (!mount) continue;
+
+        try {
+          const res = await fetch(`/api/plans/request/${req.id}`);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const plan = data.plan;
+          let cert = null;
+          if (plan) {
+            planCache[plan.id] = plan;
+            if (plan.status === 'completed') {
+              try {
+                const cRes = await fetch(`/api/certificates/plan/${plan.id}`);
+                if (cRes.ok) {
+                  const cData = await cRes.json();
+                  cert = cData.certificate;
+                  if (cert) certCache[plan.id] = cert;
+                }
+              } catch (ignored) {}
+            }
+          }
+          renderPlanWidget(req, plan, mount, cert);
+        } catch (err) {
+          console.warn('Failed to load plan for request #' + req.id, err);
+        }
+      }
+    }
+
+    // Renders the interactive Learning Plan card
+    function renderPlanWidget(req, plan, container, cert = null) {
+      if (!plan) {
+        // No plan proposed yet
+        container.innerHTML = `
+          <div style="background:linear-gradient(135deg, rgba(10,132,255,0.05), rgba(99,102,241,0.05));border:1px dashed rgba(10,132,255,0.28);border-radius:var(--radius-lg);padding:1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.8rem;">
+            <div style="flex:1;min-width:220px;">
+              <div style="display:flex;align-items:center;gap:0.45rem;font-size:0.9rem;font-weight:700;color:var(--text-primary);">
+                <span>📋 Course Learning Plan</span>
+                <span style="font-size:0.7rem;font-weight:700;padding:0.15rem 0.5rem;border-radius:var(--radius-full);background:rgba(10,132,255,0.1);color:var(--primary);text-transform:uppercase;">Certificate Track</span>
+              </div>
+              <p style="margin:0.25rem 0 0 0;font-size:0.82rem;color:var(--text-secondary);line-height:1.45;">
+                Set a goal and 3-10 planned sessions to earn an official peer-taught Certificate of Completion.
+              </p>
+            </div>
+            <button onclick="openPlanModal(${req.id})" class="btn btn-secondary btn-sm" style="font-weight:600;display:inline-flex;align-items:center;gap:0.35rem;border-color:rgba(10,132,255,0.3);color:var(--primary);">
+              <span>Set Up Plan</span>
+              <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Plan exists
+      const isTeacher = currentUserId === plan.teacherId;
+      const isLearner = currentUserId === plan.learnerId;
+      const progressPercent = Math.min(100, Math.round(((plan.completedSessions || 0) / plan.plannedSessions) * 100));
+      const hoursDecimal = ((plan.totalMinutes || 0) / 60).toFixed(1);
+
+      let statusBadge = '';
+      let actionArea = '';
+
+      if (plan.status === 'proposed') {
+        statusBadge = '<span class="plan-badge plan-badge-proposed">Proposed</span>';
+        if (!isTeacher && !isLearner) {
+          actionArea = '';
+        } else if ((isLearner && plan.teacherId !== currentUserId) || (isTeacher && plan.learnerId !== currentUserId)) {
+          // If the current user is the partner who needs to confirm
+          actionArea = `
+            <div style="margin-top:0.75rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+              <span style="font-size:0.8rem;color:var(--text-secondary);">Your partner proposed this plan. Ready to start?</span>
+              <button onclick="handleConfirmPlan(${plan.id})" class="btn btn-primary btn-sm" style="font-weight:600;padding:0.4rem 1rem;">
+                ✅ Confirm Learning Plan
+              </button>
+            </div>
+          `;
+        } else {
+          actionArea = `
+            <div style="margin-top:0.6rem;font-size:0.82rem;color:#d97706;display:flex;align-items:center;gap:0.4rem;">
+              <span class="loading-spinner" style="width:12px;height:12px;border-width:2px;border-color:#d97706 transparent transparent transparent;"></span>
+              <span>Awaiting partner confirmation to activate progress tracking.</span>
+            </div>
+          `;
+        }
+      } else if (plan.status === 'active') {
+        statusBadge = '<span class="plan-badge plan-badge-active">Active Track</span>';
+        if (isTeacher) {
+          const eligible = (plan.completedSessions >= plan.plannedSessions) && (plan.completedSessions >= 3) && (plan.totalMinutes >= 120);
+          if (eligible) {
+            actionArea = `
+              <div style="margin-top:0.85rem;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:var(--radius-md);padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                <span style="font-size:0.83rem;color:#059669;font-weight:600;">✨ All requirements met! You can now mark this course complete.</span>
+                <button onclick="openCompleteModal(${plan.id})" class="btn btn-primary btn-sm" style="background:#059669;border-color:#059669;font-weight:600;">
+                  🎓 Mark Course Complete
+                </button>
+              </div>
+            `;
+          } else {
+            actionArea = `
+              <div style="margin-top:0.6rem;font-size:0.8rem;color:var(--text-tertiary);">
+                Target: ${plan.plannedSessions} sessions. Server requires &ge; 3 completed sessions & &ge; 120 mins before completion.
+              </div>
+            `;
+          }
+        } else {
+          actionArea = `
+            <div style="margin-top:0.6rem;font-size:0.8rem;color:var(--text-tertiary);">
+              Completed sessions on this swap are counted automatically toward your certificate.
+            </div>
+          `;
+        }
+      } else if (plan.status === 'teacher_completed') {
+        statusBadge = '<span class="plan-badge plan-badge-proposed">Awaiting Student Confirmation</span>';
+        if (isLearner) {
+          actionArea = `
+            <div style="margin-top:0.85rem;background:rgba(10,132,255,0.08);border:1px solid rgba(10,132,255,0.25);border-radius:var(--radius-md);padding:0.75rem 1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+              <span style="font-size:0.83rem;color:var(--primary);font-weight:600;">Teacher finished the course! Please confirm to claim your certificate.</span>
+              <button onclick="handleLearnerConfirm(${plan.id})" class="btn btn-primary btn-sm" style="font-weight:600;">
+                🎉 Confirm Completion
+              </button>
+            </div>
+          `;
+        } else {
+          actionArea = `
+            <div style="margin-top:0.6rem;font-size:0.82rem;color:var(--text-secondary);">
+              Waiting for learner to confirm completion.
+            </div>
+          `;
+        }
+      } else if (plan.status === 'completed') {
+        statusBadge = '<span class="plan-badge plan-badge-completed">Course Completed</span>';
+        if (cert) {
+          actionArea = `
+            <div style="margin-top:0.85rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+              <span style="font-size:0.83rem;color:#059669;font-weight:700;">🏆 Certificate Issued (${escapeHtml(cert.certificateCode)})</span>
+              <a href="/certificates/${cert.id}" class="btn btn-primary btn-sm" style="background:#059669;border-color:#059669;font-weight:600;display:inline-flex;align-items:center;gap:0.35rem;text-decoration:none;">
+                <span>📜 View Certificate</span>
+              </a>
+            </div>
+          `;
+        } else if (isLearner) {
+          actionArea = `
+            <div style="margin-top:0.85rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+              <span style="font-size:0.83rem;color:#059669;font-weight:700;">🏆 Course completed! Your certificate is ready.</span>
+              <button onclick="openClaimModal(${plan.id})" class="btn btn-primary btn-sm" style="background:#059669;border-color:#059669;font-weight:600;display:inline-flex;align-items:center;gap:0.35rem;">
+                <span>📜 Claim Certificate</span>
+              </button>
+            </div>
+          `;
+        } else {
+          actionArea = `
+            <div style="margin-top:0.6rem;font-size:0.82rem;color:#059669;font-weight:600;">
+              ✨ Course complete! Certificate is ready for ${escapeHtml(plan.learnerName)}.
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="plan-card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;flex-wrap:wrap;gap:0.5rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="font-size:1.05rem;">📋</span>
+              <span style="font-weight:700;font-size:0.92rem;color:var(--text-primary);">${escapeHtml(plan.skillName)} Learning Plan</span>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <div style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+            <strong style="color:var(--text-primary);">Goal:</strong> "${escapeHtml(plan.goal)}"
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.3rem;">
+            <span><strong>Teacher:</strong> ${escapeHtml(plan.teacherName)} &bull; <strong>Learner:</strong> ${escapeHtml(plan.learnerName)}</span>
+            <span style="font-family:var(--font-mono);font-weight:700;color:var(--primary);">${plan.completedSessions || 0} / ${plan.plannedSessions} sessions</span>
+          </div>
+
+          <div class="plan-progress-bar-bg">
+            <div class="plan-progress-bar-fill" style="width:${progressPercent}%;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-tertiary);margin-top:0.3rem;">
+            <span>Confirmed time: <strong>${hoursDecimal} hrs</strong> (${plan.totalMinutes || 0} mins)</span>
+            <span>${progressPercent}% Progress</span>
+          </div>
+
+          ${plan.topicsCovered ? `
+            <div style="margin-top:0.75rem;padding:0.6rem 0.8rem;background:rgba(0,0,0,0.03);border-radius:var(--radius-md);font-size:0.82rem;color:var(--text-primary);">
+              <strong>Topics Covered:</strong> ${escapeHtml(plan.topicsCovered)}
+            </div>
+          ` : ''}
+
+          ${actionArea}
+        </div>
+      `;
+    }
+
+    // Modal controls for Create Learning Plan
+    function openPlanModal(requestId) {
+      const req = requestCache[requestId];
+      if (!req) return;
+
+      document.getElementById('plan-modal-request-id').value = requestId;
+      const select = document.getElementById('plan-modal-skill-id');
+      select.innerHTML = '';
+
+      // Add skill wanted
+      const opt1 = document.createElement('option');
+      opt1.value = req.skill_wanted_id;
+      opt1.textContent = `${req.skill_wanted_name} (Requested skill)`;
+      select.appendChild(opt1);
+
+      // Add skill offered if bilateral swap
+      if (req.skill_offered_id && req.skill_offered_name) {
+        const opt2 = document.createElement('option');
+        opt2.value = req.skill_offered_id;
+        opt2.textContent = `${req.skill_offered_name} (Offered skill)`;
+        select.appendChild(opt2);
+      }
+
+      document.getElementById('plan-modal-sessions').value = '4';
+      document.getElementById('plan-modal-goal').value = '';
+      document.getElementById('plan-goal-counter').textContent = '0 / 150';
+      document.getElementById('modal-plan-alert').style.display = 'none';
+
+      document.getElementById('modal-plan').style.display = 'flex';
+    }
+
+    function closePlanModal() {
+      document.getElementById('modal-plan').style.display = 'none';
+    }
+
+    function updateGoalCounter(input) {
+      document.getElementById('plan-goal-counter').textContent = `${input.value.length} / 150`;
+    }
+
+    async function submitCreatePlan(e) {
+      e.preventDefault();
+      const requestId = parseInt(document.getElementById('plan-modal-request-id').value);
+      const skillId = parseInt(document.getElementById('plan-modal-skill-id').value);
+      const plannedSessions = parseInt(document.getElementById('plan-modal-sessions').value);
+      const goal = document.getElementById('plan-modal-goal').value.trim();
+
+      const alertDiv = document.getElementById('modal-plan-alert');
+      const submitBtn = document.getElementById('plan-modal-submit-btn');
+
+      alertDiv.style.display = 'none';
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/plans', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId, skillId, plannedSessions, goal })
+        });
+        const data = await res.json();
+        submitBtn.disabled = false;
+
+        if (!res.ok || !data.success) {
+          alertDiv.className = 'alert alert-error';
+          alertDiv.textContent = data.error || data.message || 'Failed to propose learning plan.';
+          alertDiv.style.display = 'block';
+          return;
+        }
+
+        closePlanModal();
+        showAlert('alert-banner', 'Learning plan proposed! Your partner will review and confirm.', 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        submitBtn.disabled = false;
+        alertDiv.className = 'alert alert-error';
+        alertDiv.textContent = 'Network error while proposing learning plan.';
+        alertDiv.style.display = 'block';
+      }
+    }
+
+    // Confirm proposed plan
+    async function handleConfirmPlan(planId) {
+      hideAlert('alert-banner');
+      try {
+        const res = await fetch(`/api/plans/${planId}/confirm`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert('alert-banner', data.error || data.message || 'Failed to confirm plan.');
+          return;
+        }
+        showAlert('alert-banner', 'Learning plan confirmed and active! Completed sessions will count towards course completion.', 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        showAlert('alert-banner', 'Network error while confirming plan.');
+      }
+    }
+
+    // Modal controls for Teacher Mark Complete
+    function openCompleteModal(planId) {
+      document.getElementById('complete-modal-plan-id').value = planId;
+      document.getElementById('complete-modal-topics').value = '';
+      document.getElementById('complete-topics-counter').textContent = '0 / 200';
+      document.getElementById('modal-complete-alert').style.display = 'none';
+      document.getElementById('modal-complete').style.display = 'flex';
+    }
+
+    function closeCompleteModal() {
+      document.getElementById('modal-complete').style.display = 'none';
+    }
+
+    function updateTopicsCounter(textarea) {
+      document.getElementById('complete-topics-counter').textContent = `${textarea.value.length} / 200`;
+    }
+
+    async function submitMarkComplete(e) {
+      e.preventDefault();
+      const planId = parseInt(document.getElementById('complete-modal-plan-id').value);
+      const topicsCovered = document.getElementById('complete-modal-topics').value.trim();
+
+      const alertDiv = document.getElementById('modal-complete-alert');
+      const submitBtn = document.getElementById('complete-modal-submit-btn');
+
+      alertDiv.style.display = 'none';
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/plans/${planId}/teacher-complete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topicsCovered })
+        });
+        const data = await res.json();
+        submitBtn.disabled = false;
+
+        if (!res.ok || !data.success) {
+          alertDiv.className = 'alert alert-error';
+          alertDiv.textContent = data.error || data.message || 'Failed to mark complete.';
+          alertDiv.style.display = 'block';
+          return;
+        }
+
+        closeCompleteModal();
+        showAlert('alert-banner', 'Course marked complete! Waiting for student confirmation.', 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        submitBtn.disabled = false;
+        alertDiv.className = 'alert alert-error';
+        alertDiv.textContent = 'Network error while marking course complete.';
+        alertDiv.style.display = 'block';
+      }
+    }
+
+    // Learner confirms course completion
+    async function handleLearnerConfirm(planId) {
+      hideAlert('alert-banner');
+      try {
+        const res = await fetch(`/api/plans/${planId}/learner-confirm`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert('alert-banner', data.error || data.message || 'Failed to confirm course completion.');
+          return;
+        }
+        showAlert('alert-banner', 'Course completion confirmed! Certificate is now ready to claim.', 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        showAlert('alert-banner', 'Network error while confirming completion.');
+      }
+    }
+
+    // Modal controls for Claim Certificate Dialog
+    function openClaimModal(planId) {
+      const plan = planCache[planId];
+      if (!plan) return;
+
+      document.getElementById('claim-modal-plan-id').value = planId;
+      const profileName = currentUserProfile ? (currentUserProfile.name || 'Student') : plan.learnerName;
+      document.getElementById('claim-profile-name-display').textContent = profileName;
+
+      // Reset to radio profile name selected
+      document.getElementById('radio-name-profile').checked = true;
+      document.getElementById('radio-name-custom').checked = false;
+      document.getElementById('custom-name-field-group').style.display = 'none';
+      document.getElementById('claim-custom-name-input').value = '';
+      document.getElementById('claim-custom-counter').textContent = '0 / 60';
+      document.getElementById('modal-claim-alert').style.display = 'none';
+
+      // Fill in preview card with plan details
+      document.getElementById('claim-preview-skill').textContent = plan.skillName || 'Course';
+      document.getElementById('claim-preview-teacher').textContent = plan.teacherName || 'Instructor';
+      document.getElementById('claim-preview-sessions').textContent = `${plan.completedSessions || plan.plannedSessions} sessions`;
+      const hours = ((plan.totalMinutes || 0) / 60).toFixed(1);
+      document.getElementById('claim-preview-hours').textContent = `${hours} hours`;
+
+      updateClaimLivePreview();
+      document.getElementById('modal-claim').style.display = 'flex';
+    }
+
+    function closeClaimModal() {
+      document.getElementById('modal-claim').style.display = 'none';
+    }
+
+    function toggleNameChoice() {
+      const isCustom = document.getElementById('radio-name-custom').checked;
+      const customGroup = document.getElementById('custom-name-field-group');
+      if (isCustom) {
+        customGroup.style.display = 'block';
+        document.getElementById('claim-custom-name-input').focus();
+      } else {
+        customGroup.style.display = 'none';
+      }
+      updateClaimLivePreview();
+    }
+
+    function updateClaimLivePreview() {
+      const isCustom = document.getElementById('radio-name-custom').checked;
+      const customInput = document.getElementById('claim-custom-name-input');
+      const counter = document.getElementById('claim-custom-counter');
+      counter.textContent = `${customInput.value.length} / 60`;
+
+      let nameToShow;
+      if (isCustom) {
+        nameToShow = customInput.value.trim() || 'Your Name';
+      } else {
+        const planId = parseInt(document.getElementById('claim-modal-plan-id').value, 10);
+        const plan = planCache[planId];
+        nameToShow = currentUserProfile ? (currentUserProfile.name || 'Student') : (plan ? plan.learnerName : 'Student');
+      }
+
+      document.getElementById('claim-preview-name').textContent = nameToShow;
+    }
+
+    async function submitClaimCertificate(e) {
+      e.preventDefault();
+      const planId = parseInt(document.getElementById('claim-modal-plan-id').value, 10);
+      const isCustom = document.getElementById('radio-name-custom').checked;
+      const chosenNameType = isCustom ? 'custom' : 'profile';
+      const customName = isCustom ? document.getElementById('claim-custom-name-input').value.trim() : null;
+
+      const alertDiv = document.getElementById('modal-claim-alert');
+      const submitBtn = document.getElementById('claim-modal-submit-btn');
+
+      alertDiv.style.display = 'none';
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/certificates/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId, chosenNameType, customName })
+        });
+        const data = await res.json();
+        submitBtn.disabled = false;
+
+        if (!res.ok || !data.success) {
+          alertDiv.className = 'alert alert-error';
+          alertDiv.textContent = data.error || data.message || 'Failed to claim certificate.';
+          alertDiv.style.display = 'block';
+          return;
+        }
+
+        closeClaimModal();
+        const certCode = data.certificate ? data.certificate.certificateCode : '';
+        showAlert('alert-banner', `🎉 Congratulations! Your Certificate ${certCode} has been officially issued.`, 'success');
+        loadRequests(currentTab);
+      } catch (err) {
+        submitBtn.disabled = false;
+        alertDiv.className = 'alert alert-error';
+        alertDiv.textContent = 'Network error while generating certificate.';
+        alertDiv.style.display = 'block';
+      }
     }
 
     async function handleAccept(id) {

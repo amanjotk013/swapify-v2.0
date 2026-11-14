@@ -241,6 +241,79 @@ node scripts/testFinalDelivery.js # Master Final Delivery Verification (21/21 Pa
 
 ---
 
+## 🪙 Credits & Rewards Architecture (Phase A - H)
+
+Swapify includes a fair, non-monetary peer-to-peer **Credits and Rewards** system designed to balance supply and demand between student teachers and learners.
+
+### 📜 Core Rules & Philosophy
+1. **Credits are NOT money**: Cannot be bought, sold, gifted, transferred, or cashed out. Stated on `/rules`.
+2. **Standard Value**: 1 credit = 30 minutes confirmed session time. Sessions capped at 4 credits. Every skill is valued equally per minute.
+3. **Starting Credits**: 8 in total. 5 credits at signup (`signup_bonus`), 3 credits upon 100% profile completeness + teach skill added (`profile_bonus`).
+4. **Peer Transfer**: Session completion transfers credits from learner to teacher. Mutual 2-way swaps cancel out.
+5. **Pre-request Validation**: Request form previews cost (`"This will cost X credits. You have Y."`).
+6. **Small Debt Floor**: Available balance can drop to `-2`. When balance $\le 0$, spending requests are blocked, but students can always accept requests to teach and earn back balance.
+7. **24-Hour Verification Window**: Teacher credits stay `pending` for 24 hours before maturing into `available`. Safety reports freeze pending credits immediately.
+8. **Earning Bonuses**: In-demand skill (+1), 5-star review (+1), first completed teaching session ever (+2).
+9. **Anti-Cheating Guardrails**: Max 8 credits earned/day, max 2 credited sessions between same pair per 7 days, minimum 15 minutes elapsed since scheduled start, blocked/suspended accounts ineligible.
+10. **Economic Sink (Profile Boost)**: Costs 5 credits for 7 days. Boosted profiles rank first in directory search with a `⚡ Boosted` badge. Max 1 active boost at a time.
+11. **Append-Only Immutable Ledger**: Transactions are never modified or deleted. Errors are resolved strictly through opposite-signed reversing entries.
+
+---
+
+### ⚙️ Central Configuration (`CreditConfig.java`)
+All dynamic platform parameters live in one single location:
+```java
+public int minutesPerCredit = 30;
+public int maxCreditsPerSession = 4;
+public int signupBonus = 5;
+public int profileBonus = 3;
+public int demandBonus = 1;
+public int reviewBonus = 1;
+public int firstSessionBonus = 2;
+public int profileBoostCost = 5;
+public int profileBoostDays = 7;
+public int pendingReleaseHours = 24;
+public int minDebtLimit = -2;
+public int spendingFloor = 0;
+public int maxEarnedPerDay = 8;
+public int maxPairSessions7Days = 2;
+public int minSessionElapsedMinutes = 15;
+```
+
+---
+
+### 🛡️ Edge Cases Handled
+
+| # | Edge Case Scenario | System Handling |
+|---|---|---|
+| **1** | **Learner balance drops below cost before session completion** | Rule 6 small debt allows balance to drop to `-2`. Learner balance is deducted down to debt floor, teacher still receives full earned credit, and learner is blocked from sending further spending requests until they teach. |
+| **2** | **Session cancelled or rescheduled** | Zero credit movement. Credits only transfer when both participants confirm completion. |
+| **3** | **Both users click complete at the exact same millisecond** | Handled via `SELECT ... FOR UPDATE` database row locking on both the session and credit account rows, plus unique DB constraint `(session_id, user_id, type)`. Exactly one transfer executes. |
+| **4** | **User blocked, suspended, or reported with pending credits** | Safety report or block immediately freezes all pending credits between the pair (`status = 'frozen'`). Scheduled release job skips frozen transactions until admin moderation. |
+| **5** | **Admin reverses credits that were already spent** | Reversal row with `-amount` is appended to ledger. Available balance drops into negative (e.g. `-4`). User must teach to restore balance above 0. |
+| **6** | **Daily cap reached mid-session** | Capped at `CreditConfig.maxEarnedPerDay` (8 credits). If user has 7 credits and session awards 2, user receives 1 credit with an explanatory reason in the ledger. |
+| **7** | **Review edited or deleted after review bonus** | Idempotency guard on `(session_id, user_id, 'review_bonus')` prevents re-award. Review deletion cancels pending bonus before 24-hour maturation. |
+| **8** | **Time zone differences across students** | Database stores all timestamps in UTC epoch (`TIMESTAMP` / `Instant.now()`). Comparisons evaluate against `NOW()` on the database server. Frontend renders in student's local browser timezone. |
+| **9** | **Wanted post expires with a pending swap proposal** | Post is marked `expired` on public board; existing swap proposal and scheduled session continue without disruption. |
+| **10** | **User at -2 receives refund or reversal** | Reversal adds `+amount` to available balance, restoring balance (e.g. from `-2` to `+2`), lifting the spending hold. |
+
+---
+
+### 🔒 Security Checklist
+
+| Check | Requirement | Result |
+|---|---|:---:|
+| **SEC-1** | Server-side balance validation on every spend/boost/request | **PASS** |
+| **SEC-2** | Users can never set their own balance, level, or badges | **PASS** |
+| **SEC-3** | 100% prepared SQL statements via `JdbcTemplate` (Zero SQL injection) | **PASS** |
+| **SEC-4** | Transactional database row locks (`SELECT ... FOR UPDATE`) prevent race conditions | **PASS** |
+| **SEC-5** | Admin endpoints strictly protected by `authHelper.requireAdmin()` (HTTP 401/403) | **PASS** |
+| **SEC-6** | Mandatory audit reasons permanently logged for all admin adjustments and reversals | **PASS** |
+| **SEC-7** | Public student profiles strictly omit credit balances and ledgers | **PASS** |
+| **SEC-8** | Idempotent unique constraints on `(session_id, user_id, type)` prevent double payouts | **PASS** |
+
+---
+
 ## 📄 License
 
 Educational open-source project developed for peer-to-peer campus knowledge exchange.

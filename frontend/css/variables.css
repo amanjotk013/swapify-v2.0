@@ -163,5 +163,5 @@
   /* Layout Dimensions */
   --top-nav-height: 70px;
   --bottom-nav-height: 68px;
-  --container-max-width: 1400px; /* Spacious full-screen responsive container */
+  --container-max-width: min(1560px, 96vw); /* Spacious full-screen responsive desktop container */
 }

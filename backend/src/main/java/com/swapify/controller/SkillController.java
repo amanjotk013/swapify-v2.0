@@ -29,6 +29,13 @@ public class SkillController {
         return ResponseEntity.ok(result);
     }
 
+    // GET /api/skills/demand - Retrieves top 5 most in-demand skills on campus
+    @GetMapping("/demand")
+    public ResponseEntity<Map<String, Object>> getTopDemandSkills() {
+        Map<String, Object> result = skillService.getTopDemandSkills();
+        return ResponseEntity.ok(result);
+    }
+
     // GET /api/skills/available - Retrieves master approved skills and current user's suggestions
     @GetMapping("/available")
     public ResponseEntity<Map<String, Object>> getAvailableSkills(

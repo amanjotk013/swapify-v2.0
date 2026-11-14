@@ -64,6 +64,7 @@ CREATE TABLE skills (
   name VARCHAR(100) NOT NULL UNIQUE,
   category_id INT NOT NULL,
   is_approved BOOLEAN NOT NULL DEFAULT TRUE,
+  is_in_demand BOOLEAN NOT NULL DEFAULT FALSE,
   suggested_by INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE,
@@ -142,6 +143,7 @@ CREATE TABLE sessions (
   request_id INT NOT NULL,
   creator_id INT NOT NULL,
   scheduled_at DATETIME NOT NULL,
+  duration_minutes INT NOT NULL DEFAULT 60,
   mode ENUM('online', 'in_person') NOT NULL DEFAULT 'online',
   location_or_link VARCHAR(255) NOT NULL,
   video_room_token VARCHAR(64) UNIQUE NULL,
@@ -225,4 +227,198 @@ CREATE TABLE notifications (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_notifications_user_read (user_id, is_read)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ==============================================================
+-- Table 12: assistant_settings
+-- AI Assistant preferences per user (bot name, tone, language, response length)
+-- ==============================================================
+CREATE TABLE assistant_settings (
+  user_id INT PRIMARY KEY,
+  bot_name VARCHAR(50) NOT NULL,
+  tone VARCHAR(30) NOT NULL DEFAULT 'friendly',
+  language VARCHAR(30) NOT NULL DEFAULT 'english',
+  reply_length VARCHAR(30) NOT NULL DEFAULT 'medium',
+  user_note VARCHAR(255) NULL DEFAULT '',
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Table 13: assistant_messages
+-- AI Assistant conversational history (retains up to 50 latest messages per user)
+-- ==============================================================
+CREATE TABLE assistant_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  role VARCHAR(20) NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_assistant_messages_user_created (user_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ==============================================================
+-- Table 14: credit_accounts
+-- Student credit wallet balances (available and 24-hr pending)
+-- ==============================================================
+CREATE TABLE credit_accounts (
+  user_id INT PRIMARY KEY,
+  available_balance INT NOT NULL DEFAULT 0,
+  pending_balance INT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Table 15: credit_transactions
+-- Immutable append-only transaction ledger for credits
+-- ==============================================================
+CREATE TABLE credit_transactions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  session_id INT NULL,
+  type ENUM(
+    'signup_bonus',
+    'profile_bonus',
+    'session_earn',
+    'session_spend',
+    'demand_bonus',
+    'review_bonus',
+    'first_session_bonus',
+    'boost_spend',
+    'admin_adjustment',
+    'reversal'
+  ) NOT NULL,
+  amount INT NOT NULL,
+  status ENUM('pending', 'available', 'frozen', 'reversed') NOT NULL DEFAULT 'available',
+  reason VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  release_at TIMESTAMP NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE SET NULL,
+  UNIQUE KEY uq_credit_session_user_type (session_id, user_id, type),
+  INDEX idx_credit_trans_user (user_id, created_at),
+  INDEX idx_credit_trans_status_release (status, release_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Table 16: badges
+-- Platform achievement and recognition badges
+-- ==============================================================
+CREATE TABLE badges (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(50) NOT NULL UNIQUE,
+  name VARCHAR(100) NOT NULL,
+  description VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Table 17: user_badges
+-- Badges awarded to student teachers
+-- ==============================================================
+CREATE TABLE user_badges (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  badge_id INT NOT NULL,
+  earned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (badge_id) REFERENCES badges(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_user_badge (user_id, badge_id),
+  INDEX idx_user_badges_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Table 18: profile_boosts
+-- Profile ranking boosts purchased with credits (valid for 7 days)
+-- ==============================================================
+CREATE TABLE profile_boosts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  starts_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ends_at DATETIME NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_profile_boosts_active (user_id, is_active, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Table 19: wanted_posts
+-- Student skill wanted board requests
+-- ==============================================================
+CREATE TABLE wanted_posts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  skill_id INT NOT NULL,
+  note VARCHAR(200) NOT NULL,
+  status ENUM('open', 'closed', 'expired') NOT NULL DEFAULT 'open',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (skill_id) REFERENCES skills(id) ON DELETE CASCADE,
+  INDEX idx_wanted_status_expires (status, expires_at),
+  INDEX idx_wanted_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==============================================================
+-- Seed Data: badges
+-- Platform achievement and recognition badges
+-- ==============================================================
+INSERT IGNORE INTO badges (id, code, name, description) VALUES
+(1, 'first_step', 'First Step', 'Completed your first swap'),
+(2, 'reliable', 'Reliable', '5 sessions without a cancellation'),
+(3, 'high_five', 'High Five', 'Earned five 5-star reviews'),
+(4, 'top_teacher', 'Top Teacher', 'Taught 20 confirmed sessions'),
+(5, 'polymath', 'Polymath', 'Taught 3 different skills'),
+(6, 'demand_crusher', 'Demand Crusher', 'Taught an in-demand skill 3 times'),
+(7, 'early_bird', 'Early Bird', 'One of the first 100 students to complete a swap');
+
+-- -------------------------------------------------------------
+-- Completion Certificates & Learning Plans
+-- -------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS learning_plans (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  request_id INT NOT NULL,
+  skill_id INT NOT NULL,
+  learner_id INT NOT NULL,
+  teacher_id INT NOT NULL,
+  planned_sessions INT NOT NULL,
+  goal VARCHAR(150) NOT NULL,
+  topics_covered VARCHAR(200) DEFAULT NULL,
+  status ENUM('proposed', 'active', 'teacher_completed', 'completed', 'cancelled') NOT NULL DEFAULT 'proposed',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  completed_at TIMESTAMP NULL DEFAULT NULL,
+  FOREIGN KEY (request_id) REFERENCES swap_requests(id) ON DELETE CASCADE,
+  FOREIGN KEY (skill_id) REFERENCES skills(id),
+  FOREIGN KEY (learner_id) REFERENCES users(id),
+  FOREIGN KEY (teacher_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS certificates (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  certificate_code VARCHAR(32) NOT NULL UNIQUE,
+  learning_plan_id INT NOT NULL UNIQUE,
+  learner_id INT NOT NULL,
+  teacher_id INT NOT NULL,
+  skill_id INT NOT NULL,
+  display_name VARCHAR(100) NOT NULL,
+  teacher_name VARCHAR(100) NOT NULL,
+  skill_name VARCHAR(100) NOT NULL,
+  sessions_count INT NOT NULL,
+  total_minutes INT NOT NULL,
+  topics_covered VARCHAR(255) DEFAULT NULL,
+  issued_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  status ENUM('valid', 'revoked') NOT NULL DEFAULT 'valid',
+  revoked_reason VARCHAR(255) DEFAULT NULL,
+  revoked_at TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY unique_certificate_pair_skill (teacher_id, learner_id, skill_id),
+  FOREIGN KEY (learning_plan_id) REFERENCES learning_plans(id) ON DELETE CASCADE,
+  FOREIGN KEY (learner_id) REFERENCES users(id),
+  FOREIGN KEY (teacher_id) REFERENCES users(id),
+  FOREIGN KEY (skill_id) REFERENCES skills(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

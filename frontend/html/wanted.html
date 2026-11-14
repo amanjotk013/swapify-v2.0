@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Wanted Board - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .wanted-hero-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 2.25rem 2rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-md), var(--glass-specular);
+      position: relative;
+      text-align: left;
+    }
+    .wanted-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .wanted-card {
+      background: var(--surface-glass-card);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 1.6rem 1.45rem;
+      box-shadow: var(--shadow-sm), var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s var(--apple-ease);
+      position: relative;
+      text-align: left;
+    }
+    .wanted-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg), var(--glass-specular);
+      border-color: rgba(255, 255, 255, 0.95);
+    }
+    .wanted-poster-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-xs);
+    }
+    .wanted-poster-placeholder {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 25, 40, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-box {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: var(--shadow-xl);
+      border: var(--glass-border);
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Moving Blobs -->
+  <div class="ambient-canvas-blobs">
+    <div class="ambient-blob ambient-blob-1"></div>
+    <div class="ambient-blob ambient-blob-2"></div>
+    <div class="ambient-blob ambient-blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container">
+    <!-- Hero Banner -->
+    <section class="wanted-hero-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1.25rem;">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10,132,255,0.1);border-radius:var(--radius-pill);font-size:0.78rem;font-weight:700;color:var(--primary);margin-bottom:0.75rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            Campus Wanted Board
+          </div>
+          <h1 style="font-size:2rem;font-weight:800;color:var(--text-main);margin-bottom:0.4rem;letter-spacing:-0.025em;">
+            Skills Students Want to Learn
+          </h1>
+          <p class="text-secondary" style="max-width:620px;margin:0;font-size:0.95rem;line-height:1.5;">
+            Can't find a teacher in Browse? Post what you want to learn below. Fellow students who can teach it will reach out directly. Max 3 active posts per student, auto-expires after 14 days.
+          </p>
+        </div>
+        <button onclick="openCreatePostModal()" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.7rem 1.4rem;font-weight:700;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 4v16m8-8H4"/></svg>
+          Post What You Want to Learn
+        </button>
+      </div>
+
+      <!-- Tab Bar and Filter Controls -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid rgba(0,0,0,0.06);">
+        <!-- Segmented Tab Toggle -->
+        <div style="display:inline-flex;background:rgba(0,0,0,0.05);padding:3px;border-radius:var(--radius-pill);">
+          <button id="tab-all" onclick="switchBoardTab('all')" class="btn btn-sm" style="border:none;background:#FFFFFF;color:var(--primary);font-weight:700;border-radius:var(--radius-pill);padding:0.35rem 1rem;box-shadow:var(--shadow-xs);">
+            All Open Requests
+          </button>
+          <button id="tab-mine" onclick="switchBoardTab('mine')" class="btn btn-sm" style="border:none;background:transparent;color:var(--text-muted);font-weight:600;border-radius:var(--radius-pill);padding:0.35rem 1rem;">
+            My Wanted Posts
+          </button>
+        </div>
+
+        <!-- Search and Category Filter -->
+        <div style="display:flex;align-items:center;gap:0.75rem;flex:1;min-width:260px;max-width:550px;">
+          <div style="position:relative;flex:1;">
+            <svg style="position:absolute;left:12px;top:11px;width:16px;height:16px;color:var(--text-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="wanted-search-input" class="form-control" placeholder="Search by skill or student..." style="min-height:38px;padding-left:36px;font-size:0.88rem;" oninput="debounceWantedSearch()">
+          </div>
+          <select id="wanted-category-select" class="form-select" style="min-height:38px;width:auto;font-size:0.88rem;" onchange="fetchWantedPosts(1)">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status Banner / Alert -->
+    <div id="board-alert" class="alert" style="display:none;margin-bottom:1.5rem;"></div>
+
+    <!-- Loading Skeleton -->
+    <div id="wanted-loading" style="display:none;margin-top:1.5rem;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(320px, 1fr));gap:1.5rem;">
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+        <div class="card card-glass"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div></div>
+      </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <div id="wanted-posts-grid" class="wanted-grid"></div>
+
+    <!-- Empty State -->
+    <div id="wanted-empty-state" class="empty-state mt-3" style="display:none;">
+      <div class="empty-state-icon">
+        <svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+      </div>
+      <h3 class="empty-state-title" id="empty-state-title">No wanted posts yet</h3>
+      <p class="empty-state-message" id="empty-state-desc">Be the first student to publish a skill request or check back later!</p>
+      <button onclick="openCreatePostModal()" class="btn btn-primary btn-sm">Post a Request</button>
+    </div>
+
+    <!-- Pagination -->
+    <div id="wanted-pagination" class="pagination-bar" style="display:none;margin-top:2rem;"></div>
+  </main>
+
+  <!-- Modal: Create Wanted Post -->
+  <div id="create-wanted-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h3 style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin:0;">Post What You Want to Learn</h3>
+        <button onclick="closeCreatePostModal()" class="btn btn-secondary btn-sm" style="border:none;background:transparent;padding:0.4rem;" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-create-alert" class="alert" style="display:none;margin-bottom:1rem;"></div>
+
+      <form id="create-wanted-form" onsubmit="submitWantedPost(event)">
+        <div class="form-group mb-2">
+          <label class="form-label" for="modal-skill-select">Skill you want to learn <span style="color:#DC2626;">*</span></label>
+          <select id="modal-skill-select" class="form-select" required>
+            <option value="">-- Choose a skill --</option>
+          </select>
+        </div>
+
+        <div class="form-group mb-2">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label class="form-label" for="modal-note-input" style="margin:0;">Short note for potential teachers <span style="color:#DC2626;">*</span></label>
+            <span id="note-char-count" class="text-xs text-muted" style="font-family:var(--font-mono);">0/200</span>
+          </div>
+          <textarea id="modal-note-input" class="form-control" rows="3" maxlength="200" placeholder="e.g. Preparing for semester project in Python. Need help understanding pandas and dataframes." required oninput="updateNoteCounter()"></textarea>
+          <p class="text-xs text-muted" style="margin-top:0.35rem;">Explain your learning goal clearly so students with the right skills can connect with you.</p>
+        </div>
+
+        <div class="card mb-3" style="background:rgba(10,132,255,0.05);border:1px solid rgba(10,132,255,0.15);border-radius:var(--radius-md);padding:0.75rem 0.9rem;">
+          <p class="text-xs text-muted" style="margin:0;line-height:1.4;">
+            <strong>📌 Rule:</strong> You can have at most <strong>3 open wanted requests</strong> at a time. Each post stays open on the campus board for <strong>14 days</strong> unless closed earlier.
+          </p>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+          <button type="button" onclick="closeCreatePostModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="modal-create-submit-btn" class="btn btn-primary" style="font-weight:700;">Publish Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: "I can teach this!" Swap Proposal -->
+  <div id="teach-proposal-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <div>
+          <h3 id="proposal-modal-title" style="font-size:1.25rem;font-weight:800;color:var(--text-main);margin:0;">Propose Skill Swap</h3>
+          <p id="proposal-modal-subtitle" class="text-xs text-muted" style="margin:0.2rem 0 0 0;">Offer to teach this requested skill</p>
+        </div>
+        <button onclick="closeProposalModal()" class="btn btn-secondary btn-sm" style="border:none;background:transparent;padding:0.4rem;" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-proposal-alert" class="alert" style="display:none;margin-bottom:1rem;"></div>
+
+      <form id="teach-proposal-form" onsubmit="submitTeachProposal(event)">
+        <input type="hidden" id="proposal-receiver-id">
+        <input type="hidden" id="proposal-skill-id">
+
+        <div class="card mb-2" style="background:var(--surface-tray);border:1px solid rgba(0,0,0,0.06);border-radius:var(--radius-md);padding:0.85rem 1rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <span class="text-xs text-muted" style="text-transform:uppercase;font-weight:700;">SKILL BEING TAUGHT</span>
+              <h4 id="proposal-skill-name" style="margin:0.2rem 0 0 0;font-size:1.05rem;color:var(--text-main);">Python</h4>
+            </div>
+            <span id="proposal-demand-tag" class="badge" style="display:none;background:#FFF3E0;color:#B45309;border:1px solid #FCD34D;font-size:0.72rem;font-weight:700;">+1 demand bonus</span>
+          </div>
+        </div>
+
+        <div class="form-group mb-2">
+          <label class="form-label" for="proposal-return-skill">Choose what you want in return (optional for 2-way swap)</label>
+          <select id="proposal-return-skill" class="form-select" onchange="updateProposalCreditNotice()">
+            <option value="">-- None (I'll teach for credits / one-way mentorship) --</option>
+          </select>
+          <p class="text-xs text-muted" style="margin-top:0.35rem;">If you pick a skill they teach, it is a 2-way swap (transfers cancel out). If none, you earn credits as a teacher!</p>
+        </div>
+
+        <div class="form-group mb-2">
+          <label class="form-label" for="proposal-meeting-mode">Meeting Mode</label>
+          <select id="proposal-meeting-mode" class="form-select">
+            <option value="online">Online Video Session</option>
+            <option value="in_person">Campus Meetup / In Person</option>
+            <option value="both">Both / Flexible</option>
+          </select>
+        </div>
+
+        <div class="form-group mb-2">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label class="form-label" for="proposal-message" style="margin:0;">Introduction Message</label>
+            <span id="proposal-char-count" class="text-xs text-muted" style="font-family:var(--font-mono);">0/300</span>
+          </div>
+          <textarea id="proposal-message" class="form-control" rows="3" maxlength="300" required oninput="updateProposalCounter()"></textarea>
+        </div>
+
+        <!-- Credit Info Indicator -->
+        <div id="proposal-credit-box" class="card mb-3" style="background:rgba(52, 199, 89, 0.08);border:1px solid rgba(52, 199, 89, 0.25);border-radius:var(--radius-md);padding:0.75rem 0.9rem;">
+          <p id="proposal-credit-text" class="text-xs" style="margin:0;line-height:1.4;color:var(--text-main);">
+            <strong>Teaching for Credits:</strong> You will earn credits (1 credit per 30 mins, held 24h). The student spends credits.
+          </p>
+        </div>
+
+        <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+          <button type="button" onclick="closeProposalModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="proposal-submit-btn" class="btn btn-primary" style="font-weight:700;">Send Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
+  <script>
+    let currentTab = 'all'; // 'all' or 'mine'
+    let currentPage = 1;
+    let currentUser = null;
+    let myTeachSkillsList = [];
+    let debounceTimer = null;
+    let masterSkillsList = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // 1. Check authentication
+      try {
+        const authData = await checkAuth();
+        if (authData.isAuthenticated && authData.user) {
+          currentUser = authData.user;
+          await loadMyTeachSkills();
+        }
+      } catch (err) {
+        console.warn('User not authenticated');
+      }
+
+      // 2. Load categories & master skills
+      await loadCategories();
+      await loadMasterSkills();
+
+      // 3. Fetch wanted posts
+      await fetchWantedPosts(1);
+    });
+
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/skills/categories');
+        const data = await res.json();
+        const select = document.getElementById('wanted-category-select');
+        (data.categories || []).forEach(c => {
+          select.innerHTML += `<option value="${c.id}">${c.name}</option>`;
+        });
+      } catch (err) {
+        console.error('Failed to load categories', err);
+      }
+    }
+
+    async function loadMasterSkills() {
+      try {
+        const res = await fetch('/api/skills/available');
+        const data = await res.json();
+        masterSkillsList = data.skills || [];
+        const select = document.getElementById('modal-skill-select');
+        select.innerHTML = '<option value="">-- Choose a skill to learn --</option>';
+        masterSkillsList.forEach(s => {
+          const demandTag = s.is_in_demand ? ' 🔥 In Demand (+1 Bonus)' : '';
+          select.innerHTML += `<option value="${s.id}">${escapeHtml(s.name)} [${escapeHtml(s.category_name)}]${demandTag}</option>`;
+        });
+      } catch (err) {
+        console.error('Failed to load skills for modal', err);
+      }
+    }
+
+    async function loadMyTeachSkills() {
+      try {
+        const res = await fetch('/api/skills/me');
+        const data = await res.json();
+        if (data.success && data.skills) {
+          myTeachSkillsList = data.skills.teach || [];
+        }
+      } catch (err) {
+        console.warn('Failed to load user teach skills', err);
+      }
+    }
+
+    function switchBoardTab(tab) {
+      if (tab === 'mine' && !currentUser) {
+        window.location.href = '/login?redirect=/wanted';
+        return;
+      }
+      currentTab = tab;
+      const tabAll = document.getElementById('tab-all');
+      const tabMine = document.getElementById('tab-mine');
+
+      if (tab === 'all') {
+        tabAll.style.background = '#FFFFFF';
+        tabAll.style.color = 'var(--primary)';
+        tabAll.style.fontWeight = '700';
+        tabAll.style.boxShadow = 'var(--shadow-xs)';
+        tabMine.style.background = 'transparent';
+        tabMine.style.color = 'var(--text-muted)';
+        tabMine.style.fontWeight = '600';
+        tabMine.style.boxShadow = 'none';
+      } else {
+        tabMine.style.background = '#FFFFFF';
+        tabMine.style.color = 'var(--primary)';
+        tabMine.style.fontWeight = '700';
+        tabMine.style.boxShadow = 'var(--shadow-xs)';
+        tabAll.style.background = 'transparent';
+        tabAll.style.color = 'var(--text-muted)';
+        tabAll.style.fontWeight = '600';
+        tabAll.style.boxShadow = 'none';
+      }
+      fetchWantedPosts(1);
+    }
+
+    function debounceWantedSearch() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => fetchWantedPosts(1), 350);
+    }
+
+    async function fetchWantedPosts(page = 1) {
+      currentPage = page;
+      const search = document.getElementById('wanted-search-input').value.trim();
+      const categoryId = document.getElementById('wanted-category-select').value;
+
+      const params = new URLSearchParams({
+        page,
+        limit: 12,
+        search,
+        category_id: categoryId,
+        my_posts: currentTab === 'mine' ? 'true' : 'false'
+      });
+
+      document.getElementById('wanted-loading').style.display = 'block';
+      document.getElementById('wanted-posts-grid').style.display = 'none';
+      document.getElementById('wanted-empty-state').style.display = 'none';
+      document.getElementById('wanted-pagination').style.display = 'none';
+
+      try {
+        const res = await fetch(`/api/wanted?${params.toString()}`);
+        const data = await res.json();
+
+        document.getElementById('wanted-loading').style.display = 'none';
+
+        if (!res.ok || !data.success) {
+          showEmptyState('Could not load wanted posts', 'Please refresh or try again later.');
+          return;
+        }
+
+        const posts = data.posts || [];
+        if (posts.length === 0) {
+          if (currentTab === 'mine') {
+            showEmptyState('You haven\'t posted any wanted requests', 'Post a skill you\'d like to learn and campus teachers will reach out!');
+          } else {
+            showEmptyState('No open wanted posts found', 'Try adjusting your search filter or post what you want to learn.');
+          }
+          return;
+        }
+
+        renderWantedCards(posts);
+        renderPagination(data.page, data.totalPages);
+        document.getElementById('wanted-posts-grid').style.display = 'grid';
+      } catch (err) {
+        document.getElementById('wanted-loading').style.display = 'none';
+        showEmptyState('Could not load wanted posts', 'Please check your connection and try again.');
+      }
+    }
+
+    function renderWantedCards(posts) {
+      const grid = document.getElementById('wanted-posts-grid');
+      grid.innerHTML = posts.map(post => {
+        const isOwner = currentUser && currentUser.id === post.user_id;
+        const avatarHtml = post.user_photo
+          ? `<img src="${post.user_photo}" alt="${escapeHtml(post.user_name)}" class="wanted-poster-avatar">`
+          : `<div class="wanted-poster-placeholder">${(post.user_name || 'U').charAt(0).toUpperCase()}</div>`;
+
+        // Calculate days remaining
+        const expiresDate = new Date(post.expires_at);
+        const now = new Date();
+        const diffMs = expiresDate - now;
+        const daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+
+        let statusBadge = '';
+        if (post.status === 'open') {
+          statusBadge = `<span class="badge" style="background:rgba(52,199,89,0.1);color:#166534;font-size:0.72rem;font-weight:700;">Open &bull; ${daysRemaining}d left</span>`;
+        } else if (post.status === 'closed') {
+          statusBadge = '<span class="badge" style="background:rgba(0,0,0,0.06);color:var(--text-muted);font-size:0.72rem;">Closed</span>';
+        } else {
+          statusBadge = '<span class="badge" style="background:#FEE2E2;color:#991B1B;font-size:0.72rem;">Expired</span>';
+        }
+
+        // Action button
+        let actionBtn = '';
+        if (isOwner) {
+          if (post.status === 'open') {
+            actionBtn = `
+              <button onclick="closeWantedPost(${post.id})" class="btn btn-secondary btn-sm" style="color:var(--status-rejected-text);font-weight:600;">
+                Close Post
+              </button>
+            `;
+          } else {
+            actionBtn = `
+              <span class="text-xs text-muted" style="font-style:italic;">Post is ${post.status}</span>
+            `;
+          }
+        } else {
+          const postJson = JSON.stringify({
+            postId: post.id,
+            userId: post.user_id,
+            userName: post.user_name,
+            skillId: post.skill_id,
+            skillName: post.skill_name,
+            isInDemand: post.is_in_demand
+          }).replace(/"/g, '&quot;');
+
+          actionBtn = `
+            <button onclick="openProposalFromCard(${postJson})" class="btn btn-primary btn-sm" style="font-weight:700;display:inline-flex;align-items:center;gap:0.4rem;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              <span>I can teach this!</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="wanted-card">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                  ${avatarHtml}
+                  <div>
+                    <h3 style="font-size:1rem;font-weight:700;color:var(--text-main);margin:0 0 0.15rem 0;">${escapeHtml(post.user_name)}</h3>
+                    <p class="text-xs text-muted" style="margin:0;">${escapeHtml(post.user_college || 'Student')} &bull; ${escapeHtml(post.user_city || 'India')}</p>
+                  </div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <!-- Wanted Skill Tag -->
+              <div style="margin-bottom:0.75rem;">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.4rem;">
+                  <span class="text-xs" style="font-weight:700;color:var(--text-muted);letter-spacing:0.04em;text-transform:uppercase;">WANTS TO LEARN:</span>
+                  ${post.is_in_demand ? `<span class="badge" style="background:#FFF3E0;color:#B45309;border:1px solid #FCD34D;font-size:0.68rem;padding:0.1rem 0.45rem;font-weight:700;border-radius:var(--radius-pill);">In demand (+1 bonus)</span>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span class="category-pill category-tech" style="font-size:0.88rem;font-weight:700;padding:0.35rem 0.85rem;">
+                    ${escapeHtml(post.skill_name)}
+                  </span>
+                  <span class="badge" style="background:rgba(0,0,0,0.05);color:var(--text-muted);font-size:0.75rem;">${escapeHtml(post.category_name)}</span>
+                </div>
+              </div>
+
+              <!-- Student Note in Sunken Tray -->
+              <div class="sunken-tray" style="background:var(--surface-tray);border:1px solid rgba(0,0,0,0.05);border-radius:var(--radius-md);padding:0.75rem 0.9rem;margin-bottom:1.25rem;">
+                <p style="font-size:0.88rem;color:var(--text-main);line-height:1.45;margin:0;font-style:italic;">
+                  &ldquo;${escapeHtml(post.note)}&rdquo;
+                </p>
+              </div>
+            </div>
+
+            <div style="margin-top:auto;border-top:1px solid rgba(0,0,0,0.06);padding-top:1rem;display:flex;align-items:center;justify-content:space-between;">
+              <span class="text-xs text-muted" style="font-family:var(--font-mono);">
+                Posted ${formatRelativeTime(post.created_at)}
+              </span>
+              <div>
+                ${actionBtn}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showEmptyState(title, desc) {
+      document.getElementById('empty-state-title').textContent = title;
+      document.getElementById('empty-state-desc').textContent = desc;
+      document.getElementById('wanted-empty-state').style.display = 'flex';
+    }
+
+    function renderPagination(page, totalPages) {
+      const wrap = document.getElementById('wanted-pagination');
+      if (totalPages <= 1) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      let html = '';
+      if (page > 1) {
+        html += `<button onclick="fetchWantedPosts(${page - 1})" class="btn btn-secondary btn-sm">Prev</button>`;
+      }
+      for (let i = 1; i <= totalPages; i++) {
+        const isActive = i === page;
+        html += `<button onclick="fetchWantedPosts(${i})" class="btn ${isActive ? 'btn-primary' : 'btn-secondary'} btn-sm" style="min-width:36px;font-family:var(--font-mono);">${i}</button>`;
+      }
+      if (page < totalPages) {
+        html += `<button onclick="fetchWantedPosts(${page + 1})" class="btn btn-secondary btn-sm">Next</button>`;
+      }
+      wrap.innerHTML = html;
+      wrap.style.display = 'flex';
+      wrap.style.justifyContent = 'center';
+      wrap.style.gap = '0.5rem';
+    }
+
+    // Modal Create Post
+    function openCreatePostModal() {
+      if (!currentUser) {
+        window.location.href = '/login?redirect=/wanted';
+        return;
+      }
+      document.getElementById('modal-create-alert').style.display = 'none';
+      document.getElementById('create-wanted-form').reset();
+      updateNoteCounter();
+      document.getElementById('create-wanted-modal').classList.add('open');
+    }
+
+    function closeCreatePostModal() {
+      document.getElementById('create-wanted-modal').classList.remove('open');
+    }
+
+    function updateNoteCounter() {
+      const val = document.getElementById('modal-note-input').value;
+      document.getElementById('note-char-count').textContent = `${val.length}/200`;
+    }
+
+    async function submitWantedPost(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('modal-create-alert');
+      alertBox.style.display = 'none';
+
+      const skillId = document.getElementById('modal-skill-select').value;
+      const note = document.getElementById('modal-note-input').value.trim();
+
+      if (!skillId) {
+        showAlert(alertBox, 'Please select a skill from the catalog.', 'danger');
+        return;
+      }
+
+      const submitBtn = document.getElementById('modal-create-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Publishing...';
+
+      try {
+        const res = await fetch('/api/wanted', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ skill_id: skillId, note })
+        });
+        const data = await res.json();
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Publish Request';
+
+        if (!res.ok || !data.success) {
+          showAlert(alertBox, data.message || 'Could not publish wanted post.', 'danger');
+          return;
+        }
+
+        closeCreatePostModal();
+        showBannerAlert('Wanted post published successfully to the campus board!', 'success');
+        fetchWantedPosts(1);
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Publish Request';
+        showAlert(alertBox, 'Network error. Please try again.', 'danger');
+      }
+    }
+
+    // Close Wanted Post
+    async function closeWantedPost(id) {
+      if (!confirm('Are you sure you want to close this wanted post?')) return;
+      try {
+        const res = await fetch(`/api/wanted/${id}/close`, { method: 'PUT' });
+        const data = await res.json();
+        if (data.success) {
+          showBannerAlert('Post closed successfully.', 'info');
+          fetchWantedPosts(currentPage);
+        } else {
+          showBannerAlert(data.message || 'Could not close post.', 'danger');
+        }
+      } catch (err) {
+        showBannerAlert('Error closing post.', 'danger');
+      }
+    }
+
+    // "I can teach this!" Proposal Flow
+    async function openProposalFromCard(cardData) {
+      if (!currentUser) {
+        window.location.href = '/login?redirect=/wanted';
+        return;
+      }
+
+      document.getElementById('modal-proposal-alert').style.display = 'none';
+      document.getElementById('proposal-receiver-id').value = cardData.userId;
+      document.getElementById('proposal-skill-id').value = cardData.skillId;
+      document.getElementById('proposal-skill-name').textContent = cardData.skillName;
+      document.getElementById('proposal-modal-title').textContent = `Offer to Teach ${cardData.userName}`;
+      document.getElementById('proposal-modal-subtitle').textContent = `Connect to help with ${cardData.skillName}`;
+
+      const demandTag = document.getElementById('proposal-demand-tag');
+      if (cardData.isInDemand) {
+        demandTag.style.display = 'inline-block';
+      } else {
+        demandTag.style.display = 'none';
+      }
+
+      // Populate return skills if receiver teaches any
+      const returnSelect = document.getElementById('proposal-return-skill');
+      returnSelect.innerHTML = '<option value="">-- None (I\'ll teach for credits / one-way mentorship) --</option>';
+
+      try {
+        const profileRes = await fetch(`/api/profile/${cardData.userId}`);
+        const profileData = await profileRes.json();
+        if (profileData.success && profileData.user && profileData.user.teachSkills) {
+          profileData.user.teachSkills.forEach(s => {
+            returnSelect.innerHTML += `<option value="${s.id || s.skill_id}">${escapeHtml(s.name || s.skill_name)} (${s.level || 'Skill'})</option>`;
+          });
+        }
+      } catch (e) {
+        console.warn('Could not load receiver teach skills', e);
+      }
+
+      const defaultMsg = `Hi ${cardData.userName.split(' ')[0]}! I saw your post on the Wanted Board looking to learn ${cardData.skillName}. I have experience in this and would love to teach you. Let me know when you're free!`;
+      document.getElementById('proposal-message').value = defaultMsg;
+      updateProposalCounter();
+      updateProposalCreditNotice();
+
+      document.getElementById('teach-proposal-modal').classList.add('open');
+    }
+
+    function closeProposalModal() {
+      document.getElementById('teach-proposal-modal').classList.remove('open');
+    }
+
+    function updateProposalCounter() {
+      const val = document.getElementById('proposal-message').value;
+      document.getElementById('proposal-char-count').textContent = `${val.length}/300`;
+    }
+
+    function updateProposalCreditNotice() {
+      const returnSkill = document.getElementById('proposal-return-skill').value;
+      const creditBox = document.getElementById('proposal-credit-box');
+      const creditText = document.getElementById('proposal-credit-text');
+
+      if (returnSkill) {
+        creditBox.style.background = 'rgba(52, 199, 89, 0.08)';
+        creditBox.style.borderColor = 'rgba(52, 199, 89, 0.25)';
+        creditText.innerHTML = '<strong>2-Way Skill Swap:</strong> In a mutual swap, transfers cancel out. No credits are spent or earned by either participant.';
+      } else {
+        creditBox.style.background = 'rgba(10, 132, 255, 0.08)';
+        creditBox.style.borderColor = 'rgba(10, 132, 255, 0.25)';
+        creditText.innerHTML = '<strong>Teaching for Credits:</strong> You will earn credits (1 credit per 30 mins) held pending for 24h. The learner will spend credits upon mutual completion.';
+      }
+    }
+
+    async function submitTeachProposal(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('modal-proposal-alert');
+      alertBox.style.display = 'none';
+
+      const receiverId = document.getElementById('proposal-receiver-id').value;
+      const skillTaughtId = document.getElementById('proposal-skill-id').value;
+      const returnSkillId = document.getElementById('proposal-return-skill').value;
+      const meetingMode = document.getElementById('proposal-meeting-mode').value;
+      const message = document.getElementById('proposal-message').value.trim();
+
+      const submitBtn = document.getElementById('proposal-submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending Proposal...';
+
+      // If a return skill is selected: sender teaches skillTaughtId (skill_offered_id), sender learns returnSkillId (skill_wanted_id)
+      // If no return skill: sender teaches skillTaughtId (skill_wanted_id), skill_offered_id is null
+      const payload = {
+        receiver_id: parseInt(receiverId, 10),
+        meeting_mode: meetingMode,
+        message: message
+      };
+
+      if (returnSkillId) {
+        payload.skill_wanted_id = parseInt(returnSkillId, 10);
+        payload.skill_offered_id = parseInt(skillTaughtId, 10);
+      } else {
+        payload.skill_wanted_id = parseInt(skillTaughtId, 10);
+        payload.skill_offered_id = null;
+      }
+
+      try {
+        const res = await fetch('/api/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Proposal';
+
+        if (!res.ok || !data.success) {
+          showAlert(alertBox, data.message || 'Could not send proposal.', 'danger');
+          return;
+        }
+
+        closeProposalModal();
+        showBannerAlert('Swap proposal sent successfully! Check your Sent Requests tab.', 'success');
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Proposal';
+        showAlert(alertBox, 'Network error. Please try again.', 'danger');
+      }
+    }
+
+    function showAlert(box, msg, type = 'danger') {
+      box.className = `alert alert-${type}`;
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function showBannerAlert(msg, type = 'info') {
+      const box = document.getElementById('board-alert');
+      box.className = `alert alert-${type}`;
+      box.textContent = msg;
+      box.style.display = 'block';
+      setTimeout(() => { box.style.display = 'none'; }, 6000);
+    }
+
+    function formatRelativeTime(dateStr) {
+      if (!dateStr) return 'recently';
+      const d = new Date(dateStr);
+      const now = new Date();
+      const diffSec = Math.floor((now - d) / 1000);
+      if (diffSec < 60) return 'just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHour = Math.floor(diffMin / 60);
+      if (diffHour < 24) return `${diffHour}h ago`;
+      const diffDay = Math.floor(diffHour / 24);
+      return `${diffDay}d ago`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Certificates - Swapify</title>
+  <link rel="stylesheet" href="/css/style.css?v=top_nav_v5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+    .cert-portfolio-card {
+      background: var(--surface-glass-card, rgba(255, 255, 255, 0.8));
+      backdrop-filter: var(--glass-blur, blur(16px));
+      -webkit-backdrop-filter: var(--glass-blur, blur(16px));
+      border: 1px solid rgba(10, 132, 255, 0.2);
+      border-radius: var(--radius-xl, 20px);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+      position: relative;
+      overflow: hidden;
+    }
+    .cert-portfolio-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .cert-code-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(10, 132, 255, 0.08);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-md);
+      display: inline-block;
+    }
+    @media (max-width: 640px) {
+      .cert-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient floating blobs -->
+  <div class="ambient-canvas-blobs" aria-hidden="true">
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <div class="ambient-blob blob-3"></div>
+  </div>
+
+  <div id="navbar-desktop"></div>
+  <div id="navbar-mobile"></div>
+
+  <main class="app-container" style="position:relative;z-index:1;padding-top:1.5rem;padding-bottom:3rem;">
+    <!-- Page Header -->
+    <div style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.75rem;background:rgba(10, 132, 255, 0.1);border-radius:var(--radius-full);font-size:0.75rem;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:0.6rem;">
+          <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+          Credentials Portfolio
+        </div>
+        <h1 style="font-size:2rem;font-weight:800;color:var(--text-primary);margin:0;letter-spacing:-0.03em;">
+          My Certificates
+        </h1>
+      </div>
+      <a href="/certificate/SWP-2611-K7M4Q9XD" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.5rem 1.1rem;border-radius:var(--radius-full);font-size:0.84rem;text-decoration:none;font-weight:600;background:rgba(255, 255, 255, 0.9);border:1px solid rgba(197, 160, 89, 0.45);color:#9E7D3B;box-shadow:var(--shadow-xs);">
+        <svg style="width:15px;height:15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        <span>Preview Sample Certificate</span>
+      </a>
+    </div>
+
+    <div id="alert-banner" class="alert" style="margin-bottom:1.5rem;display:none;"></div>
+
+    <!-- Loading State -->
+    <div id="loading" style="display:block;margin-top:2rem;">
+      <div class="cert-grid">
+        <div class="card skeleton" style="height:200px;border-radius:var(--radius-xl);"></div>
+        <div class="card skeleton" style="height:200px;border-radius:var(--radius-xl);"></div>
+      </div>
+    </div>
+
+    <!-- Certificates Grid -->
+    <div id="certs-container" class="cert-grid" style="display:none;"></div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state card-glass text-center" style="display:none;margin-top:2rem;text-align:center;align-items:center;justify-content:center;flex-direction:column;padding:3.5rem 2rem;border-radius:var(--radius-xl);margin-left:auto;margin-right:auto;">
+      <div class="empty-state-icon" style="width:64px;height:64px;border-radius:50%;background:rgba(10, 132, 255, 0.1);color:var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem auto;font-size:1.8rem;">
+        📜
+      </div>
+      <h3 class="empty-state-title" style="font-size:1.25rem;font-weight:700;color:var(--text-primary);margin:0 auto 0.5rem auto;text-align:center;width:100%;">No certificates issued yet</h3>
+      <p class="empty-state-message" style="font-size:0.92rem;color:var(--text-secondary);max-width:440px;margin:0 auto 1.5rem auto;text-align:center;">
+        Complete a 3 to 10 session learning plan with your skill-swap partner to earn your verified completion certificate!
+      </p>
+      <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;margin:0 auto;">
+        <a href="/certificate/SWP-2611-K7M4Q9XD" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.4rem;text-decoration:none;border:1px solid #C5A059;color:#9E7D3B;font-weight:600;">
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          <span>Preview Sample Certificate</span>
+        </a>
+        <a href="/requests" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.4rem;text-decoration:none;">
+          <span>View Swap Proposals</span>
+          <svg style="width:16px;height:16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/navbar.js?v=top_nav_v5"></script>
+  <script>
+    let currentUserId = null;
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const auth = await requireAuth();
+      if (!auth) return;
+      currentUserId = auth.user.id;
+
+      loadMyCertificates();
+    });
+
+    async function loadMyCertificates() {
+      const loading = document.getElementById('loading');
+      const container = document.getElementById('certs-container');
+      const empty = document.getElementById('empty-state');
+
+      try {
+        const res = await fetch('/api/certificates/my');
+        const data = await res.json();
+        loading.style.display = 'none';
+
+        if (!res.ok || !data.success) {
+          showAlert('alert-banner', data.message || 'Failed to load certificates.');
+          return;
+        }
+
+        const certs = data.certificates || [];
+        if (certs.length === 0) {
+          empty.style.display = 'flex';
+          return;
+        }
+
+        container.style.display = 'grid';
+        container.innerHTML = certs.map(cert => {
+          const isLearner = currentUserId === cert.learnerId;
+          const roleBadge = isLearner
+            ? '<span class="badge badge-primary" style="font-size:0.72rem;">Learner Credential</span>'
+            : '<span class="badge badge-secondary" style="font-size:0.72rem;">Instructor Recognition</span>';
+
+          const statusBadge = cert.status === 'revoked'
+            ? '<span class="badge badge-danger">Revoked</span>'
+            : '<span class="badge badge-success">Valid</span>';
+
+          const hours = (cert.totalMinutes / 60).toFixed(1);
+          const issueDate = cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+          return `
+            <div class="cert-portfolio-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.8rem;gap:0.5rem;flex-wrap:wrap;">
+                  ${roleBadge}
+                  ${statusBadge}
+                </div>
+
+                <h3 style="font-size:1.15rem;font-weight:700;color:var(--text-primary);margin:0 0 0.35rem 0;">
+                  ${escapeHtml(cert.skillName)}
+                </h3>
+
+                <div style="margin-bottom:0.75rem;">
+                  <span class="cert-code-tag">${escapeHtml(cert.certificateCode)}</span>
+                </div>
+
+                <div style="font-size:0.84rem;color:var(--text-secondary);line-height:1.5;margin-bottom:1rem;">
+                  <div><strong>Recipient:</strong> ${escapeHtml(cert.displayName)}</div>
+                  <div><strong>Instructor:</strong> ${escapeHtml(cert.teacherName)}</div>
+                  <div><strong>Course Effort:</strong> ${cert.sessionsCount} sessions (${hours} hrs)</div>
+                  <div style="font-size:0.78rem;color:var(--text-tertiary);margin-top:0.25rem;">Issued on ${issueDate}</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:0.6rem;margin-top:0.75rem;flex-wrap:wrap;">
+                <a href="/certificates/${cert.id}" class="btn btn-primary btn-sm" style="flex:1;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;text-decoration:none;font-weight:600;">
+                  <span>View Certificate</span>
+                </a>
+                <button onclick="copyVerifyUrl('${cert.certificateCode}')" class="btn btn-secondary btn-sm" style="min-height:36px;padding:0 0.75rem;" title="Copy Verify Link">
+                  <svg style="width:14px;height:14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        loading.style.display = 'none';
+        showAlert('alert-banner', 'Network error while loading certificates.');
+      }
+    }
+
+    function copyVerifyUrl(code) {
+      const url = `${window.location.origin}/verify/${code}`;
+      navigator.clipboard.writeText(url).then(() => {
+        showAlert('alert-banner', `Verify link for ${code} copied to clipboard!`, 'success');
+      });
+    }
+
+    function showAlert(id, msg, type = 'error') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `alert alert-${type}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+  </script>
+</body>
+</html>

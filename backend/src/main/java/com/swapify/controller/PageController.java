@@ -98,6 +98,36 @@ public class PageController {
         return "forward:/html/notifications.html";
     }
 
+    // Student credit wallet & ledger
+    @GetMapping("/wallet")
+    public String wallet() {
+        return "forward:/html/wallet.html";
+    }
+
+    // Credits & Rewards rules page
+    @GetMapping("/rules")
+    public String rules() {
+        return "forward:/html/rules.html";
+    }
+
+    // Student wanted skill board
+    @GetMapping("/wanted")
+    public String wanted() {
+        return "forward:/html/wanted.html";
+    }
+
+    // Profile boost shortcut page (forwards to wallet)
+    @GetMapping("/boost")
+    public String boost() {
+        return "forward:/html/wallet.html";
+    }
+
+    // Monthly campus teaching leaderboard
+    @GetMapping("/leaderboard")
+    public String leaderboard() {
+        return "forward:/html/leaderboard.html";
+    }
+
     // Community trust & safety guidelines
     @GetMapping({"/safety", "/safety-tips"})
     public String safety() {
@@ -144,6 +174,42 @@ public class PageController {
     @GetMapping("/admin/skills")
     public String adminSkills(HttpServletRequest request, HttpServletResponse response) {
         return checkAdminPage(request, response, "/html/admin-skills.html");
+    }
+
+    // Admin credits & ledger governance - protected by requireAdminPage check
+    @GetMapping({"/admin/credits", "/admin/ledger"})
+    public String adminCredits(HttpServletRequest request, HttpServletResponse response) {
+        return checkAdminPage(request, response, "/html/admin-credits.html");
+    }
+
+    // Admin completion certificates governance - protected by requireAdminPage check
+    @GetMapping("/admin/certificates")
+    public String adminCertificates(HttpServletRequest request, HttpServletResponse response) {
+        return checkAdminPage(request, response, "/html/admin-certificates.html");
+    }
+
+    // View specific certificate by ID or demo route
+    @GetMapping({"/certificates/{id}", "/certificates/demo", "/certificate/demo"})
+    public String certificateView() {
+        return "forward:/html/certificate.html";
+    }
+
+    // View specific certificate by public code
+    @GetMapping("/certificate/{code}")
+    public String certificateByCode() {
+        return "forward:/html/certificate.html";
+    }
+
+    // Public certificate verification page
+    @GetMapping({"/verify/{code}", "/verify"})
+    public String verifyCertificatePage() {
+        return "forward:/html/verify.html";
+    }
+
+    // Student's certificate portfolio page
+    @GetMapping({"/certificates/my", "/certificates", "/certificate"})
+    public String myCertificates() {
+        return "forward:/html/my-certificates.html";
     }
 
     // Access restricted (403 Forbidden) page

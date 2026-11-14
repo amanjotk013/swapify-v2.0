@@ -29,6 +29,7 @@ public class SessionService {
     private final SwapRepository swapRepository;
     private final ChatRepository chatRepository;
     private final AuthHelper authHelper;
+    private final CreditService creditService;
     private final SecureRandom secureRandom = new SecureRandom();
 
     // Constructor injection
@@ -36,11 +37,13 @@ public class SessionService {
             SessionRepository sessionRepository,
             SwapRepository swapRepository,
             ChatRepository chatRepository,
-            AuthHelper authHelper) {
+            AuthHelper authHelper,
+            CreditService creditService) {
         this.sessionRepository = sessionRepository;
         this.swapRepository = swapRepository;
         this.chatRepository = chatRepository;
         this.authHelper = authHelper;
+        this.creditService = creditService;
     }
 
     // Schedules a new learning session for an accepted swap.
@@ -93,6 +96,21 @@ public class SessionService {
             throw new CustomApiException(HttpStatus.BAD_REQUEST, "Location or link cannot exceed 255 characters.");
         }
 
+        // Parse and validate duration_minutes (30, 60, 90, 120, default 60)
+        int durationMinutes = 60;
+        if (body != null && body.containsKey("duration_minutes") && body.get("duration_minutes") != null) {
+            try {
+                int parsed = Integer.parseInt(body.get("duration_minutes").toString().trim());
+                if (parsed == 30 || parsed == 60 || parsed == 90 || parsed == 120) {
+                    durationMinutes = parsed;
+                } else {
+                    throw new CustomApiException(HttpStatus.BAD_REQUEST, "Duration must be 30, 60, 90, or 120 minutes.");
+                }
+            } catch (NumberFormatException e) {
+                throw new CustomApiException(HttpStatus.BAD_REQUEST, "Invalid duration format.");
+            }
+        }
+
         // Verify swap request participation
         Map<String, Object> swap = sessionRepository.verifySwapForSession(requestId, userId);
         if (swap == null) {
@@ -105,7 +123,7 @@ public class SessionService {
             videoRoomToken = generateHexToken(16);
         }
 
-        int newSessionId = sessionRepository.createSession(requestId, userId, scheduledTimestamp, mode, locationOrLink, videoRoomToken);
+        int newSessionId = sessionRepository.createSession(requestId, userId, scheduledTimestamp, durationMinutes, mode, locationOrLink, videoRoomToken);
 
         // Notify swap partner
         int partnerId = (int) swap.get("partner_id");
@@ -403,14 +421,35 @@ public class SessionService {
             int requestId = (int) session.get("request_id");
             sessionRepository.setSwapRequestCompleted(requestId);
 
+            // Execute credit settlement and anti-cheating checks
+            Map<String, Object> creditResult = creditService.completeSessionTransfer(sessionId);
+
+            String myNotif = "Skill swap completed! You can now leave each other reviews!";
+            String partnerNotif = "Skill swap completed! " + user.getName() + " also confirmed completion.";
+
+            if (creditResult != null && creditResult.containsKey("teacherMessage")) {
+                int teacherId = (int) creditResult.get("teacherId");
+                if (userId == teacherId) {
+                    myNotif += " " + creditResult.get("teacherMessage");
+                    partnerNotif += " " + creditResult.get("learnerMessage");
+                } else {
+                    myNotif += " " + creditResult.get("learnerMessage");
+                    partnerNotif += " " + creditResult.get("teacherMessage");
+                }
+            }
+
             // Notify both users
-            swapRepository.createNotification(userId, "session_completed", "Skill swap completed! You can now leave each other reviews in Phase 5!", "/sessions?tab=completed");
-            swapRepository.createNotification(partnerId, "session_completed", "Skill swap completed! " + user.getName() + " also confirmed completion.", "/sessions?tab=completed");
+            swapRepository.createNotification(userId, "session_completed", myNotif, "/sessions?tab=completed");
+            swapRepository.createNotification(partnerId, "session_completed", partnerNotif, "/sessions?tab=completed");
 
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("success", true);
             result.put("isFullyCompleted", true);
-            result.put("message", "Both partners have confirmed completion! Swap is officially completed.");
+            result.put("creditResult", creditResult);
+            String clientCreditMsg = (creditResult != null && creditResult.containsKey("learnerMessage"))
+                    ? ((userId == (int) creditResult.get("teacherId")) ? (String) creditResult.get("teacherMessage") : (String) creditResult.get("learnerMessage"))
+                    : "";
+            result.put("message", "Both partners have confirmed completion! Swap is officially completed. " + clientCreditMsg);
             return result;
         } else {
             // Waiting for partner
@@ -480,6 +519,7 @@ public class SessionService {
             item.put("status", sessionStatus);
             item.put("skillWanted", s.get("skill_wanted_name"));
             item.put("skillOffered", s.get("skill_offered_name"));
+            item.put("durationMinutes", s.get("duration_minutes") != null ? s.get("duration_minutes") : 60);
             item.put("partner", partner);
             item.put("creatorName", s.get("creator_name"));
             item.put("isCreator", isCreator);
@@ -530,6 +570,7 @@ public class SessionService {
             item.put("status", s.get("status"));
             item.put("skillWanted", s.get("skill_wanted_name"));
             item.put("skillOffered", s.get("skill_offered_name"));
+            item.put("durationMinutes", s.get("duration_minutes") != null ? s.get("duration_minutes") : 60);
             item.put("partnerName", s.get("partner_name"));
             String photo = (String) s.get("partner_photo");
             item.put("partnerPhoto", photo != null ? photo : "/images/default-avatar.png");

@@ -20,11 +20,21 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final NotificationRepository notificationRepository;
+    private final CreditService creditService;
+    private final com.swapify.config.CreditConfig creditConfig;
+    private final RewardService rewardService;
 
     // Constructor injection
-    public ReviewService(ReviewRepository reviewRepository, NotificationRepository notificationRepository) {
+    public ReviewService(ReviewRepository reviewRepository,
+                         NotificationRepository notificationRepository,
+                         CreditService creditService,
+                         com.swapify.config.CreditConfig creditConfig,
+                         RewardService rewardService) {
         this.reviewRepository = reviewRepository;
         this.notificationRepository = notificationRepository;
+        this.creditService = creditService;
+        this.creditConfig = creditConfig;
+        this.rewardService = rewardService;
     }
 
     // Submits a 1-to-5 star rating and feedback comment for a completed session.
@@ -65,6 +75,17 @@ public class ReviewService {
 
         // Persist review to database
         Integer reviewId = reviewRepository.createReview(sessionId, reviewer.getId(), revieweeId, rating, trimmedComment);
+
+        // Rule 8: 5-star review bonus (+1 credit pending 24hr, once per session)
+        if (rating == 5) {
+            creditService.awardBonus(revieweeId, sessionId, "review_bonus", creditConfig.reviewBonus, "5-star review bonus for session #" + sessionId);
+        }
+
+        // Check and award badges (e.g. high_five)
+        try {
+            rewardService.checkAndAwardBadges(revieweeId);
+        } catch (Exception ignored) {
+        }
 
         // Send in-app notification to reviewee
         String shortComment = trimmedComment.length() > 30 ? trimmedComment.substring(0, 27) + "..." : trimmedComment;

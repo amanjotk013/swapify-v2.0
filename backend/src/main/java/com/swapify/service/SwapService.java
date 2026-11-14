@@ -21,12 +21,14 @@ public class SwapService {
     private final SwapRepository swapRepository;
     private final UserRepository userRepository;
     private final AuthHelper authHelper;
+    private final CreditService creditService;
 
     // Constructor injection
-    public SwapService(SwapRepository swapRepository, UserRepository userRepository, AuthHelper authHelper) {
+    public SwapService(SwapRepository swapRepository, UserRepository userRepository, AuthHelper authHelper, CreditService creditService) {
         this.swapRepository = swapRepository;
         this.userRepository = userRepository;
         this.authHelper = authHelper;
+        this.creditService = creditService;
     }
 
     // Sends a new swap proposal to another student.
@@ -86,10 +88,11 @@ public class SwapService {
             throw new CustomApiException(HttpStatus.NOT_FOUND, "The selected student is not available.");
         }
 
-        // Rule 3: Verify receiver actually teaches the requested skill
+        // Rule 3: Verify at least one participant teaches the requested skill
         boolean receiverTeaches = swapRepository.verifyUserTeachesSkill(receiverId, skillWantedId);
-        if (!receiverTeaches) {
-            throw new CustomApiException(HttpStatus.BAD_REQUEST, "The student does not offer this skill in their teaching list.");
+        boolean senderTeaches = swapRepository.verifyUserTeachesSkill(senderId, skillWantedId);
+        if (!receiverTeaches && !senderTeaches) {
+            throw new CustomApiException(HttpStatus.BAD_REQUEST, "The requested skill is not in either student's teaching list.");
         }
 
         // Rule 4: If an offered skill is specified, verify sender teaches it
@@ -97,11 +100,26 @@ public class SwapService {
         if (rawSkillOfferedId != null && !rawSkillOfferedId.toString().trim().isEmpty()) {
             try {
                 skillOfferedId = Integer.parseInt(rawSkillOfferedId.toString().trim());
-                boolean senderTeaches = swapRepository.verifyUserTeachesSkill(senderId, skillOfferedId);
-                if (!senderTeaches) {
+                boolean senderTeachesOffered = swapRepository.verifyUserTeachesSkill(senderId, skillOfferedId);
+                if (!senderTeachesOffered) {
                     throw new CustomApiException(HttpStatus.BAD_REQUEST, "You can only offer skills from your own \"I can teach\" list.");
                 }
             } catch (NumberFormatException ignored) {
+            }
+        }
+
+        // Credit balance check for one-way learning requests
+        if (skillOfferedId == null) {
+            int learnerId = receiverTeaches ? senderId : receiverId;
+            com.swapify.model.CreditBalance balance = creditService.getBalance(learnerId);
+            if (balance.getAvailableBalance() <= 0) {
+                if (learnerId == senderId) {
+                    throw new CustomApiException(HttpStatus.BAD_REQUEST,
+                            "You have " + balance.getAvailableBalance() + " credits. At 0 or below, you cannot send requests that cost credits. Teach a session to earn credits or propose a 2-way skill swap!");
+                } else {
+                    throw new CustomApiException(HttpStatus.BAD_REQUEST,
+                            receiver.getName() + " currently has insufficient credits (" + balance.getAvailableBalance() + ") to request this session. Propose a 2-way skill swap instead!");
+                }
             }
         }
 

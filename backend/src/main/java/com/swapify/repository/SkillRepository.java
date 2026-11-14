@@ -40,7 +40,7 @@ public class SkillRepository {
 
     // Retrieves approved master skills plus any skills suggested by the requesting student.
     public List<Skill> getAvailableSkillsForUser(int userId) {
-        String sql = "SELECT s.id, s.name, s.category_id, s.is_approved, s.suggested_by, c.name AS category_name " +
+        String sql = "SELECT s.id, s.name, s.category_id, s.is_approved, s.suggested_by, s.is_in_demand, c.name AS category_name " +
                      "FROM skills s " +
                      "JOIN categories c ON s.category_id = c.id " +
                      "WHERE s.is_approved = TRUE OR s.suggested_by = ? " +
@@ -54,6 +54,7 @@ public class SkillRepository {
             skill.setIsApproved(rs.getBoolean("is_approved"));
             int suggestedBy = rs.getInt("suggested_by");
             skill.setSuggestedBy(rs.wasNull() ? null : suggestedBy);
+            skill.setIsInDemand(rs.getBoolean("is_in_demand"));
             skill.setCategoryName(rs.getString("category_name"));
             return skill;
         }, userId);
@@ -98,7 +99,7 @@ public class SkillRepository {
     // Retrieves all skills associated with a user (both 'teach' and 'learn' entries).
     public List<Map<String, Object>> getUserSkills(int userId) {
         String sql = "SELECT us.id, us.user_id, us.skill_id, us.type, us.level, us.description, us.created_at, " +
-                     "s.name AS skill_name, s.is_approved, " +
+                     "s.name AS skill_name, s.is_approved, s.is_in_demand, " +
                      "c.id AS category_id, c.name AS category_name " +
                      "FROM user_skills us " +
                      "JOIN skills s ON us.skill_id = s.id " +
@@ -117,10 +118,36 @@ public class SkillRepository {
             map.put("created_at", rs.getTimestamp("created_at"));
             map.put("skill_name", rs.getString("skill_name"));
             map.put("is_approved", rs.getBoolean("is_approved"));
+            map.put("is_in_demand", rs.getBoolean("is_in_demand"));
             map.put("category_id", rs.getInt("category_id"));
             map.put("category_name", rs.getString("category_name"));
             return map;
         }, userId);
+    }
+
+    // Retrieves top 5 most wanted skills on campus based on learner requests and open wanted posts
+    public List<Map<String, Object>> getTopDemandSkills() {
+        String sql = "SELECT s.id, s.name, s.category_id, c.name AS category_name, s.is_in_demand, " +
+                     "( " +
+                     "  (SELECT COUNT(*) FROM user_skills us WHERE us.skill_id = s.id AND us.type = 'learn') + " +
+                     "  (SELECT COUNT(*) FROM wanted_posts wp WHERE wp.skill_id = s.id AND wp.status = 'open') " +
+                     ") AS wanted_count " +
+                     "FROM skills s " +
+                     "JOIN categories c ON s.category_id = c.id " +
+                     "WHERE s.is_approved = TRUE " +
+                     "ORDER BY s.is_in_demand DESC, wanted_count DESC, s.name ASC " +
+                     "LIMIT 5";
+
+        return this.jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("id", rs.getInt("id"));
+            map.put("name", rs.getString("name"));
+            map.put("category_id", rs.getInt("category_id"));
+            map.put("category_name", rs.getString("category_name"));
+            map.put("is_in_demand", rs.getBoolean("is_in_demand"));
+            map.put("wanted_count", rs.getInt("wanted_count"));
+            return map;
+        });
     }
 
     // Counts the total skills a user has of a given type ('teach' or 'learn').
@@ -222,5 +249,14 @@ public class SkillRepository {
     public void deleteUserSkill(int skillEntryId, int userId) {
         String sql = "DELETE FROM user_skills WHERE id = ? AND user_id = ?";
         this.jdbcTemplate.update(sql, skillEntryId, userId);
+    }
+
+    // Toggles the is_in_demand status of a skill (admin operation)
+    public boolean toggleInDemand(int skillId) {
+        String updateSql = "UPDATE skills SET is_in_demand = NOT is_in_demand WHERE id = ?";
+        this.jdbcTemplate.update(updateSql, skillId);
+        String query = "SELECT is_in_demand FROM skills WHERE id = ?";
+        Boolean val = this.jdbcTemplate.queryForObject(query, Boolean.class, skillId);
+        return val != null && val;
     }
 }

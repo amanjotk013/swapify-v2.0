@@ -25,3 +25,12 @@ swapify.cookie.name=token
 
 # Local storage path for student profile photos
 swapify.upload.dir=./uploads
+
+
+# AI Assistant LLM Provider Configuration
+swapify.llm.provider=openai
+swapify.llm.model=gpt-4o-mini
+swapify.llm.api-key=your_llm_api_key_here
+swapify.llm.api-url=https://api.openai.com/v1/chat/completions
+swapify.llm.timeout-seconds=20
+swapify.llm.max-tokens=500
