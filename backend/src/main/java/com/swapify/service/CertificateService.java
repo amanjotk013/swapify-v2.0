@@ -470,11 +470,6 @@ public class CertificateService {
         return cert;
     }
 
-    // Retrieves certificate by code directly without access control (for public demo lookup)
-    public Certificate getCertificateByCodeDirect(String code) {
-        return certificateRepository.getCertificateByCode(code);
-    }
-
     // Retrieves certificate by associated learning plan ID
     public Certificate getCertificateByPlanId(int userId, int planId) {
         LearningPlan plan = certificateRepository.getPlanById(planId);
